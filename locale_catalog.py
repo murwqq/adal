@@ -913,4 +913,16 @@ TRANSLATIONS = {
     'Язык вопросов': ('Сұрақтар тілі', 'Question language'),
     'заметка': ('ескерту', 'note'),
     "Ответ модели": ("Модель жауабы", "Model"),
+
+    # ---------- Полировка текстов ----------
+    'Введите понятное название: хотя бы две буквы или цифры': ('Түсінікті атау енгізіңіз: кемінде екі әріп немесе сан', 'Enter a clear name: at least two letters or digits'),
+    'Вставляйте кнопками под текстом вопроса, предпросмотр сразу покажет результат. Поддерживается запись LaTeX.': ('Сұрақ мәтінінің астындағы түймелермен енгізіңіз, алдын ала қарау нәтижені бірден көрсетеді. LaTeX жазбасы қолдау табады.', 'Insert them with the buttons under the question text; the preview shows the result right away. LaTeX notation is supported.'),
+    'Если компьютер, на котором вы начали тест, завис или выключился, сообщите преподавателю: он разрешит продолжить на этом компьютере. Все ответы, которые вы уже выбрали, сохранены.': ('Тестті бастаған компьютер қатып қалса немесе өшіп қалса, оқытушыға хабарлаңыз: ол осы компьютерде жалғастыруға рұқсат береді. Таңдаған жауаптарыңыздың бәрі сақталған.', 'If the computer where you started the test froze or shut down, tell your teacher: they will let you continue on this computer. All the answers you already chose are saved.'),
+    'Картинка слишком мелкая (%(w)s×%(h)s px) и может быть нечитаемой. Если это формула, наберите её в редакторе формул': ('Сурет тым кішкентай (%(w)s×%(h)s px), оқылмауы мүмкін. Егер бұл формула болса, оны формулалар редакторында теріңіз', 'The image is too small (%(w)s×%(h)s px) and may be unreadable. If it is a formula, type it in the equation editor'),
+    'Картинки в вариантах ответа не переносятся. Наберите вариант текстом или формулой в редакторе формул': ('Жауап нұсқаларындағы суреттер көшірілмейді. Нұсқаны мәтінмен немесе формулалар редакторында теріңіз', 'Images in answer options are not imported. Type the option as text or in the equation editor'),
+    'Нарушений нет.': ('Бұзушылық жоқ.', 'No violations.'),
+    'Наставник отвечает…': ('Тәлімгер жауап беруде…', 'The mentor is replying…'),
+    'Разбор завершён: верное решение найдено.': ('Талдау аяқталды: дұрыс шешім табылды.', 'Review complete: the correct solution was found.'),
+    'Сообщите код студентам в аудитории перед началом': ('Кодты студенттерге аудиторияда басталар алдында айтыңыз', 'Tell the code to students in the room before the start'),
+    'Этот тест проходит только с расширением Адал Guard. Пока оно не установлено, кнопка «Начать тест» недоступна, и попытка не тратится.': ('Бұл тест тек Адал Guard кеңейтімімен өтеді. Ол орнатылмайынша «Тестті бастау» түймесі қолжетімсіз, ал әрекет жұмсалмайды.', 'This test requires the Adal Guard extension. Until it is installed, the Start test button is unavailable and your attempt is not used up.'),
 }

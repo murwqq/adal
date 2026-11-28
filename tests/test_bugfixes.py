@@ -62,7 +62,7 @@ def test_subject_names_are_unique_ignoring_case(db):
 
 def test_groups_are_cleaned(subject):
     now = timezone.localtime()
-    form = ExamForm({"title": "Т", "subject": subject.pk, "question_count": 1, "duration_minutes": 5,
+    form = ExamForm({"title": "Тест", "subject": subject.pk, "question_count": 1, "duration_minutes": 5,
                      "opens_at": now.strftime("%Y-%m-%dT%H:%M"),
                      "closes_at": (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"),
                      "groups": "ИС-99, ,ис-99;  ис-21 ", "access_code": "X1", "max_violations": 3})
@@ -122,3 +122,13 @@ def test_save_and_add_another_keeps_topic(client, teacher, exam):
     assert "topic=" in r["Location"]
     html = client.get(r["Location"]).content.decode()
     assert 'value="Циклы"' in html
+
+
+def test_titles_must_be_meaningful(subject):
+    from exams.forms import ExamForm, SubjectForm
+    assert not SubjectForm(data={"name": ",.,"}).is_valid()
+    form = ExamForm(data={"title": " .. ", "subject": subject.pk, "question_count": 4,
+                          "duration_minutes": 10, "opens_at": "2026-12-01T10:00",
+                          "closes_at": "2026-12-01T12:00", "access_code": "AB12",
+                          "max_violations": 3})
+    assert not form.is_valid() and "title" in form.errors

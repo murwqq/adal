@@ -52,16 +52,6 @@ msgstr ""
 ". Questions per variant: %(question_count)s, time: %(duration_minutes)s min."
 " Access code"
 
-msgid ". Для формулы отдельной строкой ставьте двойные:"
-msgstr ". For a formula on its own line, use double ones:"
-
-msgid ""
-". Формулы, набранные в редакторе формул Word, при загрузке файла переводятся"
-" автоматически."
-msgstr ""
-". Formulas typed in Word's equation editor are converted automatically when "
-"you import a file."
-
 msgid "<variant> стоит раньше первого <question>, этот вариант пропущен"
 msgstr "A <variant> comes before the first <question> and was skipped"
 
@@ -83,9 +73,6 @@ msgstr ""
 
 msgid "© 2026 Адал. Кызылординский университет имени Коркыт Ата"
 msgstr "© 2026 Adal. Korkyt Ata Kyzylorda University"
-
-msgid "Абитуриентам сюда."
-msgstr "Applicants sign up here."
 
 msgid "Автор"
 msgstr "Author"
@@ -263,6 +250,9 @@ msgstr "Your questions in the bank: %(bank_size)s."
 msgid "Введено цифр:"
 msgstr "Digits entered:"
 
+msgid "Введите понятное название: хотя бы две буквы или цифры"
+msgstr "Enter a clear name: at least two letters or digits"
+
 msgid "Введите символы с картинки"
 msgstr "Enter the characters from the image"
 
@@ -434,6 +424,13 @@ msgstr "All tests"
 msgid "Вставить формулу"
 msgstr "Insert formula"
 
+msgid ""
+"Вставляйте кнопками под текстом вопроса, предпросмотр сразу покажет "
+"результат. Поддерживается запись LaTeX."
+msgstr ""
+"Insert them with the buttons under the question text; the preview shows the "
+"result right away. LaTeX notation is supported."
+
 msgid "Второе высшее образование"
 msgstr "Second higher education"
 
@@ -597,12 +594,13 @@ msgstr ""
 "keep their answers."
 
 msgid ""
-"Если компьютер, на котором вы начали тест, завис или выключился, поднимите "
-"руку: преподаватель разрешит продолжить на этом компьютере. Все ответы, "
+"Если компьютер, на котором вы начали тест, завис или выключился, сообщите "
+"преподавателю: он разрешит продолжить на этом компьютере. Все ответы, "
 "которые вы уже выбрали, сохранены."
 msgstr ""
-"If the computer where you started froze or turned off, raise your hand: the "
-"teacher will let you continue on this one. All answers you picked are saved."
+"If the computer where you started the test froze or shut down, tell your "
+"teacher: they will let you continue on this computer. All the answers you "
+"already chose are saved."
 
 msgid "Если расширение отключить во время теста, это тоже фиксируется."
 msgstr "Turning the extension off during the test is recorded too."
@@ -801,9 +799,6 @@ msgstr "How to add questions"
 msgid "Как оформить файл"
 msgstr "How to format the file"
 
-msgid "Как писать формулы"
-msgstr "How to write formulas"
-
 msgid "Как работает наставник"
 msgstr "How the mentor works"
 
@@ -818,17 +813,17 @@ msgstr "How it works"
 
 msgid ""
 "Картинка слишком мелкая (%(w)s×%(h)s px) и может быть нечитаемой. Если это "
-"формула, наберите её через $…$"
+"формула, наберите её в редакторе формул"
 msgstr ""
-"The image is too small (%(w)s×%(h)s px) and may be unreadable. If it's a "
-"formula, type it with $…$"
+"The image is too small (%(w)s×%(h)s px) and may be unreadable. If it is a "
+"formula, type it in the equation editor"
 
 msgid ""
-"Картинки в вариантах ответа не переносятся. Напишите вариант текстом или "
-"формулой $…$"
+"Картинки в вариантах ответа не переносятся. Наберите вариант текстом или "
+"формулой в редакторе формул"
 msgstr ""
-"Images in answer options aren't imported. Write the option as text or a $…$ "
-"formula"
+"Images in answer options are not imported. Type the option as text or in the"
+" equation editor"
 
 msgid ""
 "Картинку не удалось прочитать, возможно, это WMF или EMF. Вставьте её как "
@@ -854,9 +849,6 @@ msgstr "Code"
 
 msgid "Код доступа"
 msgstr "Access code"
-
-msgid "Код доступа (его называет преподаватель в аудитории)"
-msgstr "Access code (the teacher announces it in the classroom)"
 
 msgid "Код проверки: латинские буквы и цифры"
 msgstr "Check code: Latin letters and digits"
@@ -977,14 +969,11 @@ msgstr "Violations before stop"
 msgid "Нарушений не зафиксировано."
 msgstr "No violations recorded."
 
-msgid "Нарушений нет. Спасибо за честную работу."
-msgstr "No violations. Thanks for working honestly."
+msgid "Нарушений нет."
+msgstr "No violations."
 
 msgid "Нарушения"
 msgstr "Violations"
-
-msgid "Наставник думает…"
-msgstr "The mentor is thinking…"
 
 msgid ""
 "Наставник не скажет правильный ответ. Он задаёт вопросы, чтобы вы сами "
@@ -993,6 +982,9 @@ msgstr ""
 "The mentor won't tell you the correct answer. It asks questions so that you "
 "find the flaw in your reasoning yourself. The review doesn't change your "
 "grade."
+
+msgid "Наставник отвечает…"
+msgstr "The mentor is replying…"
 
 msgid "Наставник откроется после закрытия теста."
 msgstr "The mentor opens after the test closes."
@@ -1310,9 +1302,6 @@ msgstr "Retake cancelled"
 msgid "Пишет"
 msgstr "Writing"
 
-msgid "Пишите между знаками доллара:"
-msgstr "Write between dollar signs:"
-
 msgid ""
 "Платформа сама предупредит, если правильный ответ заметно длиннее остальных "
 "или варианты повторяются."
@@ -1477,9 +1466,6 @@ msgstr "Previous question"
 msgid "Преподаватель"
 msgstr "Teacher"
 
-msgid "Преподаватель говорит его вслух в аудитории"
-msgstr "The teacher says it aloud in the classroom"
-
 msgid "Применение"
 msgstr "Apply"
 
@@ -1540,6 +1526,9 @@ msgid ""
 msgstr ""
 "Your teacher can see the review to understand which topics are harder."
 
+msgid "Разбор завершён: верное решение найдено."
+msgstr "Review complete: the correct solution was found."
+
 msgid "Разбор ответов"
 msgstr "Answer review"
 
@@ -1563,9 +1552,6 @@ msgstr "Test sections"
 
 msgid "Различение"
 msgstr "Discrimination"
-
-msgid "Разобрались. Отличная работа!"
-msgstr "Figured it out. Great work!"
 
 msgid "Разобрать ошибки с ИИ-наставником"
 msgstr "Go through mistakes with the AI mentor"
@@ -1783,6 +1769,9 @@ msgstr "Create test"
 
 msgid "Сокращённая программа (на базе ТиПО)"
 msgstr "Shortened program (after college)"
+
+msgid "Сообщите код студентам в аудитории перед началом"
+msgstr "Tell the code to students in the room before the start"
 
 msgid "Состояние"
 msgstr "State"
@@ -2143,9 +2132,6 @@ msgid ""
 "Формат тот же, что в Platonus, так что файлы можно загружать без правок."
 msgstr "Same format as Platonus, so you can upload your files as they are."
 
-msgid "Формулу пишите между знаками доллара:"
-msgstr "Write a formula between dollar signs:"
-
 msgid "Формулы."
 msgstr "Formulas."
 
@@ -2228,8 +2214,12 @@ msgstr ""
 "AI services and new tabs. Install or enable the extension and the test will "
 "continue by itself."
 
-msgid "Этот тест проходит только с расширением Адал Guard."
-msgstr "This test requires the Adal Guard extension."
+msgid ""
+"Этот тест проходит только с расширением Адал Guard. Пока оно не установлено,"
+" кнопка «Начать тест» недоступна, и попытка не тратится."
+msgstr ""
+"This test requires the Adal Guard extension. Until it is installed, the "
+"Start test button is unavailable and your attempt is not used up."
 
 msgid "Я принимаю правила и условия платформы"
 msgstr "I accept the platform's terms and conditions"

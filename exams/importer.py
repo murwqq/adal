@@ -296,7 +296,7 @@ def parse_segments(segments: list[Segment]) -> tuple[list[ImportedQuestion], lis
             current.styled_choices[-1] = current.styled_choices[-1] or styled
             if images:
                 current.warnings.append(
-                    _("Картинки в вариантах ответа не переносятся. Напишите вариант текстом или формулой $…$"))
+                    _("Картинки в вариантах ответа не переносятся. Наберите вариант текстом или формулой в редакторе формул"))
     return questions, errors
 
 
@@ -325,7 +325,7 @@ def normalize_image(blob: bytes) -> tuple[bytes | None, list[str]]:
         return None, [_("Картинку не удалось прочитать, возможно, это WMF или EMF. Вставьте её как PNG или наберите формулу в редакторе формул")]
     warnings = []
     if img.width < MIN_READABLE_WIDTH or img.height < MIN_READABLE_HEIGHT:
-        warnings.append(_("Картинка слишком мелкая (%(w)s×%(h)s px) и может быть нечитаемой. Если это формула, наберите её через $…$") % {"w": img.width, "h": img.height})
+        warnings.append(_("Картинка слишком мелкая (%(w)s×%(h)s px) и может быть нечитаемой. Если это формула, наберите её в редакторе формул") % {"w": img.width, "h": img.height})
     if img.mode not in ("RGB", "RGBA", "L"):
         img = img.convert("RGBA")
     if img.width > MAX_IMAGE_WIDTH:

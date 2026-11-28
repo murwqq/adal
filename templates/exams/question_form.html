@@ -59,7 +59,7 @@
     <button class="btn btn-primary btn-block" type="submit">{% translate "Сохранить вопрос" %}</button>
     {% if not question %}<button class="btn btn-block" style="margin-top:10px" type="submit" name="add_another" value="1">{% translate "Сохранить и добавить ещё" %}</button>{% endif %}
     <div class="formula-help" style="margin-top:24px">
-      <p><b>{% translate "Формулы." %}</b> {% translate "Пишите между знаками доллара:" %} <code>$E = mc^2$</code>{% translate ". Для формулы отдельной строкой ставьте двойные:" %} <code>$$...$$</code>.</p>
+      <p><b>{% translate "Формулы." %}</b> {% translate "Вставляйте кнопками под текстом вопроса, предпросмотр сразу покажет результат. Поддерживается запись LaTeX." %}</p>
       <p>{% translate "Платформа сама предупредит, если правильный ответ заметно длиннее остальных или варианты повторяются." %}</p>
     </div>
   </aside>

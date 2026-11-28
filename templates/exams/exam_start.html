@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{{ exam.title }}{% endblock %}
 {% block content %}
-<div class="sheet" style="max-width:760px">
+<div class="sheet" style="max-width:780px;margin:0 auto">
   <h1>{{ exam.title }}</h1>
   <p class="muted">{{ exam.subject }}. {% translate "Вопросов" %}: {{ exam.question_count }}, {% translate "минут" %}: {{ exam.duration_minutes }}. {% translate "Открыт до" %} {% if retake %}{{ retake.expires_at|date:"d.m.Y H:i" }}{% else %}{{ exam.closes_at|date:"d.m.Y H:i" }}{% endif %}.</p>
   {% if retake %}<div class="note info">{% translate "Администратор разрешил вам пройти этот тест заново. Засчитается новый результат, прошлая попытка останется в истории." %}</div>{% endif %}
@@ -14,18 +14,26 @@
     <li>{% translate "Начать тест можно только один раз." %}</li>
   </ol>
   {% if exam.require_guard %}
-  <div class="note warning guard-check" data-ok="{% translate 'Расширение Адал Guard установлено, можно начинать.' %}">{% translate "Этот тест проходит только с расширением Адал Guard." %} <a href="{% url 'exams:guard' %}" target="_blank" rel="noopener">{% translate "Как установить" %}</a></div>
+  <div class="note warning guard-check" data-ok="{% translate 'Расширение Адал Guard установлено, можно начинать.' %}">{% translate "Этот тест проходит только с расширением Адал Guard. Пока оно не установлено, кнопка «Начать тест» недоступна, и попытка не тратится." %} <a href="{% url 'exams:guard' %}" target="_blank" rel="noopener">{% translate "Как установить" %}</a></div>
   <script>
-    setTimeout(function () {
-      var v = document.documentElement.getAttribute("data-adal-guard"), n = document.querySelector(".guard-check");
-      if (v && n) { n.className = "note guard-check"; n.textContent = n.dataset.ok + " (" + v + ")"; }
-    }, 600);
+    (function () {
+      var btn = document.querySelector("form button[type=submit]"), n = document.querySelector(".guard-check");
+      if (btn) btn.disabled = true;
+      function check() {
+        var v = document.documentElement.getAttribute("data-adal-guard");
+        if (!v) return false;
+        if (btn) btn.disabled = false;
+        n.className = "note guard-check"; n.textContent = n.dataset.ok + " (" + v + ")";
+        return true;
+      }
+      if (!check()) { var t = setInterval(function () { if (check()) clearInterval(t); }, 500); }
+    })();
   </script>
   {% endif %}
   {% for e in form.non_field_errors %}<div class="note error" role="alert">{{ e }}</div><br>{% endfor %}
   <form method="post">
     {% csrf_token %}
-    <label for="{{ form.code.id_for_label }}">{% translate "Код доступа (его называет преподаватель в аудитории)" %}</label>
+    <label for="{{ form.code.id_for_label }}">{% translate "Код доступа" %}</label>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <input class="code-input" type="text" name="code" id="{{ form.code.id_for_label }}" maxlength="12" autocomplete="off" required autofocus>
       <button class="btn btn-primary btn-lg" type="submit">{% translate "Начать тест" %}</button>

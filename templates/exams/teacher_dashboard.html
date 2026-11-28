@@ -27,7 +27,8 @@
           {% if exam.n_active %}<span class="tag warn">{% blocktranslate trimmed with n_active=exam.n_active %}Сейчас пишут: {{ n_active }}{% endblocktranslate %}</span>{% endif %}
         </div>
       </div>
-      <a class="btn" href="{% url 'exams:exam_monitor' exam.pk %}">{% translate "Наблюдать" %}</a>
+      {% if exam.is_published %}<a class="btn" href="{% url 'exams:exam_monitor' exam.pk %}">{% translate "Наблюдать" %}</a>
+      {% else %}<a class="btn" href="{% url 'exams:exam_questions' exam.pk %}">{% translate "Вопросы" %}</a>{% endif %}
     </div>
     {% empty %}
     <div class="empty">
@@ -63,10 +64,6 @@
         <label for="id_name">{% translate "Новая дисциплина" %}</label>
         <div style="display:flex;gap:8px">{{ subject_form.name }}<button class="btn" type="submit">{% translate "Добавить" %}</button></div>
       </form>
-    </section>
-    <section class="sheet">
-      <h3>{% translate "Как писать формулы" %}</h3>
-      <p class="small muted">{% translate "Формулу пишите между знаками доллара:" %} <code>$\frac{a}{b}$</code>, <code>$x^2$</code>, <code>$\sqrt{x}$</code>{% translate ". Формулы, набранные в редакторе формул Word, при загрузке файла переводятся автоматически." %}</p>
     </section>
   </aside>
 </div>

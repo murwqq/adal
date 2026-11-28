@@ -44,7 +44,7 @@
       </details>
       {% for m in mistakes %}
       <div class="tutor-item{% if m.solved %} solved{% endif %}" data-url="{% url 'exams:attempt_tutor' attempt.pk m.item.pk %}"
-           data-think="{% translate 'Наставник думает…' %}" data-solved="{% translate 'Разобрались. Отличная работа!' %}"
+           data-think="{% translate 'Наставник отвечает…' %}" data-solved="{% translate 'Разбор завершён: верное решение найдено.' %}"
            data-left="{% translate 'Осталось реплик: %s' %}">
         <div class="small muted">{% blocktranslate trimmed with position=m.item.position %}Вопрос {{ position }}{% endblocktranslate %} · {% if m.item.selected %}{% translate "ваш ответ" %}: {{ m.item.selected.text }}{% else %}{% translate "без ответа" %}{% endif %}</div>
         <div class="q-text">{{ m.item.question.text }}</div>
@@ -55,7 +55,7 @@
           <textarea rows="2" maxlength="800" placeholder="{% translate 'Ваше рассуждение…' %}"></textarea>
           <button class="btn" type="submit">{% translate "Ответить" %}</button>
         </form>
-        <div class="tutor-status small muted">{% if m.solved %}{% translate "Разобрались. Отличная работа!" %}{% endif %}</div>
+        <div class="tutor-status small muted">{% if m.solved %}{% translate "Разбор завершён: верное решение найдено." %}{% endif %}</div>
       </div>
       {% endfor %}
     </section>
@@ -66,7 +66,7 @@
     <h3>{% translate "Нарушения" %}</h3>
     {% for v in violations %}
       <div class="small" style="padding:6px 0;border-bottom:1px solid var(--rule)"><span class="num muted">{{ v.created_at|date:"H:i:s" }}</span> {{ v.get_kind_display }}{% if v.detail %}: <span class="muted">{{ v.detail }}</span>{% endif %}{% if not v.counted %} <span class="tag">{% translate "заметка" %}</span>{% endif %}</div>
-    {% empty %}<p class="muted small">{% translate "Нарушений нет. Спасибо за честную работу." %}</p>{% endfor %}
+    {% empty %}<p class="muted small">{% translate "Нарушений нет." %}</p>{% endfor %}
   </aside>
 </div>
 {% endblock %}

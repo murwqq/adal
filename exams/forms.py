@@ -9,6 +9,14 @@ MAX_CHOICES = 6
 MAX_UPLOAD_MB = 10
 
 
+def meaningful(value: str, field_label) -> str:
+    """Название из одних знаков препинания или одной буквы в списке выглядит как ошибка."""
+    value = " ".join((value or "").split())
+    if sum(ch.isalnum() for ch in value) < 2:
+        raise forms.ValidationError(_("Введите понятное название: хотя бы две буквы или цифры"))
+    return value
+
+
 def lock_subject(form, exam):
     """Вопрос пишется внутри теста: дисциплина берётся из теста и не меняется."""
     if exam is not None:
@@ -117,7 +125,7 @@ class SubjectForm(forms.ModelForm):
 
     def clean_name(self):
         # Регистр сравниваем в Python: SQLite не умеет без учёта регистра в кириллице.
-        name = " ".join(self.cleaned_data["name"].split())
+        name = meaningful(self.cleaned_data["name"], _("Название"))
         key = name.casefold()
         if any(s.casefold() == key for s in Subject.objects.values_list("name", flat=True)):
             raise forms.ValidationError(_("Такая дисциплина уже есть"))
@@ -168,6 +176,9 @@ class ExamForm(forms.ModelForm):
             if group and group not in groups:
                 groups.append(group)
         return ", ".join(groups)
+
+    def clean_title(self):
+        return meaningful(self.cleaned_data["title"], _("Название"))
 
     def clean(self):
         data = super().clean()
