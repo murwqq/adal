@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Django-6-0C4B33?logo=django&logoColor=white" alt="Django 6">
   <img src="https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/pytest-132_passed-2ea44f" alt="132 автотеста">
+  <img src="https://img.shields.io/badge/pytest-134_passed-2ea44f" alt="134 автотеста">
   <img src="https://img.shields.io/badge/языки-қаз_·_рус_·_eng-0F6B58" alt="Казахский, русский, английский">
 </p>
 
@@ -128,7 +128,7 @@ Moodle сильнее по числу типов вопросов и интег�
 
 **Защита и данные.** Тест только в одном браузере, водяной знак с ФИО, код доступа и
 ограничение по сети аудитории, правая кнопка и копирование заблокированы. Данные и
-картинки хранятся в PostgreSQL, каждая версия проходит 132 автотеста.
+картинки хранятся в PostgreSQL, каждая версия проходит 134 автотеста.
 
 ## Куда растёт Адал
 
