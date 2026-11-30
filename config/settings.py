@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "accounts",
     "exams",
     "files",
+    "pages",
 ]
 
 MIDDLEWARE = [

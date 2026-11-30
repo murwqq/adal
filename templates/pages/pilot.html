@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Заявка на пилот" %}{% endblock %}
+{% block description %}{% translate "Бесплатный пилот Адал для кафедры или факультета: настроим платформу, перенесём вопросы и поможем провести первый экзамен." %}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}{% translate "Заявка на пилот Адал" as seo_title %}{% translate "Бесплатный пилот Адал для кафедры или факультета: настроим платформу, перенесём вопросы и поможем провести первый экзамен." as seo_description %}{% include "_seo.html" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'dashboard' %}">← {% translate "Адал" %}</a>
+    <h1>{% translate "Заявка на пилот" %}</h1>
+    <p class="muted">{% translate "Пилот бесплатный. Расскажите о себе, и мы свяжемся, чтобы договориться о сроках и дисциплинах." %}</p>
+  </div>
+</div>
+<div class="cols">
+  <form method="post" class="sheet" novalidate>
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="note warning">{{ e }}</div>{% endfor %}
+    <div class="lp-form-grid">
+      {% include "_field.html" with field=form.name %}
+      {% include "_field.html" with field=form.role %}
+      {% include "_field.html" with field=form.organization %}
+      {% include "_field.html" with field=form.students %}
+      {% include "_field.html" with field=form.email %}
+      {% include "_field.html" with field=form.phone %}
+    </div>
+    {% include "_field.html" with field=form.message %}
+    <div class="lp-trap" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Website</label>{{ form.website }}</div>
+    <p class="small muted">{% translate "Данные заявки видит только команда Адал и использует их только для связи с вами." %}</p>
+    <button class="btn btn-primary btn-lg" type="submit">{% translate "Отправить заявку" %}</button>
+  </form>
+  <aside class="sheet">
+    <h3>{% translate "Что входит в пилот" %}</h3>
+    <ol class="rules">
+      <li>{% translate "Созваниваемся и выбираем дисциплины и группы." %}</li>
+      <li>{% translate "Заводим преподавателей и студентов, переносим вопросы из Word." %}</li>
+      <li>{% translate "Проводим пробный тест, затем настоящий экзамен." %}</li>
+      <li>{% translate "Вместе смотрим анализ вопросов и решаем, подходит ли Адал вашему вузу." %}</li>
+    </ol>
+    <p class="small"><a href="{% url 'pages:help' %}">{% translate "Справка для преподавателей и студентов" %}</a></p>
+  </aside>
+</div>
+{% endblock %}
+{% block footer %}{% include "pages/_footer.html" %}{% endblock %}

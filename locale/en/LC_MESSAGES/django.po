@@ -56,6 +56,13 @@ msgid "<variant> стоит раньше первого <question>, этот в�
 msgstr "A <variant> comes before the first <question> and was skipped"
 
 msgid ""
+"ChatGPT и сайты с готовыми ответами открываются за секунду. Преподаватель в "
+"аудитории этого не видит."
+msgstr ""
+"ChatGPT and answer sites open in a second. The teacher in the room can't see"
+" it."
+
+msgid ""
 "ChatGPT, Gemini, Claude, DeepSeek, Copilot, Perplexity и сайты с готовыми "
 "ответами заблокированы. Попытка открыть их считается нарушением и видна "
 "преподавателю."
@@ -74,6 +81,11 @@ msgstr ""
 msgid "© 2026 Адал. Кызылординский университет имени Коркыт Ата"
 msgstr "© 2026 Adal. Korkyt Ata Kyzylorda University"
 
+msgid ""
+"© 2026 Адал. Сделано студентами Кызылординского университета имени Коркыт "
+"Ата"
+msgstr "© 2026 Adal. Made by students of Korkyt Ata Kyzylorda University"
+
 msgid "Автор"
 msgstr "Author"
 
@@ -82,6 +94,39 @@ msgstr "Author: %(author)s"
 
 msgid "Адал"
 msgstr "Adal"
+
+msgid "Адал Guard"
+msgstr "Adal Guard"
+
+msgid "Адал Guard включён у 5 из 5"
+msgstr "Adal Guard on for 5 of 5"
+
+msgid ""
+"Адал не снимает студента и не следит за экраном. Учитываются только уход со "
+"страницы теста и запрещённые сайты."
+msgstr ""
+"Adal does not film students or watch their screen. Only leaving the test "
+"page and blocked sites are counted."
+
+msgid ""
+"Адал проводит тесты в компьютерном классе так, что списать трудно, а "
+"проверить результат легко. У каждого студента свой вариант, таймер идёт на "
+"сервере, браузер закрыт для ИИ-помощников, а после теста студент разбирает "
+"ошибки с наставником."
+msgstr ""
+"Adal runs tests in a computer lab so that cheating is hard and checking "
+"results is easy. Every student gets their own variant, the timer runs on the"
+" server, the browser is closed to AI assistants, and after the test students"
+" go over their mistakes with a mentor."
+
+msgid ""
+"Адал проводит экзамены в компьютерном классе: свой вариант у каждого "
+"студента, таймер на сервере, расширение против ИИ-помощников, анализ "
+"вопросов и исправление ключа с пересчётом оценок. Пилот для вуза бесплатный."
+msgstr ""
+"Adal runs exams in a computer lab: a separate variant for every student, a "
+"server-side timer, an extension against AI assistants, question analysis and"
+" key fixes with regrading. The pilot is free for universities."
 
 msgid ""
 "Адал сам проверяет черновики: одинаковые варианты, подсказку в длине ответа "
@@ -105,6 +150,9 @@ msgstr ""
 msgid "Адал: онлайн-тестирование студентов университета Коркыт Ата"
 msgstr "Adal: online exams for Korkyt Ata University students"
 
+msgid "Адал: честные онлайн-экзамены для вузов и колледжей"
+msgstr "Adal: honest online exams for universities and colleges"
+
 msgid "Администратор"
 msgstr "Administrator"
 
@@ -126,6 +174,9 @@ msgstr ""
 "An administrator allowed you to retake this test. The new result counts; the"
 " previous attempt stays in the history."
 
+msgid "Администратору"
+msgstr "For administrators"
+
 msgid "Администрирование"
 msgstr "Administration"
 
@@ -138,8 +189,19 @@ msgstr "Analysis"
 msgid "Анализ вопросов"
 msgstr "Question analysis"
 
+msgid ""
+"Анализ вопросов: трудность, отвлекающие варианты, похожие неверные ответы"
+msgstr "Question analysis: difficulty, distractors, similar wrong answers"
+
 msgid "Анализ появится, когда студенты завершат тест."
 msgstr "Analysis appears once students finish the test."
+
+msgid ""
+"Анализ теста показывает пары студентов, которые одинаково ошиблись в одних и"
+" тех же вопросах. Это повод присмотреться, а не доказательство списывания."
+msgstr ""
+"Test analysis shows pairs of students who made the same mistakes on the same"
+" questions. It is a reason to take a closer look, not proof of copying."
 
 msgid "Бакалавриат"
 msgstr "Bachelor's"
@@ -150,11 +212,17 @@ msgstr "Score"
 msgid "Банк вопросов"
 msgstr "Question bank"
 
+msgid "Банк вопросов с поиском и фильтрами, импорт из Word"
+msgstr "Question bank with search and filters, import from Word"
+
 msgid "Банк по дисциплинам"
 msgstr "Bank by subject"
 
 msgid "Без Guard"
 msgstr "No Guard"
+
+msgid "Без камеры"
+msgstr "No camera"
 
 msgid "Без ответа осталось вопросов:"
 msgstr "Questions left unanswered:"
@@ -168,6 +236,16 @@ msgstr "No topic"
 msgid "Безопасность"
 msgstr "Security"
 
+msgid "Бесплатно"
+msgstr "Free"
+
+msgid ""
+"Бесплатный пилот Адал для кафедры или факультета: настроим платформу, "
+"перенесём вопросы и поможем провести первый экзамен."
+msgstr ""
+"A free Adal pilot for a department or faculty: we set up the platform, move "
+"your questions and help run the first exam."
+
 msgid "Больше нарушений"
 msgstr "Most violations"
 
@@ -180,6 +258,25 @@ msgstr ""
 
 msgid "В банке"
 msgstr "In bank"
+
+msgid ""
+"В банке вопросов загрузите силлабус (.docx или .pdf), и ИИ предложит "
+"черновики вопросов с цитатой из источника. Каждый черновик вы проверяете и "
+"сохраняете сами."
+msgstr ""
+"Upload a syllabus (.docx or .pdf) to the question bank and AI will suggest "
+"draft questions with a quote from the source. You review and save each draft"
+" yourself."
+
+msgid ""
+"В банке вопросов нажмите «Загрузить из Word». Подходит формат Platonus: "
+"каждый вопрос начинается с <question>, варианты с <variant>, верный вариант "
+"идёт первым. Перед сохранением Адал покажет вопросы с замечаниями."
+msgstr ""
+"In the question bank click “Import from Word”. The Platonus format works: "
+"each question starts with <question>, options with <variant>, and the "
+"correct option comes first. Before saving, Adal shows questions that have "
+"issues."
 
 msgid "В банке пока нет ваших вопросов."
 msgstr "You don't have any questions in the bank yet."
@@ -197,6 +294,9 @@ msgstr ""
 "The subject “%(name)s” has questions by other teachers. Only an "
 "administrator can delete it"
 
+msgid "В ключе ошибка"
+msgstr "The key has a mistake"
+
 msgid ""
 "В модель уходят только текст вопроса, варианты и ваш выбор. Ваши ФИО, ИИН и "
 "группа не передаются."
@@ -210,6 +310,29 @@ msgid ""
 msgstr ""
 "Turn on Only with the Adal Guard extension in the test settings. Without it "
 "the test will not open, and the Monitor shows who has it running."
+
+msgid ""
+"В настройках теста заполните «Разрешённая сеть»: начало IP-адресов "
+"компьютерного класса. Тогда тест откроется только с компьютеров этой сети."
+msgstr ""
+"In the test settings fill in “Allowed network”: the start of the lab's IP "
+"addresses. The test then opens only from computers on that network."
+
+msgid ""
+"В попытке студента у каждого нарушения есть кнопки «Подтвердить» и «Снять». "
+"Снятое нарушение не учитывается в счётчике."
+msgstr ""
+"In a student's attempt every violation has Confirm and Dismiss buttons. A "
+"dismissed violation does not count."
+
+msgid ""
+"В разделе «Тесты» нажмите «Новый тест», укажите дисциплину, время, число "
+"вопросов и код доступа, затем добавьте вопросы из банка. Тест виден "
+"студентам после публикации."
+msgstr ""
+"In Tests click “New test”, set the subject, time, number of questions and "
+"access code, then add questions from the bank. Students see the test once it"
+" is published."
 
 msgid ""
 "В тесте пока нет вопросов. Напишите их здесь же или загрузите готовый файл "
@@ -232,6 +355,13 @@ msgid "В файле слишком мало текста. Если это ск�
 msgstr ""
 "The file has too little text. If it is a scan, upload a version with text"
 
+msgid ""
+"В форме вопроса переключите тип на «Несколько верных ответов» и отметьте все"
+" верные варианты."
+msgstr ""
+"In the question form switch the type to “Several correct answers” and mark "
+"every correct option."
+
 msgid "Вариант %(n)s"
 msgstr "Option %(n)s"
 
@@ -252,6 +382,13 @@ msgstr "Your questions in the bank: %(bank_size)s."
 
 msgid "Введено цифр:"
 msgstr "Digits entered:"
+
+msgid ""
+"Введите ИИН и пароль, которые выдал университет. Абитуриент регистрируется "
+"сам на странице регистрации."
+msgstr ""
+"Enter the IIN and password your university gave you. Applicants register "
+"themselves on the sign-up page."
 
 msgid "Введите понятное название: хотя бы две буквы или цифры"
 msgstr "Enter a clear name: at least two letters or digits"
@@ -289,6 +426,18 @@ msgstr "Residence permit"
 msgid "Включите «Режим разработчика» в правом верхнем углу."
 msgstr "Turn on Developer mode in the top right corner."
 
+msgid "Вместе смотрим анализ вопросов и решаем, подходит ли Адал вашему вузу."
+msgstr ""
+"We review the question analysis together and decide whether Adal fits your "
+"university."
+
+msgid ""
+"Во время теста откройте «Наблюдение»: видно, кто сколько ответил, кто уходил"
+" со страницы и у кого работает Адал Guard."
+msgstr ""
+"During the test open Monitoring: you see how much each student has answered,"
+" who left the page and who has Adal Guard running."
+
 msgid "Войти"
 msgstr "Sign in"
 
@@ -309,6 +458,9 @@ msgstr "Question %(position)s"
 
 msgid "Вопрос %(position)s из %(total)s"
 msgstr "Question %(position)s of %(total)s"
+
+msgid "Вопрос с несколькими верными ответами"
+msgstr "Question with several correct answers"
 
 msgid "Вопрос сохранён"
 msgstr "Question saved"
@@ -397,6 +549,9 @@ msgstr "Questions from a syllabus"
 msgid "Вопросы из файла сразу попадут в этот тест."
 msgstr "Questions from the file go straight into this test."
 
+msgid "Вопросы по силлабусу"
+msgstr "Questions from a syllabus"
+
 msgid ""
 "Вопросы прошедших тестов по вашим дисциплинам. Ответ проверяется сразу, "
 "оценки не меняются."
@@ -409,6 +564,9 @@ msgid ""
 msgstr ""
 "Questions with answer options, formulas and images are written right in the "
 "test."
+
+msgid "Вопросы с одним или несколькими верными ответами"
+msgstr "Questions with one or several correct answers"
 
 msgid "Вопросы теста"
 msgstr "Test questions"
@@ -443,11 +601,17 @@ msgstr "All options are marked correct, so the question tests nothing"
 msgid "Все дисциплины"
 msgstr "All subjects"
 
+msgid "Все ответы в справке"
+msgstr "All answers in Help"
+
 msgid "Все результаты"
 msgstr "All results"
 
 msgid "Все тесты"
 msgstr "All tests"
+
+msgid "Все факультеты и вступительные тесты абитуриентов"
+msgstr "All faculties and entrance tests for applicants"
 
 msgid "Вставить формулу"
 msgstr "Insert formula"
@@ -465,6 +629,9 @@ msgstr "Second paper"
 msgid "Второе высшее образование"
 msgstr "Second higher education"
 
+msgid "Вход"
+msgstr "Sign-in"
+
 msgid "Вход в Адал"
 msgstr "Sign in to Adal"
 
@@ -475,6 +642,9 @@ msgid ""
 msgstr ""
 "Students and teachers of Korkyt Ata Kyzylorda University sign in with their "
 "IIN. Applicants register here and take entrance tests."
+
+msgid "Вход по ИИН, понятный экран теста на компьютере и телефоне"
+msgstr "Sign in with IIN, a clear test screen on computer and phone"
 
 msgid ""
 "Вы верно ответили на все вопросы тренировки по этой теме. Попробуйте другую "
@@ -545,6 +715,18 @@ msgstr ""
 msgid "Группы"
 msgstr "Groups"
 
+msgid ""
+"Да. Вопросы загружаются из файла Word, формулы и картинки сохраняются. Во "
+"время пилота мы помогаем с переносом."
+msgstr ""
+"Yes. Questions are uploaded from a Word file, and formulas and images are "
+"kept. During the pilot we help with the move."
+
+msgid ""
+"Данные заявки видит только команда Адал и использует их только для связи с "
+"вами."
+msgstr "Only the Adal team sees this request and uses it only to contact you."
+
 msgid "Данные сохранены"
 msgstr "Details saved"
 
@@ -572,11 +754,20 @@ msgstr "Subject “%(name)s” deleted"
 msgid "Дисциплины"
 msgstr "Subjects"
 
+msgid "Для всего вуза после пилота."
+msgstr "For the whole university after the pilot."
+
 msgid "Для компьютерных классов"
 msgstr "For computer labs"
 
+msgid "Для одной кафедры или факультета на семестр."
+msgstr "For one department or faculty for a semester."
+
 msgid "Для преподавателя"
 msgstr "For teachers"
+
+msgid "Для студента"
+msgstr "For students"
 
 msgid "Для этого префикса ИИН не существует"
 msgstr "No IIN exists for this prefix"
@@ -614,6 +805,9 @@ msgstr "Share of all mistakes"
 msgid "Доступ запрещён"
 msgstr "Access denied"
 
+msgid "Доступ только из аудитории"
+msgstr "Access from the lab only"
+
 msgid "Доступны сейчас и скоро"
 msgstr "Available now and soon"
 
@@ -635,6 +829,13 @@ msgid ""
 msgstr ""
 "If AI extensions (sidebar assistants) are enabled in the browser, the "
 "teacher sees their names."
+
+msgid ""
+"Если компьютер выключился, преподаватель разрешает продолжить на другом, и "
+"все выбранные ответы на месте."
+msgstr ""
+"If a computer shuts down, the teacher lets the student continue on another "
+"one, and all chosen answers are still there."
 
 msgid ""
 "Если компьютер студента завис, разрешите ему продолжить: он войдёт заново, "
@@ -675,6 +876,9 @@ msgstr "Finish test"
 
 msgid "Завершить тест?"
 msgstr "Finish the test?"
+
+msgid "Заводим преподавателей и студентов, переносим вопросы из Word."
+msgstr "We add teachers and students and move your questions from Word."
 
 msgid "Загрузите новый файл, чтобы заменить рисунок."
 msgstr "Upload a new file to replace the image."
@@ -718,6 +922,18 @@ msgstr "Remember"
 msgid "Защита от списывания"
 msgstr "Anti-cheating"
 
+msgid "Заявка на пилот"
+msgstr "Pilot request"
+
+msgid "Заявка на пилот Адал"
+msgstr "Adal pilot request"
+
+msgid "Заявка отправлена"
+msgstr "Request sent"
+
+msgid "Заявка уже отправлена. Мы свяжемся с вами."
+msgstr "Your request has already been sent. We will get in touch."
+
 msgid "Заявление"
 msgstr "Application"
 
@@ -732,6 +948,9 @@ msgid ""
 "вопросов"
 msgstr ""
 "AI could not prepare the questions. Try again or ask for fewer questions"
+
+msgid "ИИ под контролем человека"
+msgstr "AI under human control"
 
 msgid ""
 "ИИ предложил вопросов: %(n)s. Дисциплина «%(subject)s». Проверьте каждый: "
@@ -822,11 +1041,17 @@ msgstr "Subscript"
 msgid "Интеграл"
 msgstr "Integral"
 
+msgid "Информация"
+msgstr "Information"
+
 msgid "Исправить и пересчитать"
 msgstr "Fix and recalculate"
 
 msgid "Исправить ключ"
 msgstr "Fix the key"
+
+msgid "Исправление ключа в один клик с пересчётом оценок всей группы"
+msgstr "One-click key fixes that regrade the whole group"
 
 msgid "Исправления ключа"
 msgstr "Key corrections"
@@ -837,6 +1062,9 @@ msgid ""
 msgstr ""
 "The source code of the extension is open and lives in the project "
 "repository, in the extension folder."
+
+msgid "Итоги"
+msgstr "Results"
 
 msgid "К вопросам теста"
 msgstr "Back to test questions"
@@ -859,20 +1087,65 @@ msgstr ""
 "number %(max_violations)s the test ends automatically and is scored from the"
 " answers given."
 
+msgid ""
+"Каждый ответ сохраняется на сервере сразу после выбора, а таймер идёт на "
+"сервере. Преподаватель разрешает продолжить на другом компьютере."
+msgstr ""
+"Every answer is saved on the server as soon as it is chosen, and the timer "
+"runs on the server. The teacher lets the student continue on another "
+"computer."
+
+msgid "Каждый ответ сохраняется сразу, даже если компьютер завис"
+msgstr "Every answer is saved at once, even if the computer freezes"
+
 msgid "Каждый студент получит свой случайный вариант из вопросов теста."
 msgstr "Each student gets their own random variant from the test's questions."
 
 msgid "Казахстан"
 msgstr "Kazakhstan"
 
+msgid "Как войти"
+msgstr "How to sign in"
+
 msgid "Как добавить вопросы"
 msgstr "How to add questions"
+
+msgid "Как загрузить вопросы из Word"
+msgstr "How to upload questions from Word"
+
+msgid "Как наблюдать за аудиторией"
+msgstr "How to monitor the room"
+
+msgid "Как начать тест"
+msgstr "How to start a test"
 
 msgid "Как оформить файл"
 msgstr "How to format the file"
 
+msgid "Как подключиться"
+msgstr "How to get started"
+
+msgid "Как проходит экзамен"
+msgstr "How an exam works"
+
 msgid "Как работает наставник"
 msgstr "How the mentor works"
+
+msgid "Как разобрать ошибки"
+msgstr "How to review mistakes"
+
+msgid "Как решать по нарушениям"
+msgstr "How to decide on violations"
+
+msgid "Как создать тест"
+msgstr "How to create a test"
+
+msgid ""
+"Как студенту сдать тест, как преподавателю создать экзамен, исправить ключ и"
+" разобрать нарушения, как установить Адал Guard."
+msgstr ""
+"How students take a test, how teachers create an exam, fix the key and "
+"review violations, and how to install Adal Guard."
 
 msgid "Как установить"
 msgstr "How to install"
@@ -882,6 +1155,9 @@ msgstr "How to read this."
 
 msgid "Как это работает"
 msgstr "How it works"
+
+msgid "Какие данные видит ИИ?"
+msgstr "What data does the AI see?"
 
 msgid ""
 "Картинка слишком мелкая (%(w)s×%(h)s px) и может быть нечитаемой. Если это "
@@ -919,6 +1195,13 @@ msgstr "When and who"
 msgid "Когда студенты сдадут ваш первый тест, здесь появится график."
 msgstr "Once students take your first test, a chart will appear here."
 
+msgid ""
+"Когда у всех одни и те же вопросы в одном порядке, ответы передают по рядам "
+"и в мессенджерах."
+msgstr ""
+"When everyone has the same questions in the same order, answers get passed "
+"along the rows and in messengers."
+
 msgid "Код"
 msgstr "Code"
 
@@ -928,6 +1211,9 @@ msgstr "Access code"
 msgid "Код проверки: латинские буквы и цифры"
 msgstr "Check code: Latin letters and digits"
 
+msgid "Компьютер завис во время теста"
+msgstr "The computer froze during the test"
+
 msgid "Контрольная цифра ИИН не совпадает, проверьте номер"
 msgstr "The IIN check digit doesn't match. Check the number"
 
@@ -936,6 +1222,9 @@ msgstr "The check digit doesn't match. Check your IIN"
 
 msgid "Корень"
 msgstr "Root"
+
+msgid "Короткие ответы для студентов, преподавателей и администраторов."
+msgstr "Short answers for students, teachers and administrators."
 
 msgid "Кружок слева отмечает верный ответ."
 msgstr "The circle on the left marks the correct answer."
@@ -970,11 +1259,17 @@ msgstr "Master's"
 msgid "Мало ответов для выводов"
 msgstr "Too few answers to draw conclusions"
 
+msgid "Математика, рубежный контроль"
+msgstr "Mathematics, midterm"
+
 msgid "Минут"
 msgstr "Minutes"
 
 msgid "Модель"
 msgstr "Model"
+
+msgid "Можно ли перенести наши вопросы?"
+msgstr "Can we bring our own questions?"
 
 msgid "Мои тесты"
 msgstr "My tests"
@@ -982,11 +1277,24 @@ msgstr "My tests"
 msgid "Монголия"
 msgstr "Mongolia"
 
+msgid "Мы свяжемся с вами по почте или телефону, чтобы договориться о пилоте."
+msgstr "We will contact you by email or phone to arrange the pilot."
+
+msgid ""
+"На главной откройте тест и введите код доступа, который преподаватель "
+"назовёт в аудитории. Таймер начнётся после нажатия «Начать тест»."
+msgstr ""
+"On the home page open the test and enter the access code the teacher gives "
+"in the room. The timer starts after you click “Start test”."
+
 msgid "На главную"
 msgstr "Go home"
 
 msgid "На каких темах сделать упор"
 msgstr "Topics to focus on"
+
+msgid "На связи во время первого экзамена"
+msgstr "We are on call during the first exam"
 
 msgid "На этот вопрос вы ответили верно."
 msgstr "You answered this question correctly."
@@ -996,6 +1304,9 @@ msgstr "Monitor"
 
 msgid "Наблюдение"
 msgstr "Monitoring"
+
+msgid "Наблюдение за аудиторией в реальном времени"
+msgstr "Live monitoring of the room"
 
 msgid "Нажимал Print Screen"
 msgstr "Pressed Print Screen"
@@ -1032,11 +1343,21 @@ msgstr "Write a question"
 msgid "Написать вопросы на сайте"
 msgstr "Write questions on the site"
 
+msgid "Написать нам"
+msgstr "Contact us"
+
 msgid "Например: производная"
 msgstr "For example: derivative"
 
 msgid "Нарушение записано и видно преподавателю."
 msgstr "The violation is recorded and visible to the teacher."
+
+msgid ""
+"Нарушение или похожие ответы только повод присмотреться. Подтвердить или "
+"снять нарушение может только преподаватель."
+msgstr ""
+"A violation or similar answers are only a reason to look closer. Only the "
+"teacher can confirm or dismiss a violation."
 
 msgid "Нарушение подтверждено"
 msgstr "Violation confirmed"
@@ -1055,6 +1376,14 @@ msgstr "No violations."
 
 msgid "Нарушения"
 msgstr "Violations"
+
+msgid ""
+"Наставник не называет ответ, а наводит на решение. Черновики вопросов по "
+"силлабусу преподаватель проверяет сам. В модель не уходят ФИО, ИИН и группа."
+msgstr ""
+"The mentor does not give the answer but leads to the solution. Teachers "
+"review syllabus-based draft questions themselves. Names, IINs and groups are"
+" never sent to the model."
 
 msgid ""
 "Наставник не скажет правильный ответ. Он задаёт вопросы, чтобы вы сами "
@@ -1082,6 +1411,9 @@ msgstr ""
 
 msgid "Наставник сейчас недоступен. Попробуйте через минуту."
 msgstr "The mentor is unavailable right now. Try again in a minute."
+
+msgid "Настраиваем Адал под ваши группы и дисциплины"
+msgstr "We set Adal up for your groups and subjects"
 
 msgid "Настройки"
 msgstr "Settings"
@@ -1127,6 +1459,9 @@ msgstr ""
 msgid "Не короче 8 символов, не только цифры."
 msgstr "At least 8 characters, not digits only."
 
+msgid "Не нашли ответ или хотите подключить Адал в своём вузе?"
+msgstr "Didn't find an answer, or want Adal at your university?"
+
 msgid ""
 "Не работает вне экзамена: в обычное время браузер ведёт себя как всегда."
 msgstr ""
@@ -1139,6 +1474,9 @@ msgstr "Not reviewed"
 msgid "Не удалось определить кодировку текстового файла"
 msgstr "Couldn't detect the text file's encoding"
 
+msgid "Не удалось отправить заявку. Попробуйте ещё раз"
+msgstr "Could not send the request. Please try again"
+
 msgid "Не удалось прочитать PDF"
 msgstr "Could not read the PDF"
 
@@ -1150,6 +1488,13 @@ msgstr "Incorrect. The correct answer is marked in green."
 
 msgid "Неверный ИИН или пароль"
 msgstr "Wrong IIN or password"
+
+msgid ""
+"Неверный ключ находят после экзамена, и оценки приходится пересчитывать "
+"вручную для каждой группы."
+msgstr ""
+"A wrong key is found after the exam, and grades have to be recalculated by "
+"hand for each group."
 
 msgid "Неверный код доступа. Его называет преподаватель в аудитории"
 msgstr "Wrong access code. The teacher announces it in the classroom"
@@ -1174,6 +1519,15 @@ msgstr "Offline"
 
 msgid "Нет связи с сервером. Выберите ответ ещё раз"
 msgstr "No connection to the server. Pick your answer again"
+
+msgid ""
+"Нет. Адал работает в браузере. Для строгих экзаменов на компьютеры ставится "
+"расширение Адал Guard, в классе его можно установить сразу на все компьютеры"
+" через групповые политики."
+msgstr ""
+"No. Adal works in the browser. For strict exams the Adal Guard extension is "
+"installed, and in a lab it can be pushed to every computer at once through "
+"group policies."
 
 msgid "Никто ещё не начал тест"
 msgstr "Nobody has started yet"
@@ -1215,6 +1569,9 @@ msgstr "IIN is required"
 msgid "Нужен хотя бы один вопрос"
 msgstr "At least one question is needed"
 
+msgid "Нужно ли ставить программы на компьютеры класса?"
+msgstr "Do lab computers need any software installed?"
+
 msgid "Нужно минимум два варианта ответа"
 msgstr "At least two answer options are needed"
 
@@ -1227,8 +1584,14 @@ msgstr "Updated at"
 msgid "Обработана"
 msgstr "Handled"
 
+msgid "Обсудить условия"
+msgstr "Discuss terms"
+
 msgid "Один верный ответ"
 msgstr "One correct answer"
+
+msgid "Одинаковые варианты"
+msgstr "Identical variants"
 
 msgid "Одинаковых ошибок"
 msgstr "Identical mistakes"
@@ -1239,11 +1602,23 @@ msgstr "The test window lost focus"
 msgid "Онлайн-экзамены Кызылординского университета имени Коркыт Ата."
 msgstr "Online exams at Korkyt Ata Kyzylorda University."
 
+msgid "Онлайн-экзамены для вузов и колледжей"
+msgstr "Online exams for universities and colleges"
+
 msgid "Опубликован"
 msgstr "Published"
 
 msgid "Опубликовать"
 msgstr "Publish"
+
+msgid "Оставить заявку"
+msgstr "Send a request"
+
+msgid "Оставить заявку на пилот"
+msgstr "Request a pilot"
+
+msgid "Оставьте заявку, и мы договоримся о пилоте для вашей кафедры."
+msgstr "Send a request and we will arrange a pilot for your department."
 
 msgid "Оставьте пустым, чтобы брать вопросы по всей дисциплине"
 msgstr "Leave empty to use questions from the whole subject"
@@ -1287,6 +1662,12 @@ msgstr "Reply"
 msgid "Ответы"
 msgstr "Answers"
 
+msgid "Ответы в соседней вкладке"
+msgstr "Answers in the next tab"
+
+msgid "Ответы не теряются"
+msgstr "Answers are never lost"
+
 msgid "Отвечено"
 msgstr "Answered"
 
@@ -1295,6 +1676,15 @@ msgstr "Turned off the Adal Guard extension during the test"
 
 msgid "Откроется"
 msgstr "Opens"
+
+msgid ""
+"Откройте анализ теста, найдите вопрос и нажмите «Исправить ключ». Оценки "
+"всех студентов, которые отвечали на этот вопрос, пересчитаются сразу, а "
+"исправление сохранится в журнале."
+msgstr ""
+"Open the test analysis, find the question and click “Fix the key”. Grades of"
+" everyone who answered it are recalculated at once, and the fix is kept in "
+"the log."
 
 msgid ""
 "Откройте в браузере страницу chrome://extensions (в Edge: "
@@ -1348,6 +1738,9 @@ msgstr ""
 msgid "Отметьте хотя бы один верный ответ"
 msgstr "Mark at least one correct answer"
 
+msgid "Отправить заявку"
+msgstr "Send request"
+
 msgid "Отчество"
 msgstr "Patronymic"
 
@@ -1364,6 +1757,16 @@ msgid ""
 "Оценки всех студентов, которые отвечали на этот вопрос, пересчитаются сразу."
 msgstr ""
 "Grades of every student who answered this question are recalculated at once."
+
+msgid ""
+"Оценки готовы сразу. Анализ показывает плохие вопросы, ключ можно исправить "
+"с пересчётом, а студенты тренируются на своих ошибках."
+msgstr ""
+"Grades are ready at once. Analysis shows weak questions, the key can be "
+"fixed with regrading, and students practise on their mistakes."
+
+msgid "Ошибки в ключе"
+msgstr "Mistakes in the key"
 
 msgid ""
 "Ошибок по прошедшим тестам нет. Можно потренироваться по любой дисциплине "
@@ -1423,6 +1826,9 @@ msgstr "Go to test"
 msgid "Переключился на другую вкладку или окно"
 msgstr "Switched to another tab or window"
 
+msgid "Переносим вопросы из Word"
+msgstr "We move your questions from Word"
+
 msgid "Пересдача"
 msgstr "Retake"
 
@@ -1441,6 +1847,30 @@ msgstr ""
 
 msgid "Пересдача отменена"
 msgstr "Retake cancelled"
+
+msgid "Пилот"
+msgstr "Pilot"
+
+msgid ""
+"Пилот бесплатный. Расскажите о себе, и мы свяжемся, чтобы договориться о "
+"сроках и дисциплинах."
+msgstr ""
+"The pilot is free. Tell us about yourself and we will get in touch to agree "
+"on dates and subjects."
+
+msgid ""
+"Пилот бесплатный. Условия для всего вуза обсуждаем после пилота: они зависят"
+" от числа студентов и нужной поддержки."
+msgstr ""
+"The pilot is free. Terms for the whole university are discussed after the "
+"pilot and depend on the number of students and the support you need."
+
+msgid ""
+"Пилот для одной кафедры или факультета бесплатный. Помогаем перенести "
+"вопросы и провести первый экзамен."
+msgstr ""
+"A pilot for one department or faculty is free. We help move your questions "
+"and run the first exam."
 
 msgid "Пишет"
 msgstr "Writing"
@@ -1461,6 +1891,9 @@ msgstr "By subject"
 msgid "По дисциплине «%(name)s» есть тесты (%(n)s). Сначала удалите их"
 msgstr "The subject “%(name)s” has tests (%(n)s). Delete them first"
 
+msgid "По запросу"
+msgstr "On request"
+
 msgid "По фамилии"
 msgstr "By last name"
 
@@ -1473,8 +1906,14 @@ msgstr "There are no answers to this question yet."
 msgid "Поддерживаются файлы .docx и .txt"
 msgstr ".docx and .txt files are supported"
 
+msgid "Поддержка в дни сессии"
+msgstr "Support during exam sessions"
+
 msgid "Подробнее"
 msgstr "Details"
+
+msgid "Подробнее о расширении"
+msgstr "More about the extension"
 
 msgid "Подтвердить"
 msgstr "Confirm"
@@ -1520,6 +1959,9 @@ msgstr "Show another image"
 msgid "Показать студенту разбор после теста"
 msgstr "Show the student a review after the test"
 
+msgid "Показываем преподавателям, как провести экзамен"
+msgstr "We show teachers how to run an exam"
+
 msgid "Пользователь с таким ИИН уже зарегистрирован"
 msgstr "A user with this IIN is already registered"
 
@@ -1553,6 +1995,16 @@ msgstr "Sort"
 
 msgid "После завершения изменить ответы нельзя."
 msgstr "You can't change answers after finishing."
+
+msgid ""
+"После закрытия теста откройте результат и нажмите «Разобрать с наставником»."
+" Наставник не называет ответ, а задаёт наводящие вопросы. В разделе "
+"«Тренировка» можно решать вопросы прошедших тестов по темам, где были "
+"ошибки."
+msgstr ""
+"After the test closes, open your result and click “Review with the mentor”. "
+"The mentor does not give the answer but asks guiding questions. In Practice "
+"you can solve questions from past tests on topics where you made mistakes."
 
 msgid ""
 "После первого теста вы увидите средний результат, динамику и успехи по "
@@ -1621,8 +2073,28 @@ msgstr "Previous question"
 msgid "Преподаватель"
 msgstr "Teacher"
 
+msgid ""
+"Преподаватель видит, кто сколько ответил, кто ушёл со страницы и у кого "
+"работает Адал Guard."
+msgstr ""
+"The teacher sees how much each student has answered, who left the page and "
+"who has Adal Guard running."
+
+msgid ""
+"Преподаватель загружает вопросы из Word, берёт их из общего банка или "
+"получает черновики по силлабусу. Формулы и картинки поддерживаются."
+msgstr ""
+"The teacher uploads questions from Word, takes them from the shared bank or "
+"gets drafts from a syllabus. Formulas and images are supported."
+
+msgid "Преподавателю"
+msgstr "For teachers"
+
 msgid "Применение"
 msgstr "Apply"
+
+msgid "Проведите один экзамен на Адал"
+msgstr "Run one exam on Adal"
 
 msgid "Проверить"
 msgstr "Check"
@@ -1635,6 +2107,9 @@ msgstr "File check"
 
 msgid "Проверьте поля, отмеченные ниже."
 msgstr "Check the fields marked below."
+
+msgid "Проводим пробный тест, затем настоящий экзамен."
+msgstr "We run a trial test, then a real exam."
 
 msgid "Продолжить"
 msgstr "Continue"
@@ -1693,6 +2168,9 @@ msgstr "Answer review"
 msgid "Разбор ответов преподаватель покажет на занятии."
 msgstr "Your teacher will review the answers in class."
 
+msgid "Разбор ошибок с ИИ-наставником после закрытия теста"
+msgstr "Mistake review with an AI mentor after the test closes"
+
 msgid "Разбор с ИИ-наставником"
 msgstr "Review with the AI mentor"
 
@@ -1705,11 +2183,17 @@ msgstr "Sections"
 msgid "Разделы настроек"
 msgstr "Settings sections"
 
+msgid "Разделы справки"
+msgstr "Help sections"
+
 msgid "Разделы теста"
 msgstr "Test sections"
 
 msgid "Различение"
 msgstr "Discrimination"
+
+msgid "Размещение на сервере вуза или в Казахстане"
+msgstr "Hosting on the university's server or in Kazakhstan"
 
 msgid "Разобрать ошибки с ИИ-наставником"
 msgstr "Go through mistakes with the AI mentor"
@@ -1743,6 +2227,15 @@ msgstr "The Adal Guard extension"
 msgid "Расширение Адал Guard установлено, можно начинать."
 msgstr "Adal Guard is installed, you can start."
 
+msgid ""
+"Расширение для Chrome и Edge. Во время теста браузер открывает только Адал, "
+"ИИ-помощники заблокированы, попытки их открыть видны преподавателю. Вне "
+"экзамена расширение ничего не делает."
+msgstr ""
+"An extension for Chrome and Edge. During a test the browser opens only Adal,"
+" AI assistants are blocked and attempts to open them are visible to the "
+"teacher. Outside exams it does nothing."
+
 msgid "Регистрация"
 msgstr "Sign up"
 
@@ -1771,8 +2264,14 @@ msgstr "Results"
 msgid "Результаты по тестам"
 msgstr "Results by test"
 
+msgid "Решает человек"
+msgstr "A person decides"
+
 msgid "Решают верно"
 msgstr "Solved correctly"
+
+msgid "Решение по каждому нарушению: подтвердить или снять"
+msgstr "A decision on every violation: confirm or dismiss"
 
 msgid "Решено верно: %(solved)s из %(tried)s"
 msgstr "Solved correctly: %(solved)s of %(tried)s"
@@ -1797,6 +2296,17 @@ msgstr "Russian"
 
 msgid "Сбросить"
 msgstr "Reset"
+
+msgid ""
+"Свой вариант у каждого студента, таймер на сервере, расширение против ИИ-"
+"помощников и анализ вопросов. Пилот для вуза бесплатный."
+msgstr ""
+"A separate variant for every student, a server-side timer, an extension "
+"against AI assistants and question analysis. The pilot is free for "
+"universities."
+
+msgid "Связь с системами вуза"
+msgstr "Connection to university systems"
 
 msgid "Седьмая цифра ИИН должна быть от 1 до 6"
 msgstr "The 7th digit of the IIN must be between 1 and 6"
@@ -1846,6 +2356,9 @@ msgstr ""
 
 msgid "Сколько вопросов предложить"
 msgstr "How many questions to suggest"
+
+msgid "Сколько стоит?"
+msgstr "How much does it cost?"
 
 msgid "Сколько студентов будут сдавать тесты"
 msgstr "How many students will take tests"
@@ -1922,6 +2435,9 @@ msgstr "Unpublish"
 msgid "Содержание"
 msgstr "Content"
 
+msgid "Созваниваемся и выбираем дисциплины и группы."
+msgstr "We have a call and choose subjects and groups."
+
 msgid ""
 "Создавая аккаунт, я принимаю <a href=\"%(rules_url)s\" target=\"_blank\" "
 "rel=\"noopener\">Пользовательское соглашение</a> и даю согласие на обработку"
@@ -1951,6 +2467,13 @@ msgstr "Shortened program (after college)"
 
 msgid "Сообщите код студентам в аудитории перед началом"
 msgstr "Tell the code to students in the room before the start"
+
+msgid ""
+"Сообщите преподавателю. Все выбранные ответы уже сохранены, преподаватель "
+"разрешит продолжить на этом или другом компьютере."
+msgstr ""
+"Tell your teacher. All chosen answers are already saved, and the teacher "
+"will let you continue on this or another computer."
 
 msgid "Состояние"
 msgstr "State"
@@ -1988,12 +2511,31 @@ msgstr "Saving…"
 msgid "Сохранятся только отмеченные вопросы."
 msgstr "Only ticked questions will be saved."
 
+msgid "Спасибо, заявка отправлена"
+msgstr "Thank you, your request has been sent"
+
 msgid ""
 "Способы можно совмещать: после создания теста добавляйте вопросы любым из "
 "них или берите из банка."
 msgstr ""
 "You can mix both: after creating the test, add questions either way or take "
 "them from the bank."
+
+msgid "Справка"
+msgstr "Help"
+
+msgid "Справка Адал"
+msgstr "Adal Help"
+
+msgid ""
+"Справка Адал: как студенту сдать тест, как преподавателю создать экзамен, "
+"исправить ключ и разобрать нарушения, как установить Адал Guard."
+msgstr ""
+"Adal Help: how students take a test, how teachers create an exam, fix the "
+"key and review violations, and how to install Adal Guard."
+
+msgid "Справка для преподавателей и студентов"
+msgstr "Help for teachers and students"
 
 msgid "Спросить ИИ, что не так с вопросом"
 msgstr "Ask AI what's wrong with the question"
@@ -2038,11 +2580,28 @@ msgstr ""
 "The student can take the test again even if it's already closed. The new "
 "result replaces this one, which stays in the history."
 
+msgid "Студенту"
+msgstr "For students"
+
+msgid ""
+"Студенту, который не сдал тест или был остановлен за нарушения, можно заново"
+" открыть тест даже после его закрытия. Прошлая попытка остаётся в истории."
+msgstr ""
+"A student who failed or was stopped for violations can have the test "
+"reopened even after it closes. The previous attempt stays in the history."
+
 msgid "Студенты"
 msgstr "Students"
 
 msgid "Студенты видят тест в своём списке."
 msgstr "Students see the test in their list."
+
+msgid ""
+"Студенты входят по ИИН и коду доступа. Каждый получает свой набор вопросов в"
+" своём порядке."
+msgstr ""
+"Students sign in with their IIN and an access code. Each gets their own set "
+"of questions in their own order."
 
 msgid ""
 "Студенты пока не видят тест. Вопросов в тесте: %(n)s, а в варианте должно "
@@ -2175,6 +2734,9 @@ msgstr "Test created. Now add questions to it"
 msgid "Тест сохранён"
 msgstr "Test saved"
 
+msgid "Тест требует расширение Адал Guard"
+msgstr "The test requires Adal Guard"
+
 msgid ""
 "Тест удалится вместе с результатами студентов. Вопросы останутся в банке."
 msgstr ""
@@ -2222,6 +2784,13 @@ msgstr "Only with violations"
 msgid "Только с расширением Адал Guard"
 msgstr "Only with the Adal Guard extension"
 
+msgid ""
+"Только текст вопроса и варианты ответа. ФИО, ИИН и группа в модель не "
+"передаются."
+msgstr ""
+"Only the question text and the answer options. Names, IINs and groups are "
+"never sent to the model."
+
 msgid "Только тема"
 msgstr "Topic only"
 
@@ -2237,6 +2806,9 @@ msgstr "Practice opens when the first test in your subject is over."
 
 msgid "Тренировка по прошедшим тестам"
 msgstr "Practice on past tests"
+
+msgid "Тренировка по темам, где были ошибки"
+msgstr "Practice on topics with mistakes"
 
 msgid "Трудность"
 msgstr "Difficulty"
@@ -2260,6 +2832,14 @@ msgid ""
 msgstr ""
 "Each question comes with the syllabus quote it is based on and a note on "
 "which misconception the wrong options catch."
+
+msgid ""
+"У таких вопросов квадратные отметки и подсказка «Выберите все верные "
+"ответы». Балл засчитывается, только если выбраны все верные и ни одного "
+"лишнего."
+msgstr ""
+"Such questions have square boxes and the hint “Choose all correct answers”. "
+"The point counts only if every correct option and nothing else is chosen."
 
 msgid "У этого вопроса один верный ответ"
 msgstr "This question has one correct answer"
@@ -2305,8 +2885,32 @@ msgstr "Uzbekistan"
 msgid "Укажите, до какого времени открыта пересдача"
 msgstr "Set how long the retake stays open"
 
+msgid "Университет"
+msgstr "University"
+
 msgid "Управление"
 msgstr "Actions"
+
+msgid ""
+"Установите расширение по инструкции на странице Адал Guard и обновите "
+"страницу теста. Пока расширение не найдено, кнопка начала недоступна и "
+"попытка не тратится."
+msgstr ""
+"Install the extension following the steps on the Adal Guard page and reload "
+"the test page. Until it is detected, the start button is unavailable and "
+"your attempt is not used up."
+
+msgid "Установка Адал Guard в компьютерном классе"
+msgstr "Installing Adal Guard in a computer lab"
+
+msgid ""
+"Уход со страницы теста, переключение на другую вкладку или окно и попытка "
+"открыть запрещённый сайт. Каждое нарушение видит преподаватель, и он решает,"
+" учитывать ли его."
+msgstr ""
+"Leaving the test page, switching to another tab or window, and trying to "
+"open a blocked site. The teacher sees every violation and decides whether it"
+" counts."
 
 msgid "Уход со страницы, выход из полноэкранного режима и т. п."
 msgstr "Leaving the page, exiting full screen, etc."
@@ -2345,6 +2949,9 @@ msgid ""
 "Формат тот же, что в Platonus, так что файлы можно загружать без правок."
 msgstr "Same format as Platonus, so you can upload your files as they are."
 
+msgid "Формулы"
+msgstr "Formulas"
+
 msgid "Формулы."
 msgstr "Formulas."
 
@@ -2359,6 +2966,9 @@ msgstr "Photo removed"
 
 msgid "Хуже всего решают"
 msgstr "Least often solved"
+
+msgid "Частые вопросы"
+msgstr "FAQ"
 
 msgid "Чаще всего в тестах"
 msgstr "Most used in tests"
@@ -2381,6 +2991,15 @@ msgstr "Use this account to take entrance tests and see your results."
 msgid "Черновик"
 msgstr "Draft"
 
+msgid "Честно и для студента"
+msgstr "Fair to students too"
+
+msgid "Что будет, если пропадёт свет или зависнет компьютер?"
+msgstr "What if the power goes out or a computer freezes?"
+
+msgid "Что входит в пилот"
+msgstr "What the pilot includes"
+
 msgid "Что делает во время теста"
 msgstr "What it does during a test"
 
@@ -2389,6 +3008,15 @@ msgstr "Fixed automatically:"
 
 msgid "Что ловят неверные варианты"
 msgstr "What the wrong options catch"
+
+msgid "Что мешает честному экзамену"
+msgstr "What gets in the way of a fair exam"
+
+msgid "Что считается нарушением"
+msgstr "What counts as a violation"
+
+msgid "Что уже работает"
+msgstr "What already works"
 
 msgid "Что хотите проверить в пилоте"
 msgstr "What you want to try in the pilot"
@@ -2546,6 +3174,9 @@ msgstr "line is optional."
 msgid "отвечен"
 msgstr "answered"
 
+msgid "открыл ChatGPT"
+msgstr "opened ChatGPT"
+
 msgid "ошибок: %(wrong)s из %(total)s"
 msgstr "mistakes: %(wrong)s of %(total)s"
 
@@ -2557,6 +3188,9 @@ msgstr "first result"
 
 msgid "пересчитано попыток: %(n)s, оценка изменилась у %(m)s"
 msgstr "attempts recalculated: %(n)s, grades changed: %(m)s"
+
+msgid "пишет"
+msgstr "writing"
 
 msgid "подтверждено"
 msgstr "confirmed"
@@ -2585,6 +3219,9 @@ msgstr "spread, pp"
 msgid "результат каждого теста, в процентах"
 msgstr "each test's score, in percent"
 
+msgid "сдал"
+msgstr "finished"
+
 msgid "снято"
 msgstr "dismissed"
 
@@ -2611,6 +3248,9 @@ msgstr "tests:"
 
 msgid "тесты"
 msgstr "tests"
+
+msgid "ушла со страницы"
+msgstr "left the page"
 
 msgid ""
 "это доля верных ответов. При 0,9 и выше вопрос слишком лёгкий, при 0,2 и "

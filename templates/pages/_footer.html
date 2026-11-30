@@ -1,0 +1,10 @@
+{% load i18n %}<footer class="footer lp-footer">
+  <nav aria-label="{% translate 'Информация' %}">
+    <a href="{% url 'pages:help' %}">{% translate "Справка" %}</a>
+    <a href="{% url 'pages:pilot' %}">{% translate "Заявка на пилот" %}</a>
+    <a href="{% url 'exams:guard' %}">{% translate "Адал Guard" %}</a>
+    <a href="{% url 'accounts:rules' %}">{% translate "Пользовательское соглашение" %}</a>
+    <a href="https://github.com/murwqq/adal" rel="noopener">GitHub</a>
+  </nav>
+  <p>{% translate "© 2026 Адал. Сделано студентами Кызылординского университета имени Коркыт Ата" %}</p>
+</footer>

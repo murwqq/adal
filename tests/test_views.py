@@ -36,9 +36,10 @@ def test_login_success_and_unsafe_next(client, student):
     assert r.status_code == 302 and r.url == "/"
 
 
-def test_anonymous_redirected_to_login(client, db):
+def test_anonymous_sees_public_home(client, db):
     r = client.get("/")
-    assert r.status_code == 302 and "/accounts/login/" in r.url
+    assert r.status_code == 200 and "pages/landing.html" in [t.name for t in r.templates]
+    assert client.get(reverse("exams:exam_list")).status_code == 302
 
 
 def test_registration_with_captcha(client, db):

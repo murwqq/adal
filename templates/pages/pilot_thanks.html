@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Заявка отправлена" %}{% endblock %}
+{% block content %}
+<div class="sheet empty" style="max-width:640px;margin:40px auto;text-align:center">
+  <h1>{% translate "Спасибо, заявка отправлена" %}</h1>
+  <p class="muted" style="margin-inline:auto">{% translate "Мы свяжемся с вами по почте или телефону, чтобы договориться о пилоте." %}</p>
+  <p><a class="btn" href="{% url 'dashboard' %}">{% translate "На главную" %}</a></p>
+</div>
+{% endblock %}
+{% block footer %}{% include "pages/_footer.html" %}{% endblock %}

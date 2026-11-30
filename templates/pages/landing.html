@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block full_title %}{% translate "Адал: честные онлайн-экзамены для вузов и колледжей" %}{% endblock %}
+{% block description %}{% translate "Адал проводит экзамены в компьютерном классе: свой вариант у каждого студента, таймер на сервере, расширение против ИИ-помощников, анализ вопросов и исправление ключа с пересчётом оценок. Пилот для вуза бесплатный." %}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}{% translate "Адал: честные онлайн-экзамены для вузов и колледжей" as seo_title %}{% translate "Свой вариант у каждого студента, таймер на сервере, расширение против ИИ-помощников и анализ вопросов. Пилот для вуза бесплатный." as seo_description %}{% include "_seo.html" %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Адал","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"{{ request.scheme }}://{{ request.get_host }}/","description":"{{ seo_description|escapejs }}","inLanguage":["kk","ru","en"]}</script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block main_class %}lp{% endblock %}
+{% block content %}
+<section class="lp-hero">
+  <div class="lp-hero-text">
+    <p class="lp-eyebrow">{% translate "Онлайн-экзамены для вузов и колледжей" %}</p>
+    <h1>{% translate "Экзамены, которым можно верить." %}</h1>
+    <p class="lp-lead">{% translate "Адал проводит тесты в компьютерном классе так, что списать трудно, а проверить результат легко. У каждого студента свой вариант, таймер идёт на сервере, браузер закрыт для ИИ-помощников, а после теста студент разбирает ошибки с наставником." %}</p>
+    <div class="lp-cta">
+      <a class="btn btn-primary btn-lg" href="{% url 'pages:pilot' %}">{% translate "Оставить заявку на пилот" %}</a>
+      <a class="btn btn-lg" href="{% url 'accounts:login' %}">{% translate "Войти" %}</a>
+    </div>
+    <p class="small muted">{% translate "Пилот для одной кафедры или факультета бесплатный. Помогаем перенести вопросы и провести первый экзамен." %}</p>
+  </div>
+  <div class="lp-hero-art" aria-hidden="true">
+    <div class="lp-mock">
+      <div class="lp-mock-head"><b>{% translate "Наблюдение" %}</b><span>{% translate "Математика, рубежный контроль" %}</span></div>
+      <div class="lp-mock-row"><i class="dot ok"></i><span>Айгерим С.</span><em>17 / 25</em><small class="ok">{% translate "пишет" %}</small></div>
+      <div class="lp-mock-row"><i class="dot ok"></i><span>Данияр К.</span><em>21 / 25</em><small class="ok">{% translate "пишет" %}</small></div>
+      <div class="lp-mock-row"><i class="dot warn"></i><span>Мадина Т.</span><em>12 / 25</em><small class="warn">{% translate "ушла со страницы" %}</small></div>
+      <div class="lp-mock-row"><i class="dot ok"></i><span>Ерлан Ж.</span><em>25 / 25</em><small class="done">{% translate "сдал" %}</small></div>
+      <div class="lp-mock-row"><i class="dot bad"></i><span>Арман Б.</span><em>9 / 25</em><small class="bad">{% translate "открыл ChatGPT" %}</small></div>
+      <div class="lp-mock-foot"><span>{% translate "Адал Guard включён у 5 из 5" %}</span><span class="num">00:24:13</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section">
+  <h2 class="lp-h2">{% translate "Что мешает честному экзамену" %}</h2>
+  <div class="lp-grid three">
+    <article class="lp-card">
+      <h3>{% translate "Ответы в соседней вкладке" %}</h3>
+      <p>{% translate "ChatGPT и сайты с готовыми ответами открываются за секунду. Преподаватель в аудитории этого не видит." %}</p>
+    </article>
+    <article class="lp-card">
+      <h3>{% translate "Одинаковые варианты" %}</h3>
+      <p>{% translate "Когда у всех одни и те же вопросы в одном порядке, ответы передают по рядам и в мессенджерах." %}</p>
+    </article>
+    <article class="lp-card">
+      <h3>{% translate "Ошибки в ключе" %}</h3>
+      <p>{% translate "Неверный ключ находят после экзамена, и оценки приходится пересчитывать вручную для каждой группы." %}</p>
+    </article>
+  </div>
+</section>
+
+<section class="lp-section">
+  <h2 class="lp-h2">{% translate "Как проходит экзамен" %}</h2>
+  <ol class="lp-steps">
+    <li><b>{% translate "Вопросы" %}</b><span>{% translate "Преподаватель загружает вопросы из Word, берёт их из общего банка или получает черновики по силлабусу. Формулы и картинки поддерживаются." %}</span></li>
+    <li><b>{% translate "Вход" %}</b><span>{% translate "Студенты входят по ИИН и коду доступа. Каждый получает свой набор вопросов в своём порядке." %}</span></li>
+    <li><b>{% translate "Наблюдение" %}</b><span>{% translate "Преподаватель видит, кто сколько ответил, кто ушёл со страницы и у кого работает Адал Guard." %}</span></li>
+    <li><b>{% translate "Итоги" %}</b><span>{% translate "Оценки готовы сразу. Анализ показывает плохие вопросы, ключ можно исправить с пересчётом, а студенты тренируются на своих ошибках." %}</span></li>
+  </ol>
+</section>
+
+<section class="lp-section">
+  <h2 class="lp-h2">{% translate "Что уже работает" %}</h2>
+  <div class="lp-grid two">
+    <article class="lp-card">
+      <h3>{% translate "Для преподавателя" %}</h3>
+      <ul class="lp-list">
+        <li>{% translate "Банк вопросов с поиском и фильтрами, импорт из Word" %}</li>
+        <li>{% translate "Вопросы с одним или несколькими верными ответами" %}</li>
+        <li>{% translate "Наблюдение за аудиторией в реальном времени" %}</li>
+        <li>{% translate "Анализ вопросов: трудность, отвлекающие варианты, похожие неверные ответы" %}</li>
+        <li>{% translate "Исправление ключа в один клик с пересчётом оценок всей группы" %}</li>
+        <li>{% translate "Решение по каждому нарушению: подтвердить или снять" %}</li>
+      </ul>
+    </article>
+    <article class="lp-card">
+      <h3>{% translate "Для студента" %}</h3>
+      <ul class="lp-list">
+        <li>{% translate "Вход по ИИН, понятный экран теста на компьютере и телефоне" %}</li>
+        <li>{% translate "Каждый ответ сохраняется сразу, даже если компьютер завис" %}</li>
+        <li>{% translate "Разбор ошибок с ИИ-наставником после закрытия теста" %}</li>
+        <li>{% translate "Тренировка по темам, где были ошибки" %}</li>
+      </ul>
+    </article>
+    <article class="lp-card">
+      <h3>{% translate "Адал Guard" %}</h3>
+      <p>{% translate "Расширение для Chrome и Edge. Во время теста браузер открывает только Адал, ИИ-помощники заблокированы, попытки их открыть видны преподавателю. Вне экзамена расширение ничего не делает." %}</p>
+      <a href="{% url 'exams:guard' %}">{% translate "Подробнее о расширении" %}</a>
+    </article>
+    <article class="lp-card">
+      <h3>{% translate "ИИ под контролем человека" %}</h3>
+      <p>{% translate "Наставник не называет ответ, а наводит на решение. Черновики вопросов по силлабусу преподаватель проверяет сам. В модель не уходят ФИО, ИИН и группа." %}</p>
+    </article>
+  </div>
+</section>
+
+<section class="lp-section lp-trust">
+  <h2 class="lp-h2">{% translate "Честно и для студента" %}</h2>
+  <div class="lp-grid three">
+    <div><h3>{% translate "Без камеры" %}</h3><p>{% translate "Адал не снимает студента и не следит за экраном. Учитываются только уход со страницы теста и запрещённые сайты." %}</p></div>
+    <div><h3>{% translate "Решает человек" %}</h3><p>{% translate "Нарушение или похожие ответы только повод присмотреться. Подтвердить или снять нарушение может только преподаватель." %}</p></div>
+    <div><h3>{% translate "Ответы не теряются" %}</h3><p>{% translate "Если компьютер выключился, преподаватель разрешает продолжить на другом, и все выбранные ответы на месте." %}</p></div>
+  </div>
+</section>
+
+<section class="lp-section" id="plans">
+  <h2 class="lp-h2">{% translate "Как подключиться" %}</h2>
+  <div class="lp-grid two lp-plans">
+    <article class="lp-card lp-plan featured">
+      <p class="lp-plan-name">{% translate "Пилот" %}</p>
+      <p class="lp-price">{% translate "Бесплатно" %}</p>
+      <p class="muted">{% translate "Для одной кафедры или факультета на семестр." %}</p>
+      <ul class="lp-list">
+        <li>{% translate "Настраиваем Адал под ваши группы и дисциплины" %}</li>
+        <li>{% translate "Переносим вопросы из Word" %}</li>
+        <li>{% translate "Показываем преподавателям, как провести экзамен" %}</li>
+        <li>{% translate "На связи во время первого экзамена" %}</li>
+      </ul>
+      <a class="btn btn-primary btn-block" href="{% url 'pages:pilot' %}">{% translate "Оставить заявку" %}</a>
+    </article>
+    <article class="lp-card lp-plan">
+      <p class="lp-plan-name">{% translate "Университет" %}</p>
+      <p class="lp-price">{% translate "По запросу" %}</p>
+      <p class="muted">{% translate "Для всего вуза после пилота." %}</p>
+      <ul class="lp-list">
+        <li>{% translate "Все факультеты и вступительные тесты абитуриентов" %}</li>
+        <li>{% translate "Размещение на сервере вуза или в Казахстане" %}</li>
+        <li>{% translate "Связь с системами вуза" %}</li>
+        <li>{% translate "Поддержка в дни сессии" %}</li>
+      </ul>
+      <a class="btn btn-block" href="{% url 'pages:pilot' %}">{% translate "Обсудить условия" %}</a>
+    </article>
+  </div>
+</section>
+
+<section class="lp-section lp-faq">
+  <h2 class="lp-h2">{% translate "Частые вопросы" %}</h2>
+  <details><summary>{% translate "Нужно ли ставить программы на компьютеры класса?" %}</summary><p>{% translate "Нет. Адал работает в браузере. Для строгих экзаменов на компьютеры ставится расширение Адал Guard, в классе его можно установить сразу на все компьютеры через групповые политики." %}</p></details>
+  <details><summary>{% translate "Можно ли перенести наши вопросы?" %}</summary><p>{% translate "Да. Вопросы загружаются из файла Word, формулы и картинки сохраняются. Во время пилота мы помогаем с переносом." %}</p></details>
+  <details><summary>{% translate "Что будет, если пропадёт свет или зависнет компьютер?" %}</summary><p>{% translate "Каждый ответ сохраняется на сервере сразу после выбора, а таймер идёт на сервере. Преподаватель разрешает продолжить на другом компьютере." %}</p></details>
+  <details><summary>{% translate "Какие данные видит ИИ?" %}</summary><p>{% translate "Только текст вопроса и варианты ответа. ФИО, ИИН и группа в модель не передаются." %}</p></details>
+  <details><summary>{% translate "Сколько стоит?" %}</summary><p>{% translate "Пилот бесплатный. Условия для всего вуза обсуждаем после пилота: они зависят от числа студентов и нужной поддержки." %}</p></details>
+  <p><a href="{% url 'pages:help' %}">{% translate "Все ответы в справке" %}</a></p>
+</section>
+
+<section class="lp-section lp-final">
+  <h2>{% translate "Проведите один экзамен на Адал" %}</h2>
+  <p>{% translate "Оставьте заявку, и мы договоримся о пилоте для вашей кафедры." %}</p>
+  <a class="btn btn-primary btn-lg" href="{% url 'pages:pilot' %}">{% translate "Оставить заявку на пилот" %}</a>
+</section>
+{% endblock %}
+{% block footer %}{% include "pages/_footer.html" %}{% endblock %}
