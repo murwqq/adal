@@ -1,0 +1,13 @@
+{% load i18n %}<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'academics:dean' %}">← {% translate "Деканат" %}</a>
+    <h1>{% translate "Настройка учебного процесса" %}</h1>
+    <p class="muted">{% translate "Порядок: семестр → программа и учебный план → группы и студенты → дисциплины семестра и расписание." %}</p>
+  </div>
+  <nav class="nav" aria-label="{% translate 'Разделы настройки' %}">
+    <a href="{% url 'academics:setup_terms' %}" {% if setup_tab == "terms" %}aria-current="page"{% endif %}>{% translate "Семестры" %}</a>
+    <a href="{% url 'academics:setup_programs' %}" {% if setup_tab == "programs" %}aria-current="page"{% endif %}>{% translate "Программы и планы" %}</a>
+    <a href="{% url 'academics:setup_groups' %}" {% if setup_tab == "groups" %}aria-current="page"{% endif %}>{% translate "Группы" %}</a>
+    <a href="{% url 'academics:setup_offerings' %}" {% if setup_tab == "offerings" %}aria-current="page"{% endif %}>{% translate "Дисциплины и расписание" %}</a>
+  </nav>
+</div>

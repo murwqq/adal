@@ -477,3 +477,94 @@ def group_report(group: StudyGroup, term: Term | None) -> dict:
 
 def control_label(offering: Offering) -> str:
     return str(Control(offering.control).label)
+
+
+# ---------- Настройка деканатом ----------
+
+def weeks_overlap(a: str, b: str) -> bool:
+    return a == "all" or b == "all" or a == b
+
+
+def slot_conflicts(slot: ScheduleSlot) -> list[str]:
+    """Накладки в расписании: тот же преподаватель, аудитория или группа в ту же пару."""
+    offering = slot.offering
+    others = (ScheduleSlot.objects.filter(offering__term=offering.term, weekday=slot.weekday, pair=slot.pair)
+              .exclude(pk=slot.pk).select_related("offering__subject", "offering__teacher")
+              .prefetch_related("offering__groups"))
+    my_groups = set(offering.groups.values_list("pk", flat=True))
+    problems = []
+    for other in others:
+        if not weeks_overlap(slot.weeks, other.weeks):
+            continue
+        name = other.offering.subject.name
+        if other.offering.teacher_id == offering.teacher_id:
+            problems.append(_("У преподавателя в это время уже «%(s)s»") % {"s": name})
+        if slot.room and other.room.strip().lower() == slot.room.strip().lower():
+            problems.append(_("Аудитория %(r)s занята: «%(s)s»") % {"r": slot.room, "s": name})
+        shared = my_groups & {g.pk for g in other.offering.groups.all()}
+        if shared and other.offering_id != offering.pk:
+            groups = ", ".join(g.name for g in other.offering.groups.all() if g.pk in shared)
+            problems.append(_("У группы %(g)s в это время «%(s)s»") % {"g": groups, "s": name})
+    return problems
+
+
+def rename_group(group: StudyGroup, old_name: str) -> int:
+    """Студенты привязаны к группе по названию: при переименовании переносим их."""
+    from accounts.models import User
+    if old_name == group.name:
+        return 0
+    return User.objects.filter(role=User.Role.STUDENT, group=old_name).update(group=group.name)
+
+
+def add_students(group: StudyGroup, iins: list[str]) -> tuple[list, list[str]]:
+    from accounts.models import User
+    found = {u.iin: u for u in User.objects.filter(iin__in=iins, role=User.Role.STUDENT)}
+    moved = []
+    for iin in iins:
+        user = found.get(iin)
+        if user and user.group != group.name:
+            user.group = group.name
+            user.save(update_fields=["group"])
+            moved.append(user)
+    missing = [i for i in iins if i not in found]
+    # Новые студенты сразу попадают в ведомости обязательных дисциплин группы.
+    for o in Offering.objects.filter(groups=group, closed_at__isnull=True):
+        sync_enrollments(o)
+    return moved, missing
+
+
+def remove_student(group: StudyGroup, student) -> None:
+    if student.group == group.name:
+        student.group = ""
+        student.save(update_fields=["group"])
+
+
+def plan_for_term(group: StudyGroup, term: Term) -> list[dict]:
+    """Дисциплины плана, которые группа изучает в этом семестре, и есть ли уже ведомость."""
+    semester = term.semester_for(group.admission_year)
+    rows = []
+    for item in group.program.plan.filter(semester=semester).select_related("subject"):
+        existing = Offering.objects.filter(term=term, subject=item.subject, groups=group).first()
+        rows.append({"item": item, "offering": existing})
+    return rows
+
+
+@transaction.atomic
+def offerings_from_plan(group: StudyGroup, term: Term, teachers: dict) -> int:
+    """Создаёт дисциплины семестра по учебному плану. teachers: {pk строки плана: преподаватель}.
+    Если такая дисциплина у другого преподавателя уже есть в семестре, группа добавляется в неё."""
+    created = 0
+    for row in plan_for_term(group, term):
+        item, teacher = row["item"], teachers.get(row["item"].pk)
+        if row["offering"] is not None or teacher is None:
+            continue
+        offering = Offering.objects.filter(term=term, subject=item.subject, teacher=teacher,
+                                           closed_at__isnull=True).first()
+        if offering is None:
+            offering = Offering.objects.create(term=term, subject=item.subject, teacher=teacher,
+                                               credits=item.credits, component=item.component,
+                                               control=item.control)
+            created += 1
+        offering.groups.add(group)
+        sync_enrollments(offering)
+    return created

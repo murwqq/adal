@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Группа" %} {{ group }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <div>
+    <section class="sheet">
+      <div class="sheet-title"><h2>{% translate "Группа" %} {{ group }}</h2><span class="small muted">{{ group.program }}</span></div>
+      <h3>{% blocktranslate trimmed with n=students.count %}Студенты: {{ n }}{% endblocktranslate %}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "ИИН" %}</th><th></th></tr></thead>
+        <tbody>
+        {% for s in students %}
+        <tr><td>{{ s.full_name }}</td><td class="num">{{ s.masked_iin }}</td>
+          <td class="right"><form method="post" data-confirm="{% translate 'Убрать студента из группы?' %}">{% csrf_token %}<input type="hidden" name="student" value="{{ s.pk }}"><button class="btn btn-quiet" name="action" value="remove">{% translate "Убрать" %}</button></form></td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="muted">{% translate "В группе пока нет студентов. Добавьте их по ИИН справа." %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="sheet">
+      <h2>{% translate "Дисциплины семестра по учебному плану" %}</h2>
+      {% if not term %}
+      <p class="muted">{% translate "Сначала создайте семестр." %}</p>
+      {% else %}
+      <p class="small muted">{% blocktranslate trimmed with t=term n=semester %}{{ t }}: у группы {{ n }} семестр обучения. Выберите преподавателя для каждой дисциплины, и Адал создаст ведомости и запишет в них студентов группы.{% endblocktranslate %}</p>
+      {% if plan_rows %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="plan">
+        <div class="table-wrap"><table>
+          <thead><tr><th>{% translate "Дисциплина" %}</th><th class="right">{% translate "Кредиты" %}</th><th>{% translate "Преподаватель" %}</th></tr></thead>
+          <tbody>
+          {% for r in plan_rows %}
+          <tr>
+            <td>{{ r.item.subject }}<div class="small muted">{{ r.item.get_component_display }} · {{ r.item.get_control_display }}</div></td>
+            <td class="right num">{{ r.item.credits }}</td>
+            <td>{% if r.offering %}<a href="{% url 'academics:setup_offering' r.offering.pk %}">{{ r.offering.teacher.short_name }}</a> <span class="tag ok">{% translate "ведомость есть" %}</span>
+              {% else %}<label class="visually-hidden" for="t-{{ r.item.pk }}">{% translate "Преподаватель" %}: {{ r.item.subject }}</label>
+              <select id="t-{{ r.item.pk }}" name="t-{{ r.item.pk }}"><option value="">{% translate "не назначен" %}</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.full_name }}</option>{% endfor %}</select>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        <button class="btn btn-primary" type="submit" style="margin-top:14px">{% translate "Создать ведомости" %}</button>
+      </form>
+      {% else %}
+      <p class="muted">{% blocktranslate trimmed with n=semester %}В учебном плане программы нет дисциплин на {{ n }} семестр.{% endblocktranslate %} <a href="{% url 'academics:setup_program' group.program.pk %}">{% translate "Открыть учебный план" %}</a></p>
+      {% endif %}
+      {% endif %}
+    </section>
+  </div>
+  <aside>
+    <section class="sheet">
+      <h3>{% translate "Добавить студентов" %}</h3>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="add">
+        {% for f in add_form %}{% include "_field.html" with field=f %}{% endfor %}
+        <button class="btn btn-primary" type="submit">{% translate "Добавить" %}</button>
+      </form>
+    </section>
+    <section class="sheet">
+      <h3>{% translate "Данные группы" %}</h3>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="info">
+        {% for f in info_form %}{% include "_field.html" with field=f %}{% endfor %}
+        <button class="btn" type="submit">{% translate "Сохранить" %}</button>
+      </form>
+      <p class="small muted" style="margin-top:10px">{% translate "Если переименовать группу, студенты перейдут в новое название сами." %}</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "Деканат" %}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
@@ -10,7 +10,7 @@
   </div>
   <div class="sched-nav">
     {% include "academics/_term_picker.html" %}
-    <a class="btn" href="{% url 'admin:academics_offering_changelist' %}">{% translate "Настроить семестр" %}</a>
+    <a class="btn btn-primary" href="{% url 'academics:setup_offerings' %}">{% translate "Настройка учебного процесса" %}</a>
     {% if user.is_superuser %}<a class="btn btn-quiet" href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
   </div>
 </div>

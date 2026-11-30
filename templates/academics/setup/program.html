@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ program.code }} {{ program.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <section class="sheet">
+    <div class="sheet-title"><h2>{{ program.code }} {{ program.name }}</h2><span class="small muted">{% blocktranslate trimmed with n=total %}Всего кредитов в плане: {{ n }}{% endblocktranslate %}</span></div>
+    {% for sem, items, credits in plan %}
+    <h3 class="plan-sem">{% blocktranslate trimmed with n=sem %}{{ n }} семестр{% endblocktranslate %} <span class="small muted">· {% blocktranslate trimmed with n=credits %}{{ n }} кредитов{% endblocktranslate %}</span></h3>
+    <div class="table-wrap"><table class="plan-table">
+      <thead><tr><th>{% translate "Дисциплина" %}</th><th>{% translate "Компонент" %}</th><th class="right">{% translate "Кредиты" %}</th><th>{% translate "Контроль" %}</th><th></th></tr></thead>
+      <tbody>
+      {% for i in items %}
+      <tr><td>{{ i.subject }}</td><td class="small">{{ i.get_component_display }}</td><td class="right num">{{ i.credits }}</td><td class="small">{{ i.get_control_display }}</td>
+        <td class="right"><form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ i.pk }}"><button class="btn btn-quiet" name="action" value="delete_item" aria-label="{% translate 'Убрать из плана' %}: {{ i.subject }}">{% translate "Убрать" %}</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% empty %}
+    <p class="muted">{% translate "План пуст. Добавьте дисциплины справа: для каждой укажите семестр обучения, кредиты и форму контроля." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Добавить в план" %}</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="item">
+      {% for e in item_form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for f in item_form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Добавить" %}</button>
+    </form>
+    <details style="margin-top:22px"><summary class="small">{% translate "Изменить программу" %}</summary>
+      <form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="info">
+        {% for f in info_form %}{% include "_field.html" with field=f %}{% endfor %}
+        <button class="btn" type="submit">{% translate "Сохранить" %}</button>
+      </form>
+    </details>
+  </aside>
+</div>
+{% endblock %}

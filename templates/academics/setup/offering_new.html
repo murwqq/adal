@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Новая дисциплина семестра" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<section class="sheet" style="max-width:720px">
+  <h2>{% translate "Новая дисциплина семестра" %}</h2>
+  <p class="muted small">{{ term }}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="term" value="{{ term.pk }}">
+    {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+    <div class="journal-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Добавить" %}</button>
+      <a class="btn" href="{% url 'academics:setup_offerings' %}?term={{ term.pk }}">{% translate "Отмена" %}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

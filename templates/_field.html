@@ -1,8 +1,8 @@
 {% load i18n %}<div class="field">
-  {% if field.field.widget.input_type == "checkbox" %}
+  {% if field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
   <label class="check">{{ field }} <span>{{ field.label }}</span></label>
   {% else %}
-  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.field.widget.allow_multiple_selected and field.field.widget.input_type == "checkbox" %}<span class="field-label">{{ field.label }}</span>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
   {{ field }}
   {% endif %}
   {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Программы и планы" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Образовательные программы" %}</h2>
+    {% for p in programs %}
+    <div class="exam-row">
+      <div>
+        <h3><a href="{% url 'academics:setup_program' p.pk %}">{{ p.code }} {{ p.name }}</a></h3>
+        <div class="facts"><span>{{ p.faculty }}</span><span>{% blocktranslate trimmed with n=p.n_plan %}в плане дисциплин: {{ n }}{% endblocktranslate %}</span><span>{% blocktranslate trimmed with n=p.n_groups %}групп: {{ n }}{% endblocktranslate %}</span></div>
+      </div>
+      <a class="btn" href="{% url 'academics:setup_program' p.pk %}">{% translate "Учебный план" %}</a>
+    </div>
+    {% empty %}
+    <p class="muted">{% translate "Программ ещё нет. Сначала добавьте факультет, затем программу." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Новая программа" %}</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="program">
+      {% for f in program_form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Добавить программу" %}</button>
+    </form>
+    <h3 style="margin-top:24px">{% translate "Новый факультет" %}</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="faculty">
+      {% for f in faculty_form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn" type="submit">{% translate "Добавить факультет" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

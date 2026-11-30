@@ -225,3 +225,97 @@ def test_demo_data_is_created_once(db):
     assert ensure_academic_demo() is False
     student = User.objects.filter(role=User.Role.STUDENT, group="ИС-21").first()
     assert services.transcript(student)["gpa"] is not None
+
+
+# ---------- Настройка деканатом без администрирования ----------
+
+def test_setup_pages_admin_only(client, teacher, admin_user, term, group, offering):
+    urls = [reverse("academics:setup_offerings"), reverse("academics:setup_terms"),
+            reverse("academics:setup_programs"), reverse("academics:setup_groups"),
+            reverse("academics:setup_group", args=[group.pk]),
+            reverse("academics:setup_program", args=[group.program.pk]),
+            reverse("academics:setup_offering", args=[offering.pk]),
+            reverse("academics:setup_offering_new"), reverse("academics:setup_term", args=[term.pk])]
+    login(client, teacher)
+    assert all(client.get(u).status_code == 403 for u in urls)
+    login(client, admin_user)
+    for u in urls:
+        assert client.get(u).status_code == 200, u
+
+
+def test_setup_full_flow(client, admin_user, teacher, student):
+    """Деканат с нуля: семестр, факультет, программа, план, группа, студенты, ведомости, расписание."""
+    login(client, admin_user)
+    today = timezone.localdate()
+    client.post(reverse("academics:setup_terms"), {
+        "year_start": today.year, "number": 1, "starts": (today - timedelta(days=30)).isoformat(),
+        "ends": (today + timedelta(days=60)).isoformat(), "registration_open": "on"})
+    term = Term.objects.get()
+    client.post(reverse("academics:setup_programs"), {"action": "faculty", "name": "ФИТ"})
+    faculty = Faculty.objects.get()
+    client.post(reverse("academics:setup_programs"), {
+        "action": "program", "code": "6B01", "name": "ИС", "faculty": faculty.pk, "duration_years": 4})
+    program = Program.objects.get()
+    admission = today.year  # первый курс, осенний семестр: 1 семестр обучения
+    client.post(reverse("academics:setup_program", args=[program.pk]), {
+        "action": "item", "new_subject": "Дискретная математика", "semester": 1, "credits": 6,
+        "component": "ok", "control": "exam"})
+    item = PlanItem.objects.get()
+    assert item.subject.name == "Дискретная математика" and item.credits == 6
+    client.post(reverse("academics:setup_groups"), {
+        "name": "ИС-26", "program": program.pk, "admission_year": admission, "study_language": "kk"})
+    group = StudyGroup.objects.get(name="ИС-26")
+    resp = client.post(reverse("academics:setup_group", args=[group.pk]),
+                       {"action": "add", "iins": f"{student.iin}, 000000000000"}, follow=True)
+    student.refresh_from_db()
+    assert student.group == "ИС-26" and "000000000000" in resp.content.decode()
+    client.post(reverse("academics:setup_group", args=[group.pk]), {"action": "plan", f"t-{item.pk}": teacher.pk})
+    offering = Offering.objects.get(term=term)
+    assert offering.teacher == teacher and offering.credits == 6
+    assert offering.enrollments.filter(student=student).exists()
+    # Повторное создание не плодит дубли.
+    client.post(reverse("academics:setup_group", args=[group.pk]), {"action": "plan", f"t-{item.pk}": teacher.pk})
+    assert Offering.objects.count() == 1
+    # Переименование группы переносит студентов.
+    client.post(reverse("academics:setup_group", args=[group.pk]), {
+        "action": "info", "name": "ИС-26А", "program": program.pk, "admission_year": admission,
+        "study_language": "kk"})
+    student.refresh_from_db()
+    assert student.group == "ИС-26А"
+    # Расписание.
+    client.post(reverse("academics:setup_offering", args=[offering.pk]), {
+        "action": "slot", "weekday": 1, "pair": 2, "kind": "lecture", "room": "305", "weeks": "all"})
+    assert offering.slots.count() == 1
+
+
+def test_slot_conflicts_and_force(client, admin_user, term, group, subject, teacher, offering):
+    ScheduleSlot.objects.create(offering=offering, weekday=2, pair=3, room="101", weeks="odd")
+    other = Offering.objects.create(term=term, subject=subject, teacher=teacher)
+    other.groups.set([group])
+    login(client, admin_user)
+    url = reverse("academics:setup_offering", args=[other.pk])
+    data = {"action": "slot", "weekday": 2, "pair": 3, "kind": "lecture", "room": "101", "weeks": "all"}
+    resp = client.post(url, data)
+    text = resp.content.decode()
+    assert resp.status_code == 200 and "Аудитория 101 занята" in text and "У преподавателя" in text
+    assert other.slots.count() == 0
+    # Чётные и нечётные недели не мешают друг другу.
+    client.post(url, {**data, "weeks": "even"})
+    assert other.slots.count() == 1
+    client.post(url, {**data, "pair": 4, "weeks": "all"})
+    client.post(url, {**data, "weeks": "all", "force": "1"})
+    assert other.slots.count() == 3
+
+
+def test_offering_delete_guard(client, admin_user, offering, student, teacher):
+    login(client, admin_user)
+    services.set_grade(enrollment(offering, student), "rk1", 70, by=teacher)
+    client.post(reverse("academics:setup_offering", args=[offering.pk]), {"action": "delete"})
+    assert Offering.objects.filter(pk=offering.pk).exists()
+
+
+def test_term_validation(client, admin_user):
+    login(client, admin_user)
+    resp = client.post(reverse("academics:setup_terms"), {
+        "year_start": 2026, "number": 1, "starts": "2026-12-01", "ends": "2026-09-01"})
+    assert resp.status_code == 200 and not Term.objects.exists()

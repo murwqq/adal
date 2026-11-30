@@ -36,8 +36,18 @@ msgstr "%(name)s can retake the test until %(until)s"
 msgid "%(number)s из %(num_pages)s"
 msgstr "%(number)s of %(num_pages)s"
 
+msgid "%(s)s больше не в группе"
+msgstr "%(s)s is no longer in the group"
+
 msgid "%(score)s из %(max_score)s"
 msgstr "%(score)s of %(max_score)s"
+
+msgid ""
+"%(t)s: у группы %(n)s семестр обучения. Выберите преподавателя для каждой "
+"дисциплины, и Адал создаст ведомости и запишет в них студентов группы."
+msgstr ""
+"%(t)s: the group is in study semester %(n)s. Pick a teacher for each subject"
+" and Adal creates the grade sheets and enrolls the group."
 
 msgid "(если есть)"
 msgstr "(if any)"
@@ -66,6 +76,12 @@ msgid ""
 msgstr ""
 ". Questions per variant: %(question_count)s, time: %(duration_minutes)s min."
 " Access code"
+
+msgid ". Новых студентов в ведомости: %(n)s"
+msgstr ". New students in the grade sheet: %(n)s"
+
+msgid ". Студентов перенесено в новое название: %(n)s"
+msgstr ". Students moved to the new name: %(n)s"
 
 msgid "1 семестр"
 msgstr "Semester 1"
@@ -174,6 +190,9 @@ msgstr "Analysis appears once students finish the test."
 msgid "Аудитория"
 msgstr "Room"
 
+msgid "Аудитория %(r)s занята: «%(s)s»"
+msgstr "Room %(r)s is taken: “%(s)s”"
+
 msgid "Бакалавриат"
 msgstr "Bachelor's"
 
@@ -233,6 +252,14 @@ msgstr "Present"
 msgid "Было"
 msgstr "Was"
 
+msgid ""
+"Быстрее всего создать дисциплины из учебного плана на странице группы. Здесь"
+" можно добавить отдельную дисциплину, сменить преподавателя и задать "
+"расписание."
+msgstr ""
+"The fastest way is to create subjects from the study plan on the group page."
+" Here you can add a single subject, change the teacher and set the schedule."
+
 msgid "В банке"
 msgstr "In bank"
 
@@ -253,6 +280,9 @@ msgstr "There are no students in the grade sheet yet."
 
 msgid "В группе нет студентов."
 msgstr "The group has no students."
+
+msgid "В группе пока нет студентов. Добавьте их по ИИН справа."
+msgstr "The group has no students yet. Add them by IIN on the right."
 
 msgid ""
 "В дисциплине «%(name)s» есть вопросы других преподавателей. Удалить её может"
@@ -278,8 +308,17 @@ msgstr ""
 "Turn on Only with the Adal Guard extension in the test settings. Without it "
 "the test will not open, and the Monitor shows who has it running."
 
+msgid "В план добавлено: %(s)s, %(n)s семестр"
+msgstr "Added to the plan: %(s)s, semester %(n)s"
+
+msgid "В семестре есть дисциплины, удалить его нельзя"
+msgstr "The semester has subjects and cannot be deleted"
+
 msgid "В семестре можно набрать не больше %(n)s кредитов"
 msgstr "You can take at most %(n)s credits per semester"
+
+msgid "В семестре нет дисциплин."
+msgstr "The semester has no subjects."
 
 msgid ""
 "В тесте пока нет вопросов. Напишите их здесь же или загрузите готовый файл "
@@ -287,6 +326,9 @@ msgid ""
 msgstr ""
 "The test has no questions yet. Write them here or import a ready Word file "
 "in Platonus format."
+
+msgid "В учебном плане программы нет дисциплин на %(n)s семестр."
+msgstr "The program's study plan has no subjects for semester %(n)s."
 
 msgid "В файле не найдено ни одного тега <question>"
 msgstr "No <question> tags found in the file"
@@ -578,6 +620,9 @@ msgstr "All students start as present: you only need to mark the absent ones."
 msgid "Все тесты"
 msgstr "All tests"
 
+msgid "Всего кредитов в плане: %(n)s"
+msgstr "Total credits in the plan: %(n)s"
+
 msgid "Вставить формулу"
 msgstr "Insert formula"
 
@@ -651,6 +696,9 @@ msgstr "Choose all correct answers"
 msgid "Выберите дисциплину"
 msgstr "Choose a subject"
 
+msgid "Выберите дисциплину или введите название новой"
+msgstr "Choose a subject or enter a new one"
+
 msgid "Выйти"
 msgstr "Sign out"
 
@@ -685,14 +733,23 @@ msgstr "Grant"
 msgid "Греческие"
 msgstr "Greek"
 
+msgid "Групп ещё нет."
+msgstr "No groups yet."
+
 msgid "Групп ещё нет. Добавьте их в администрировании."
 msgstr "No groups yet. Add them in administration."
 
 msgid "Группа"
 msgstr "Group"
 
+msgid "Группа %(g)s создана"
+msgstr "Group %(g)s created"
+
 msgid "Группа %(group)s."
 msgstr "Group %(group)s."
+
+msgid "Группа в профиле"
+msgstr "Group in profile"
 
 msgid ""
 "Группа не указана, поэтому часть тестов может быть не видна. Обратитесь в "
@@ -701,8 +758,14 @@ msgstr ""
 "Your group isn't set, so some tests may be hidden. Contact the dean's "
 "office."
 
+msgid "Группа сохранена"
+msgstr "Group saved"
+
 msgid "Группы"
 msgstr "Groups"
+
+msgid "Данные группы"
+msgstr "Group details"
 
 msgid "Данные сохранены"
 msgstr "Details saved"
@@ -746,11 +809,29 @@ msgstr "Subject “%(name)s” added"
 msgid "Дисциплина «%(name)s» удалена"
 msgstr "Subject “%(name)s” deleted"
 
+msgid "Дисциплина добавлена. Теперь задайте расписание."
+msgstr "Subject added. Now set the schedule."
+
+msgid "Дисциплина убрана из плана"
+msgstr "Subject removed from the plan"
+
+msgid "Дисциплина удалена из семестра"
+msgstr "Subject removed from the semester"
+
 msgid "Дисциплины"
 msgstr "Subjects"
 
 msgid "Дисциплины группы в семестре"
 msgstr "Group subjects this semester"
+
+msgid "Дисциплины и расписание"
+msgstr "Subjects and schedule"
+
+msgid "Дисциплины семестра готовы. Новых ведомостей: %(n)s"
+msgstr "Semester subjects are ready. New grade sheets: %(n)s"
+
+msgid "Дисциплины семестра по учебному плану"
+msgstr "Semester subjects from the study plan"
 
 msgid "Дифференцированный зачёт"
 msgstr "Graded credit"
@@ -773,8 +854,17 @@ msgstr "Violations left before automatic stop:"
 msgid "Добавить"
 msgstr "Add"
 
+msgid "Добавить в план"
+msgstr "Add to plan"
+
 msgid "Добавить вопрос"
 msgstr "Add question"
+
+msgid "Добавить дисциплину"
+msgstr "Add subject"
+
+msgid "Добавить занятие в расписание"
+msgstr "Add a class to the schedule"
 
 msgid "Добавить и отметить"
 msgstr "Add and mark"
@@ -785,11 +875,29 @@ msgstr "Add new students from groups"
 msgid "Добавить отмеченные"
 msgstr "Add selected"
 
+msgid "Добавить программу"
+msgstr "Add program"
+
+msgid "Добавить студентов"
+msgstr "Add students"
+
+msgid "Добавить факультет"
+msgstr "Add faculty"
+
+msgid "Добавить, несмотря на накладки"
+msgstr "Add despite conflicts"
+
+msgid "Добавлено в группу: %(n)s"
+msgstr "Added to the group: %(n)s"
+
 msgid "Добавлено вопросов из банка: %(n)s"
 msgstr "Questions added from the bank: %(n)s"
 
 msgid "Добавлено студентов из групп: %(n)s"
 msgstr "Students added from groups: %(n)s"
+
+msgid "Добавлено: %(x)s"
+msgstr "Added: %(x)s"
 
 msgid "Докторантура"
 msgstr "Doctoral"
@@ -850,8 +958,15 @@ msgstr ""
 "teacher: they will let you continue on this computer. All the answers you "
 "already chose are saved."
 
+msgid "Если переименовать группу, студенты перейдут в новое название сами."
+msgstr ""
+"If you rename the group, its students move to the new name automatically."
+
 msgid "Если расширение отключить во время теста, это тоже фиксируется."
 msgstr "Turning the extension off during the test is recorded too."
+
+msgid "Есть накладки. Проверьте их выше или добавьте всё равно."
+msgstr "There are conflicts. Check them above or add anyway."
 
 msgid "Есть одинаковые варианты ответа"
 msgstr "Some answer options are identical"
@@ -942,6 +1057,12 @@ msgstr ""
 
 msgid "Заменить фото"
 msgstr "Replace photo"
+
+msgid "Занятие добавлено в расписание"
+msgstr "Class added to the schedule"
+
+msgid "Занятие убрано из расписания"
+msgstr "Class removed from the schedule"
 
 msgid "Занятие удалено"
 msgstr "Class deleted"
@@ -1047,6 +1168,9 @@ msgstr "IIN"
 msgid "ИИН состоит ровно из 12 цифр"
 msgstr "An IIN has exactly 12 digits"
 
+msgid "ИИН студентов"
+msgstr "Student IINs"
+
 msgid "Идёт"
 msgstr "In progress"
 
@@ -1077,6 +1201,9 @@ msgstr ""
 
 msgid "Изменить вопрос"
 msgstr "Edit question"
+
+msgid "Изменить программу"
+msgstr "Edit program"
 
 msgid "Изменить фото"
 msgstr "Change photo"
@@ -1238,6 +1365,9 @@ msgstr "Elective component"
 msgid "Конец"
 msgstr "End"
 
+msgid "Конец семестра должен быть позже начала"
+msgstr "The semester end must be after its start"
+
 msgid "Контроль"
 msgstr "Assessment"
 
@@ -1282,6 +1412,9 @@ msgstr "Lecture"
 
 msgid "Лет обучения"
 msgstr "Years of study"
+
+msgid "Лимит мест бывает только у дисциплин по выбору"
+msgstr "Only electives can have a place limit"
 
 msgid "Личные данные"
 msgstr "Personal details"
@@ -1387,6 +1520,9 @@ msgstr "Write a question"
 msgid "Написать вопросы на сайте"
 msgstr "Write questions on the site"
 
+msgid "Например, 2026 для учебного года 2026–2027"
+msgstr "For example, 2026 for the 2026–2027 academic year"
+
 msgid "Например: производная"
 msgstr "For example: derivative"
 
@@ -1438,8 +1574,11 @@ msgstr ""
 msgid "Наставник сейчас недоступен. Попробуйте через минуту."
 msgstr "The mentor is unavailable right now. Try again in a minute."
 
-msgid "Настроить семестр"
-msgstr "Set up semester"
+msgid "Настроить"
+msgstr "Set up"
+
+msgid "Настройка учебного процесса"
+msgstr "Academic setup"
 
 msgid "Настройки"
 msgstr "Settings"
@@ -1494,6 +1633,9 @@ msgstr "Not admitted"
 msgid "Не короче 8 символов, не только цифры."
 msgstr "At least 8 characters, not digits only."
 
+msgid "Не найдено ни одного ИИН из 12 цифр"
+msgstr "No 12-digit IIN found"
+
 msgid ""
 "Не работает вне экзамена: в обычное время браузер ведёт себя как всегда."
 msgstr ""
@@ -1518,6 +1660,9 @@ msgstr "Could not read the PDF"
 
 msgid "Не удалось прочитать файл Word"
 msgstr "Could not read the Word file"
+
+msgid "Не удалось сохранить"
+msgstr "Could not save"
 
 msgid "Неверно. Верный ответ отмечен зелёным."
 msgstr "Incorrect. The correct answer is marked in green."
@@ -1555,6 +1700,9 @@ msgstr "Offline"
 msgid "Нет связи с сервером. Выберите ответ ещё раз"
 msgstr "No connection to the server. Pick your answer again"
 
+msgid "Нет студентов с такими ИИН: %(list)s"
+msgstr "No students with these IINs: %(list)s"
+
 msgid "Нечётные недели"
 msgstr "Odd weeks"
 
@@ -1570,8 +1718,17 @@ msgid "Ничего не сохраняется без вас. В модель �
 msgstr ""
 "Nothing is saved without you. Only the syllabus text is sent to the model."
 
+msgid "Новая группа"
+msgstr "New group"
+
 msgid "Новая дисциплина"
 msgstr "New subject"
+
+msgid "Новая дисциплина семестра"
+msgstr "New semester subject"
+
+msgid "Новая программа"
+msgstr "New program"
 
 msgid "Новое занятие"
 msgstr "New class"
@@ -1589,8 +1746,14 @@ msgstr ""
 msgid "Новый вопрос"
 msgstr "New question"
 
+msgid "Новый семестр"
+msgstr "New semester"
+
 msgid "Новый тест"
 msgstr "New test"
+
+msgid "Новый факультет"
+msgstr "New faculty"
 
 msgid "Номер документа"
 msgstr "Document number"
@@ -1618,6 +1781,9 @@ msgstr "Handled"
 
 msgid "Образовательная программа"
 msgstr "Study program"
+
+msgid "Образовательные программы"
+msgstr "Study programs"
 
 msgid "Обучается"
 msgstr "Studying"
@@ -1745,6 +1911,9 @@ msgstr "Open for edits"
 msgid "Открыть журнал"
 msgstr "Open gradebook"
 
+msgid "Открыть учебный план"
+msgstr "Open study plan"
+
 msgid "Откуда"
 msgstr "Source"
 
@@ -1832,6 +2001,9 @@ msgstr "No mistakes in past tests. You can practise any subject on the right."
 msgid "Пара"
 msgstr "Period"
 
+msgid "Параметры дисциплины"
+msgstr "Subject settings"
+
 msgid "Пароли не совпадают"
 msgstr "Passwords don't match"
 
@@ -1913,6 +2085,13 @@ msgstr "Print"
 msgid "Пишет"
 msgstr "Writing"
 
+msgid ""
+"План пуст. Добавьте дисциплины справа: для каждой укажите семестр обучения, "
+"кредиты и форму контроля."
+msgstr ""
+"The plan is empty. Add subjects on the right with a study semester, credits "
+"and assessment form."
+
 msgid "Платное"
 msgstr "Paid"
 
@@ -1932,8 +2111,16 @@ msgstr "By subject"
 msgid "По дисциплине «%(name)s» есть тесты (%(n)s). Сначала удалите их"
 msgstr "The subject “%(name)s” has tests (%(n)s). Delete them first"
 
+msgid "По дисциплине уже есть оценки или занятия, удалить её нельзя"
+msgstr "The subject already has grades or classes and cannot be deleted"
+
 msgid "По дисциплине уже есть оценки, отказаться нельзя"
 msgstr "The subject already has grades, you cannot drop it"
+
+msgid "По одному или через пробел, запятую. Студент переходит в эту группу."
+msgstr ""
+"One per line, or separated by spaces or commas. The student moves to this "
+"group."
 
 msgid "По фамилии"
 msgstr "By last name"
@@ -2030,6 +2217,13 @@ msgstr "The attempt already exists"
 
 msgid "Порядок"
 msgstr "Sort"
+
+msgid ""
+"Порядок: семестр → программа и учебный план → группы и студенты → дисциплины"
+" семестра и расписание."
+msgstr ""
+"Order: semester → program and study plan → groups and students → semester "
+"subjects and schedule."
 
 msgid "Посещаемость"
 msgstr "Attendance"
@@ -2131,8 +2325,17 @@ msgstr "File check"
 msgid "Проверьте поля, отмеченные ниже."
 msgstr "Check the fields marked below."
 
+msgid "Программ ещё нет. Сначала добавьте факультет, затем программу."
+msgstr "No programs yet. Add a faculty first, then a program."
+
 msgid "Программа"
 msgstr "Program"
+
+msgid "Программа сохранена"
+msgstr "Program saved"
+
+msgid "Программы и планы"
+msgstr "Programs and plans"
 
 msgid "Продолжить"
 msgstr "Continue"
@@ -2237,6 +2440,9 @@ msgstr "Subject sections"
 msgid "Разделы настроек"
 msgstr "Settings sections"
 
+msgid "Разделы настройки"
+msgstr "Setup sections"
+
 msgid "Разделы теста"
 msgstr "Test sections"
 
@@ -2271,6 +2477,9 @@ msgstr "Schedule"
 
 msgid "Расписание группы"
 msgstr "Group schedule"
+
+msgid "Расписание не задано. Добавьте занятия ниже."
+msgstr "No schedule yet. Add classes below."
 
 msgid "Распределение результатов"
 msgstr "Score distribution"
@@ -2363,6 +2572,9 @@ msgstr "Writing now: %(n_active)s"
 msgid "Семестр"
 msgstr "Semester"
 
+msgid "Семестр «%(t)s» создан"
+msgstr "Semester “%(t)s” created"
+
 msgid "Семестр ещё не создан."
 msgstr "No semester has been created yet."
 
@@ -2371,6 +2583,18 @@ msgstr "No semester yet. The dean's office adds it in administration."
 
 msgid "Семестр обучения"
 msgstr "Study semester"
+
+msgid "Семестр сохранён"
+msgstr "Semester saved"
+
+msgid "Семестр удалён"
+msgstr "Semester deleted"
+
+msgid "Семестров ещё нет. Создайте первый справа."
+msgstr "No semesters yet. Create the first one on the right."
+
+msgid "Семестры"
+msgstr "Semesters"
 
 msgid ""
 "Сервер проверяет каждый ответ модели: если в нём есть правильный вариант, "
@@ -2466,6 +2690,12 @@ msgstr "Newest first"
 msgid "Сначала сложные"
 msgstr "Hardest first"
 
+msgid "Сначала создайте семестр"
+msgstr "Create a semester first"
+
+msgid "Сначала создайте семестр."
+msgstr "Create a semester first."
+
 msgid "Сначала старые"
 msgstr "Oldest first"
 
@@ -2502,11 +2732,17 @@ msgstr ""
 msgid "Создан"
 msgstr "Created"
 
+msgid "Создать"
+msgstr "Create"
+
 msgid "Создать аккаунт"
 msgstr "Create account"
 
 msgid "Создать аккаунт абитуриента"
 msgstr "Create an applicant account"
+
+msgid "Создать ведомости"
+msgstr "Create grade sheets"
 
 msgid "Создать и добавить вопросы"
 msgstr "Create and add questions"
@@ -2522,6 +2758,9 @@ msgstr "Tell the code to students in the room before the start"
 
 msgid "Состояние"
 msgstr "State"
+
+msgid "Сохранено"
+msgstr "Saved"
 
 msgid "Сохранено вопросов: %(n)s"
 msgstr "Questions saved: %(n)s"
@@ -2630,6 +2869,9 @@ msgstr "Students with no group or a group missing from the directory: %(n)s."
 msgid "Студенты"
 msgstr "Students"
 
+msgid "Студенты без группы из справочника: %(n)s"
+msgstr "Students without a listed group: %(n)s"
+
 msgid "Студенты видят тест в своём списке."
 msgstr "Students see the test in their list."
 
@@ -2651,6 +2893,9 @@ msgid ""
 msgstr ""
 "Students with violations are at the top. “Offline” means the test page is "
 "closed or the computer has been off the network for over 45 seconds."
+
+msgid "Студенты: %(n)s"
+msgstr "Students: %(n)s"
 
 msgid "Суббота"
 msgstr "Saturday"
@@ -2867,6 +3112,9 @@ msgstr ""
 "Your role doesn't have access to this page. If you think this is a mistake, "
 "contact the administrator."
 
+msgid "У группы %(g)s в это время «%(s)s»"
+msgstr "Group %(g)s has “%(s)s” at this time"
+
 msgid ""
 "У каждого вопроса есть цитата из силлабуса, на которой он основан, и "
 "пояснение, какое заблуждение ловят неверные варианты."
@@ -2874,11 +3122,27 @@ msgstr ""
 "Each question comes with the syllabus quote it is based on and a note on "
 "which misconception the wrong options catch."
 
+msgid ""
+"У них пустая группа или группа, которой нет в списке. Откройте нужную группу"
+" и добавьте их по ИИН."
+msgstr ""
+"Their group is empty or not in the list. Open the right group and add them "
+"by IIN."
+
+msgid "У преподавателя в это время уже «%(s)s»"
+msgstr "The teacher already has “%(s)s” at this time"
+
 msgid "У этого вопроса один верный ответ"
 msgstr "This question has one correct answer"
 
 msgid "Убрать"
 msgstr "Remove"
+
+msgid "Убрать из плана"
+msgstr "Remove from plan"
+
+msgid "Убрать студента из группы?"
+msgstr "Remove the student from the group?"
 
 msgid "Уважительная причина"
 msgstr "Excused"
@@ -2902,11 +3166,23 @@ msgstr ""
 "Delete the subject “%(name)s” with its questions (%(n)s)? This can't be "
 "undone."
 
+msgid "Удалить дисциплину из семестра?"
+msgstr "Remove the subject from the semester?"
+
 msgid "Удалить занятие"
 msgstr "Delete class"
 
 msgid "Удалить занятие вместе с отметками?"
 msgstr "Delete the class with its marks?"
+
+msgid "Удалить из семестра"
+msgstr "Remove from semester"
+
+msgid "Удалить семестр"
+msgstr "Delete semester"
+
+msgid "Удалить семестр?"
+msgstr "Delete the semester?"
 
 msgid "Удалить тест"
 msgstr "Delete test"
@@ -3078,6 +3354,9 @@ msgstr "Email"
 msgid "Эта дисциплина не для вашей группы"
 msgstr "This subject is not for your group"
 
+msgid "Эта дисциплина уже есть в плане этого семестра"
+msgstr "This subject is already in the plan for this semester"
+
 msgid "Эта неделя"
 msgstr "This week"
 
@@ -3134,11 +3413,20 @@ msgstr "no group"
 msgid "без ответа"
 msgstr "no answer"
 
+msgid "в плане дисциплин: %(n)s"
+msgstr "subjects in plan: %(n)s"
+
 msgid "ваш ответ"
 msgstr "your answer"
 
 msgid "ведомость"
 msgstr "grade sheet"
+
+msgid "ведомость есть"
+msgstr "grade sheet exists"
+
+msgid "ведомость закрыта"
+msgstr "grade sheet closed"
 
 msgid "ведомость закрыта %(d)s"
 msgstr "grade sheet closed %(d)s"
@@ -3170,6 +3458,9 @@ msgstr "enrolled"
 msgid "групп"
 msgstr "groups"
 
+msgid "групп: %(n)s"
+msgstr "groups: %(n)s"
+
 msgid "группа"
 msgstr "group"
 
@@ -3181,6 +3472,9 @@ msgstr "subjects this semester"
 
 msgid "дисциплин:"
 msgstr "subjects:"
+
+msgid "дисциплин: %(n)s"
+msgstr "subjects: %(n)s"
 
 msgid "дисциплина"
 msgstr "subject"
@@ -3285,6 +3579,9 @@ msgstr "grade changes"
 msgid "изучается"
 msgstr "in progress"
 
+msgid "или новая дисциплина"
+msgstr "or a new subject"
+
 msgid "или фильтр ничего не нашёл"
 msgstr "or the filter found nothing"
 
@@ -3311,6 +3608,12 @@ msgstr "%(a)s of %(n)s absent"
 
 msgid "не завершён"
 msgstr "not finished"
+
+msgid "не задано"
+msgstr "not set"
+
+msgid "не назначен"
+msgstr "not assigned"
 
 msgid "необязательна."
 msgstr "line is optional."
@@ -3451,6 +3754,9 @@ msgid "студенты в ведомостях"
 msgstr "students in grade sheets"
 
 msgid "текущая"
+msgstr "current"
+
+msgid "текущий"
 msgstr "current"
 
 msgid "тест"

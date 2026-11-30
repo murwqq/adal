@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Семестры" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Семестры" %}</h2>
+    {% for t in terms %}
+    <div class="exam-row">
+      <div>
+        <h3><a href="{% url 'academics:setup_term' t.pk %}">{{ t }}</a>{% if t.pk == current.pk %} <span class="tag ok">{% translate "текущий" %}</span>{% endif %}</h3>
+        <div class="facts"><span>{{ t.starts|date:"d.m.Y" }} – {{ t.ends|date:"d.m.Y" }}</span><span>{% blocktranslate trimmed with n=t.n %}дисциплин: {{ n }}{% endblocktranslate %}</span><span>{% if t.registration_open %}{% translate "запись открыта" %}{% else %}{% translate "запись закрыта" %}{% endif %}</span></div>
+      </div>
+      <a class="btn" href="{% url 'academics:setup_offerings' %}?term={{ t.pk }}">{% translate "Дисциплины" %}</a>
+    </div>
+    {% empty %}
+    <p class="muted">{% translate "Семестров ещё нет. Создайте первый справа." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Новый семестр" %}</h3>
+    <form method="post">{% csrf_token %}
+      {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Создать" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

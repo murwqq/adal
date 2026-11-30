@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <div>
+    <section class="sheet">
+      <div class="sheet-title"><h2>{{ offering.subject }}</h2><a class="small" href="{% url 'academics:journal_detail' offering.pk %}">{% translate "Открыть журнал" %}</a></div>
+      <p class="muted small">{{ offering.term }} · {{ offering.teacher.full_name }}</p>
+      <h3>{% translate "Расписание" %}</h3>
+      {% for r in slots %}
+      <div class="exam-row">
+        <div>
+          <h3 style="font-size:var(--step-0)">{{ r.slot.get_weekday_display }}, {{ r.slot.pair }} {% translate "пара" %} <span class="muted small">{{ r.time.0 }}–{{ r.time.1 }}</span></h3>
+          <div class="facts"><span>{{ r.slot.get_kind_display }}</span>{% if r.slot.room %}<span>{% translate "ауд." %} {{ r.slot.room }}</span>{% endif %}<span>{{ r.slot.get_weeks_display }}</span></div>
+          {% for c in r.conflicts %}<p class="small bad-text" style="margin:4px 0 0">{{ c }}</p>{% endfor %}
+        </div>
+        <form method="post">{% csrf_token %}<input type="hidden" name="slot" value="{{ r.slot.pk }}"><button class="btn btn-quiet" name="action" value="delete_slot">{% translate "Убрать" %}</button></form>
+      </div>
+      {% empty %}
+      <p class="muted">{% translate "Расписание не задано. Добавьте занятия ниже." %}</p>
+      {% endfor %}
+
+      <h3 style="margin-top:20px">{% translate "Добавить занятие в расписание" %}</h3>
+      {% if conflicts %}<div class="note warning">{% translate "Есть накладки. Проверьте их выше или добавьте всё равно." %}</div>{% endif %}
+      <form method="post" class="slot-form">{% csrf_token %}<input type="hidden" name="action" value="slot">
+        {% for f in slot_form %}{% include "_field.html" with field=f %}{% endfor %}
+        <div class="journal-actions">
+          <button class="btn btn-primary" type="submit">{% translate "Добавить" %}</button>
+          {% if conflicts %}<button class="btn" type="submit" name="force" value="1">{% translate "Добавить, несмотря на накладки" %}</button>{% endif %}
+        </div>
+      </form>
+    </section>
+  </div>
+  <aside class="sheet">
+    <h3>{% translate "Параметры дисциплины" %}</h3>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="info">
+      {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+    </form>
+    <form method="post" style="margin-top:18px" data-confirm="{% translate 'Удалить дисциплину из семестра?' %}">{% csrf_token %}
+      <button class="btn btn-quiet" name="action" value="delete">{% translate "Удалить из семестра" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

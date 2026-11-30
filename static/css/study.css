@@ -105,3 +105,13 @@ table.journal td, table.journal th { vertical-align: middle; }
   body { background: #fff !important; }
   .paper { border: 0; padding: 0; max-width: none; }
 }
+
+/* ---------- Настройка деканатом ---------- */
+.slot-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.slot-form .journal-actions { grid-column: 1 / -1; margin-top: 4px; }
+.field input[type="checkbox"] + label, .field label:has(> input[type="checkbox"]) { font-weight: 500; }
+.field div:has(> div > label > input[type="checkbox"]) { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.field div > div > label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 6px; }
+.sheet-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+@media (max-width: 720px) { .slot-form { grid-template-columns: 1fr; } }
+.field-label { display: block; font-weight: 600; margin-bottom: 6px; }

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import setup_views, views
 
 app_name = "academics"
 
@@ -21,4 +21,13 @@ urlpatterns = [
     path("dean/groups/<int:pk>/", views.dean_group, name="dean_group"),
     path("dean/students/<int:pk>/", views.dean_student, name="dean_student"),
     path("dean/students/<int:pk>/transcript/", views.transcript, name="dean_transcript"),
+    path("dean/setup/", setup_views.offerings, name="setup_offerings"),
+    path("dean/setup/offerings/new/", setup_views.offering_new, name="setup_offering_new"),
+    path("dean/setup/offerings/<int:pk>/", setup_views.offering, name="setup_offering"),
+    path("dean/setup/terms/", setup_views.terms, name="setup_terms"),
+    path("dean/setup/terms/<int:pk>/", setup_views.term_edit, name="setup_term"),
+    path("dean/setup/programs/", setup_views.programs, name="setup_programs"),
+    path("dean/setup/programs/<int:pk>/", setup_views.program, name="setup_program"),
+    path("dean/setup/groups/", setup_views.groups, name="setup_groups"),
+    path("dean/setup/groups/<int:pk>/", setup_views.group, name="setup_group"),
 ]

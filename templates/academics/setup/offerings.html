@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Дисциплины и расписание" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<section class="sheet">
+  <div class="sheet-title">
+    <h2>{% if term %}{{ term }}{% else %}{% translate "Семестр ещё не создан." %}{% endif %}</h2>
+    <div class="sched-nav">
+      {% include "academics/_term_picker.html" %}
+      {% if term %}<a class="btn btn-primary" href="{% url 'academics:setup_offering_new' %}?term={{ term.pk }}">{% translate "Добавить дисциплину" %}</a>{% endif %}
+    </div>
+  </div>
+  {% if term %}
+  <p class="small muted">{% translate "Быстрее всего создать дисциплины из учебного плана на странице группы. Здесь можно добавить отдельную дисциплину, сменить преподавателя и задать расписание." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Дисциплина" %}</th><th>{% translate "Преподаватель" %}</th><th>{% translate "Группы" %}</th><th class="right">{% translate "Студентов" %}</th><th>{% translate "Расписание" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for o in offerings %}
+    <tr>
+      <td><a href="{% url 'academics:setup_offering' o.pk %}"><b>{{ o.subject }}</b></a><div class="small muted">{{ o.get_component_display }} · {% blocktranslate trimmed with n=o.credits %}{{ n }} кр.{% endblocktranslate %}{% if o.is_closed %} · {% translate "ведомость закрыта" %}{% endif %}</div></td>
+      <td class="small">{{ o.teacher.short_name }}</td>
+      <td class="small">{% for g in o.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td class="right num">{{ o.n }}</td>
+      <td class="small">{% for s in o.slots.all %}{{ s.get_weekday_display|slice:":2" }} {{ s.pair }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="bad-text">{% translate "не задано" %}</span>{% endfor %}</td>
+      <td class="right"><a class="btn" href="{% url 'academics:setup_offering' o.pk %}">{% translate "Настроить" %}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">{% translate "В семестре нет дисциплин." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

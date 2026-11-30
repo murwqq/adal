@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ term }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<section class="sheet" style="max-width:640px">
+  <h2>{{ term }}</h2>
+  <form method="post">{% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+    <div class="journal-actions">
+      <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+      <a class="btn" href="{% url 'academics:setup_terms' %}">{% translate "Отмена" %}</a>
+    </div>
+  </form>
+  <form method="post" style="margin-top:18px" data-confirm="{% translate 'Удалить семестр?' %}">{% csrf_token %}
+    <button class="btn btn-quiet" name="action" value="delete">{% translate "Удалить семестр" %}</button>
+  </form>
+</section>
+{% endblock %}

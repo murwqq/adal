@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Группы" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Группы" %}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{% translate "Группа" %}</th><th>{% translate "Программа" %}</th><th class="right">{% translate "Год поступления" %}</th><th class="right">{% translate "Студентов" %}</th><th>{% translate "Эдвайзер" %}</th></tr></thead>
+      <tbody>
+      {% for g in groups %}
+      <tr><td><a href="{% url 'academics:setup_group' g.pk %}"><b>{{ g }}</b></a></td><td class="small">{{ g.program.code }}</td><td class="right num">{{ g.admission_year }}</td><td class="right num">{{ g.n_students }}</td><td class="small">{{ g.curator.short_name|default:"—" }}</td></tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted">{% translate "Групп ещё нет." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if n_orphans %}
+    <h3 style="margin-top:24px">{% blocktranslate trimmed with n=n_orphans %}Студенты без группы из справочника: {{ n }}{% endblocktranslate %}</h3>
+    <p class="small muted">{% translate "У них пустая группа или группа, которой нет в списке. Откройте нужную группу и добавьте их по ИИН." %}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "ИИН" %}</th><th>{% translate "Группа в профиле" %}</th></tr></thead>
+      <tbody>{% for s in orphans %}<tr><td>{{ s.full_name }}</td><td class="num">{{ s.iin }}</td><td>{{ s.group|default:"—" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Новая группа" %}</h3>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Создать" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
