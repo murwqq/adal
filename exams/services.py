@@ -606,7 +606,9 @@ def practice_topics(student) -> list[dict]:
         row = stats.setdefault(key, {"subject": q.subject, "topic": q.topic, "total": 0, "wrong": 0})
         row["total"] += 1
         row["wrong"] += 0 if item.is_correct else 1
-    rows = [r for r in stats.values() if r["wrong"]]
+    # Только дисциплины, где тренировка уже открыта: иначе кнопка вела бы в пустоту.
+    open_ids = {s.pk for s in practice_subjects(student)}
+    rows = [r for r in stats.values() if r["wrong"] and r["subject"].pk in open_ids]
     for r in rows:
         r["share"] = round(100 * (r["total"] - r["wrong"]) / r["total"])
     return sorted(rows, key=lambda r: (-r["wrong"], r["share"]))

@@ -79,8 +79,11 @@ def test_change_key_rescores_everyone(exam, student, other_student, teacher):
 
 
 def test_key_fix_view_permissions(client, exam, student, teacher, other_student):
+    exam.question_count = exam.questions.count()  # вопрос есть у обоих студентов
+    exam.save()
     attempt = start(exam, student)
     services.finish_attempt(attempt)
+    services.finish_attempt(start(exam, other_student))
     question = attempt.items.first().question
     wrong = question.choices.filter(is_correct=False).first()
     url = reverse("exams:exam_key_fix", args=[exam.pk, question.pk])
@@ -130,6 +133,7 @@ def test_practice_uses_only_closed_exams(client, exam, student, subject):
     services.finish_attempt(attempt)
     login(client, student)
     assert services.practice_subjects(student) == []        # тест ещё открыт
+    assert services.practice_topics(student) == []
     exam.closes_at = timezone.now() - timedelta(minutes=1)
     exam.save()
     assert services.practice_subjects(student) == [subject]

@@ -510,7 +510,8 @@ def exam_analysis(request, pk):
 def exam_key_fix(request, pk, qid):
     """Исправить ключ ответа и пересчитать оценки всех, кто отвечал на этот вопрос."""
     exam = _own_exam(request, pk)
-    question = get_object_or_404(Question, pk=qid, attempt_items__attempt__exam=exam)
+    # Вопрос мог попасть многим студентам: без distinct запрос вернёт его несколько раз.
+    question = get_object_or_404(Question.objects.filter(attempt_items__attempt__exam=exam).distinct(), pk=qid)
     if not services.can_edit_question(request.user, question) and question.author_id != exam.author_id:
         raise PermissionDenied
     try:
