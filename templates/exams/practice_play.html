@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Тренировка" %}: {{ subject.name }}{% endblock %}
+{% block math %}{% include "_math.html" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'exams:practice' %}">← {% translate "Тренировка" %}</a>
+    <h1>{{ subject.name }}</h1>
+    {% if topic %}<p class="muted">{% blocktranslate trimmed %}Тема «{{ topic }}»{% endblocktranslate %}</p>{% endif %}
+  </div>
+</div>
+
+{% if question %}
+<form method="post" class="sheet practice" style="max-width:820px">
+  {% csrf_token %}<input type="hidden" name="question" value="{{ question.pk }}">
+  {% if question.topic %}<p class="small muted">{{ question.topic }}</p>{% endif %}
+  <div class="q-body">{{ question.text }}{% if question.image %}<img src="{{ question.image.url }}" alt="{% translate 'Рисунок к вопросу' %}">{% endif %}</div>
+  {% if question.kind == "multiple" %}<p class="q-kind">{% translate "Выберите все верные ответы" %}</p>{% endif %}
+  <fieldset class="answers{% if question.kind == 'multiple' %} many{% endif %}">
+    <legend class="visually-hidden">{% translate "Варианты ответа" %}</legend>
+    {% for c in choices %}
+    <label class="answer{% if checked %}{% if c.is_correct %} is-right{% elif c.id in checked.picked %} is-wrong{% endif %}{% endif %}">
+      <input type="{% if question.kind == 'multiple' %}checkbox{% else %}radio{% endif %}" name="answer" value="{{ c.id }}" {% if checked and c.id in checked.picked %}checked{% endif %} {% if checked %}disabled{% endif %}>
+      <span class="bubble" aria-hidden="true">{{ letters|slice:forloop.counter|last }}</span>
+      <span>{{ c.text }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+
+  {% if checked %}
+  <div class="note {% if checked.correct %}{% else %}warning{% endif %}" style="margin-top:18px">{% if checked.correct %}{% translate "Верно." %}{% else %}{% translate "Неверно. Верный ответ отмечен зелёным." %}{% endif %}</div>
+  {% if not checked.correct and question.kind == "single" %}
+  <div class="practice-hint" data-url="{% url 'exams:practice_hint' subject.pk question.pk %}" data-think="{% translate 'Наставник отвечает…' %}">
+    <button type="button" class="btn btn-quiet">{% translate "Почему так? Спросить наставника" %}</button>
+    <div class="ai-out" hidden></div>
+  </div>
+  {% endif %}
+  <div class="q-nav"><a class="btn btn-primary" href="{% url 'exams:practice_play' subject.pk %}{% if topic %}?topic={{ topic|urlencode }}{% endif %}">{% translate "Следующий вопрос" %}</a></div>
+  {% else %}
+  <div class="q-nav"><span></span><button class="btn btn-primary" type="submit">{% translate "Проверить" %}</button></div>
+  {% endif %}
+</form>
+{% else %}
+<div class="sheet empty">
+  <p>{% translate "Вы верно ответили на все вопросы тренировки по этой теме. Попробуйте другую тему или дисциплину." %}</p>
+  <a class="btn" href="{% url 'exams:practice' %}">{% translate "К тренировке" %}</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var box = document.querySelector(".practice-hint");
+    if (!box) return;
+    var btn = box.querySelector("button"), out = box.querySelector(".ai-out");
+    var picked = document.querySelector(".practice input[name=answer]:checked");
+    btn.addEventListener("click", function () {
+      btn.disabled = true; out.hidden = false; out.textContent = box.dataset.think;
+      var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+      fetch(box.dataset.url, {method: "POST", credentials: "same-origin",
+        headers: {"Content-Type": "application/json", "X-CSRFToken": m ? decodeURIComponent(m[1]) : ""},
+        body: JSON.stringify({picked: picked ? +picked.value : null})})
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+        .then(function (j) { out.textContent = j.text; if (window.renderMath) window.renderMath(out); })
+        .catch(function (e) { out.textContent = e.message; btn.disabled = false; });
+    });
+  })();
+</script>
+{% endblock %}

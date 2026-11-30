@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attempt, Choice, Exam, Question, Subject, Violation
+from .models import Attempt, Choice, Exam, KeyCorrection, PilotRequest, Question, Subject, Violation
 
 
 class ChoiceInline(admin.TabularInline):
@@ -10,7 +10,7 @@ class ChoiceInline(admin.TabularInline):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ["text", "subject", "topic", "difficulty", "author", "is_active"]
+    list_display = ["text", "subject", "kind", "topic", "difficulty", "author", "is_active"]
     list_filter = ["subject", "difficulty", "is_active"]
     search_fields = ["text", "topic"]
     inlines = [ChoiceInline]
@@ -30,3 +30,17 @@ class AttemptAdmin(admin.ModelAdmin):
 
 admin.site.register(Subject)
 admin.site.register(Violation)
+
+
+@admin.register(KeyCorrection)
+class KeyCorrectionAdmin(admin.ModelAdmin):
+    list_display = ["question", "exam", "author", "attempts_rescored", "scores_changed", "created_at"]
+    list_filter = ["exam"]
+
+
+@admin.register(PilotRequest)
+class PilotRequestAdmin(admin.ModelAdmin):
+    list_display = ["organization", "name", "role", "email", "phone", "students", "created_at", "handled"]
+    list_filter = ["handled"]
+    list_editable = ["handled"]
+    search_fields = ["organization", "name", "email"]

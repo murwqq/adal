@@ -193,7 +193,13 @@
     var state = $("saved-state");
     state.textContent = E.t.saving;
     var pos = current;
-    post(E.urls.answer, {position: pos, choice: +e.target.value}).then(function (r) {
+    var choice = +e.target.value;
+    if (e.target.type === "checkbox") {
+      // Несколько верных ответов: отправляем все отмеченные варианты.
+      choice = [].map.call(document.querySelectorAll('#question input[name=answer]:checked'),
+        function (el) { return +el.value; });
+    }
+    post(E.urls.answer, {position: pos, choice: choice}).then(function (r) {
       if (!r.ok) {
         if (r.status && r.status !== "active") { goResult(); return; }
         state.textContent = r.error || E.t.notSaved;
@@ -201,7 +207,7 @@
       }
       state.textContent = E.t.saved;
       var btn = $("palette").querySelector('[data-go="' + pos + '"]');
-      if (btn) btn.classList.add("done");
+      if (btn) btn.classList.toggle("done", !(Array.isArray(choice) && !choice.length));
       $("answered-count").textContent = answeredCount();
     }).catch(function () { state.textContent = E.t.offline; });
   });

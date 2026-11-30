@@ -42,11 +42,17 @@
     {% if question.image %}<img class="q-img" src="{{ question.image.url }}" alt="{% translate 'Текущий рисунок' %}"><p class="small muted">{% translate "Загрузите новый файл, чтобы заменить рисунок." %}</p>{% endif %}
 
     <h3 style="margin-top:28px">{% translate "Варианты ответа" %}</h3>
-    <p class="small muted">{% translate "Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой." %}</p>
+    <div class="segmented kind-switch" role="radiogroup" aria-label="{% translate 'Тип вопроса' %}">
+      {% for value, label in form.fields.kind.choices %}
+      <label><input type="radio" name="kind" value="{{ value }}" {% if form.kind.value == value %}checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="small muted kind-hint" data-single="{% translate 'Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой.' %}" data-multiple="{% translate 'Отметьте все верные ответы. Студент получает балл, только если выбрал их все и ни одного лишнего.' %}">{% if form.is_multiple %}{% translate "Отметьте все верные ответы. Студент получает балл, только если выбрал их все и ни одного лишнего." %}{% else %}{% translate "Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой." %}{% endif %}</p>
     {% for e in form.correct.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for e in form.correct_many.errors %}<p class="error">{{ e }}</p>{% endfor %}
     {% for i, field in form.choice_rows %}
     <div class="choice-row">
-      <span class="bubble-pick"><input type="radio" name="correct" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if form.correct.value|stringformat:"s" == i|stringformat:"s" %}checked{% endif %}></span>
+      <span class="bubble-pick"><input class="pick-one" type="radio" name="correct" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if form.correct.value|stringformat:"s" == i|stringformat:"s" %}checked{% endif %}{% if form.is_multiple %} hidden{% endif %}><input class="pick-many" type="checkbox" name="correct_many" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if i in form.correct_many.value or i|stringformat:"s" in form.correct_many.value %}checked{% endif %}{% if not form.is_multiple %} hidden{% endif %}></span>
       <div>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
     </div>
     {% endfor %}
@@ -67,6 +73,17 @@
 {% endblock %}
 {% block scripts %}
 <script>
+  (function () {
+    // Тип вопроса: один верный ответ (кружки) или несколько (галочки).
+    var hint = document.querySelector(".kind-hint");
+    function applyKind() {
+      var many = (document.querySelector("input[name=kind]:checked") || {}).value === "multiple";
+      document.querySelectorAll(".pick-one").forEach(function (el) { el.hidden = many; });
+      document.querySelectorAll(".pick-many").forEach(function (el) { el.hidden = !many; });
+      if (hint) hint.textContent = many ? hint.dataset.multiple : hint.dataset.single;
+    }
+    document.querySelectorAll("input[name=kind]").forEach(function (el) { el.addEventListener("change", applyKind); });
+  })();
   (function () {
     var text = document.getElementById("{{ form.text.id_for_label }}");
     var preview = document.getElementById("preview");

@@ -35,9 +35,14 @@ class QuestionForm(forms.Form):
                                         choices=Question.Difficulty.choices, initial=2)
     text = forms.CharField(label=_("Текст вопроса"), widget=forms.Textarea(attrs={"rows": 4}))
     image = forms.ImageField(label=_("Рисунок (необязательно)"), required=False)
+    kind = forms.ChoiceField(label=_("Тип вопроса"), choices=Question.Kind.choices,
+                             initial=Question.Kind.SINGLE, widget=forms.RadioSelect, required=False)
     correct = forms.TypedChoiceField(
         label=_("Правильный ответ"), coerce=int, widget=forms.RadioSelect,
-        choices=[(i, str(i)) for i in range(MAX_CHOICES)], initial=0)
+        choices=[(i, str(i)) for i in range(MAX_CHOICES)], initial=0, required=False)
+    correct_many = forms.TypedMultipleChoiceField(
+        label=_("Верные ответы"), coerce=int, required=False,
+        choices=[(i, str(i)) for i in range(MAX_CHOICES)])
 
     def __init__(self, *args, question=None, exam=None, keep=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -53,26 +58,46 @@ class QuestionForm(forms.Form):
                 label=_("Вариант %(n)s") % {"n": i + 1}, required=i < 2, max_length=1000)
         if question is not None and not self.is_bound:
             self.initial.update(subject=question.subject_id, topic=question.topic,
-                                difficulty=question.difficulty, text=question.text)
+                                difficulty=question.difficulty, text=question.text, kind=question.kind)
+            many = []
             for i, choice in enumerate(question.choices.all()[:MAX_CHOICES]):
                 self.initial[f"choice_{i}"] = choice.text
                 if choice.is_correct:
                     self.initial["correct"] = i
+                    many.append(i)
+            self.initial["correct_many"] = many
 
     @property
     def choice_rows(self):
         return [(i, self[f"choice_{i}"]) for i in range(MAX_CHOICES)]
 
+    @property
+    def is_multiple(self) -> bool:
+        value = self["kind"].value()
+        return value == Question.Kind.MULTIPLE
+
+    def correct_set(self) -> set[int]:
+        if self.cleaned_data.get("kind") == Question.Kind.MULTIPLE:
+            return set(self.cleaned_data.get("correct_many") or [])
+        idx = self.cleaned_data.get("correct")
+        return set() if idx is None else {idx}
+
     def choices_data(self) -> list[tuple[str, bool]]:
-        correct = self.cleaned_data["correct"]
-        return [(self.cleaned_data.get(f"choice_{i}", ""), i == correct)
+        correct = self.correct_set()
+        return [(self.cleaned_data.get(f"choice_{i}", ""), i in correct)
                 for i in range(MAX_CHOICES) if self.cleaned_data.get(f"choice_{i}")]
 
     def clean(self):
         data = super().clean()
-        idx = data.get("correct")
-        if idx is not None and not data.get(f"choice_{idx}"):
-            self.add_error("correct", _("Правильным отмечен пустой вариант"))
+        data["kind"] = data.get("kind") or Question.Kind.SINGLE
+        multiple = data["kind"] == Question.Kind.MULTIPLE
+        picked = set(data.get("correct_many") or []) if multiple else (
+            set() if data.get("correct") is None else {data.get("correct")})
+        field = "correct_many" if multiple else "correct"
+        if not picked:
+            self.add_error(field, _("Отметьте верный ответ"))
+        elif any(not data.get(f"choice_{i}") for i in picked):
+            self.add_error(field, _("Правильным отмечен пустой вариант"))
         return data
 
 

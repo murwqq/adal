@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=18">
-  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=11">
   {% block math %}{% endblock %}
   {% block head %}{% endblock %}
 </head>
@@ -32,6 +32,7 @@
       <a href="{% url 'exams:question_list' %}" {% if '/bank/' in path %}aria-current="page"{% endif %}>{% translate "Банк вопросов" %}</a>
       <a href="{% url 'exams:exam_list' %}" {% if '/exams/' in path %}aria-current="page"{% endif %}>{% translate "Тесты" %}</a>
       {% endif %}
+      {% if not user.is_teacher %}<a href="{% url 'exams:practice' %}" {% if '/practice/' in path %}aria-current="page"{% endif %}>{% translate "Тренировка" %}</a>{% endif %}
       {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
     </nav>
     {% endwith %}

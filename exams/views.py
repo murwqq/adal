@@ -21,7 +21,8 @@ from django.views.decorators.http import require_POST
 from . import ai, services
 from .forms import ExamForm, ImportForm, QuestionForm, StartExamForm, SubjectForm, SyllabusForm
 from .importer import ImportError_, import_file, normalize_image
-from .models import Attempt, AttemptItem, Exam, Question, Retake, Subject, TutorSession, Violation
+from .models import (Attempt, AttemptItem, Exam, KeyCorrection, PilotRequest, PracticeAnswer, Question, Retake,
+                     Subject, TutorSession, Violation)
 from .services import ExamError
 from .syllabus import SyllabusError, extract_text
 
@@ -85,7 +86,71 @@ def dashboard(request):
         exam.retake_until = retakes[exam.id].expires_at
         available.insert(0, exam)
     return render(request, "exams/student_dashboard.html",
-                  {"available": available, "attempts": taken, "now": now})
+                  {"available": available, "attempts": taken, "now": now,
+                   "practice_subjects": services.practice_subjects(request.user, now)})
+
+
+# ---------- Тренировка (студент) ----------
+
+@login_required
+def practice_home(request):
+    if request.user.is_teacher:
+        return redirect("dashboard")
+    topics = services.practice_topics(request.user)
+    subjects = services.practice_subjects(request.user)
+    allowed = {s.pk for s in subjects}
+    done = PracticeAnswer.objects.filter(student=request.user)
+    return render(request, "exams/practice_home.html", {
+        "topics": [t for t in topics if t["subject"].pk in allowed][:8],
+        "subjects": subjects,
+        "solved": done.filter(correct=True).count(), "tried": done.count(),
+    })
+
+
+@login_required
+def practice_play(request, subject_id):
+    """Тренировка: вопрос из прошедших тестов, ответ проверяется сразу, оценки не меняются."""
+    if request.user.is_teacher:
+        return redirect("dashboard")
+    subject = get_object_or_404(Subject, pk=subject_id)
+    if subject not in services.practice_subjects(request.user):
+        raise PermissionDenied
+    topic = request.GET.get("topic", "")[:150]
+    checked = None
+    if request.method == "POST":
+        question = get_object_or_404(services.practice_pool(subject.pk), pk=request.POST.get("question"))
+        picked = [int(v) for v in request.POST.getlist("answer") if v.isdigit()]
+        answer = services.record_practice(request.user, question, picked)
+        checked = {"correct": answer.correct, "picked": set(picked)}
+    else:
+        question = services.practice_question(request.user, subject.pk, topic)
+    # Порядок вариантов постоянный: на него опираются буквы в подсказках наставника.
+    choices = list(question.choices.all()) if question else []
+    return render(request, "exams/practice_play.html", {
+        "subject": subject, "topic": topic, "question": question, "choices": choices,
+        "checked": checked, "letters": ai.letters(),
+    })
+
+
+@login_required
+@require_POST
+def practice_hint(request, subject_id, qid):
+    """Наводящий вопрос наставника к вопросу тренировки, без правильного ответа."""
+    question = get_object_or_404(services.practice_pool(subject_id).prefetch_related("choices"), pk=qid)
+    if question.kind != Question.Kind.SINGLE:
+        return JsonResponse({"error": str(_("Наставник разбирает вопросы с одним верным ответом."))}, status=400)
+    body = _json_body(request)
+    options = [c.text for c in question.choices.all()]
+    correct = next(i for i, c in enumerate(question.choices.all()) if c.is_correct)
+    picked = body.get("picked")
+    picked_index = next((i for i, c in enumerate(question.choices.all()) if c.pk == picked), None)
+    try:
+        reply, _solved, _model = ai.tutor_reply(question_text=question.text, options=options,
+                                                picked=picked_index, correct=correct, history=[],
+                                                request=request)
+    except ai.AIUnavailable:
+        return JsonResponse({"error": str(_("Наставник сейчас недоступен. Попробуйте через минуту."))}, status=503)
+    return JsonResponse({"text": reply})
 
 
 @teacher_required
@@ -159,7 +224,7 @@ def question_edit(request, pk=None):
         try:
             saved, warnings = services.save_question(
                 subject=d["subject"], author=request.user, text=d["text"],
-                choices=form.choices_data(), topic=d["topic"], difficulty=d["difficulty"],
+                choices=form.choices_data(), topic=d["topic"], difficulty=d["difficulty"], kind=d["kind"],
                 image=image, question=question, exam=exam)
         except ExamError as exc:
             form.add_error(None, str(exc))
@@ -429,7 +494,34 @@ def _results_csv(exam, qs):
 def exam_analysis(request, pk):
     exam = _own_exam(request, pk)
     report = services.exam_report(exam)
-    return render(request, "exams/exam_analysis.html", {"exam": exam, **report})
+    kinds = dict(Question.objects.filter(id__in=[s.question_id for s in report["items"]])
+                 .values_list("id", "kind"))
+    for stat in report["items"]:
+        stat.kind = kinds.get(stat.question_id, Question.Kind.SINGLE)
+    return render(request, "exams/exam_analysis.html", {
+        "exam": exam, **report,
+        "pairs": services.exam_similarity(exam),
+        "corrections": KeyCorrection.objects.filter(exam=exam).select_related("question", "author")[:10],
+    })
+
+
+@teacher_required
+@require_POST
+def exam_key_fix(request, pk, qid):
+    """Исправить ключ ответа и пересчитать оценки всех, кто отвечал на этот вопрос."""
+    exam = _own_exam(request, pk)
+    question = get_object_or_404(Question, pk=qid, attempt_items__attempt__exam=exam)
+    if not services.can_edit_question(request.user, question) and question.author_id != exam.author_id:
+        raise PermissionDenied
+    try:
+        ids = [int(v) for v in request.POST.getlist("correct")]
+        fix = services.change_key(question, ids, author=request.user, exam=exam)
+    except (ExamError, ValueError) as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, _("Ключ исправлен. Пересчитано попыток: %(n)s, оценка изменилась у %(m)s.") % {
+            "n": fix.attempts_rescored, "m": fix.scores_changed})
+    return redirect(f"{reverse('exams:exam_analysis', args=[exam.pk])}#q{qid}")
 
 
 @teacher_required
@@ -530,6 +622,13 @@ def attempt_manage(request, pk):
         elif action == "stop":
             services.finish_attempt(attempt, status=Attempt.Status.TERMINATED)
             messages.success(request, _("Попытка %(name)s остановлена") % {"name": attempt.student.short_name})
+        elif action in ("confirm_violation", "dismiss_violation"):
+            violation = get_object_or_404(Violation, pk=request.POST.get("violation"), attempt=attempt)
+            decision = (Violation.Decision.CONFIRMED if action == "confirm_violation"
+                        else Violation.Decision.DISMISSED)
+            services.decide_violation(violation, decision, by=request.user)
+            messages.success(request, _("Нарушение подтверждено") if action == "confirm_violation"
+                             else _("Нарушение снято, оно больше не учитывается"))
     except ExamError as exc:
         messages.error(request, str(exc))
     return redirect("exams:attempt_detail", pk=pk)
@@ -638,8 +737,11 @@ def attempt_answer(request, pk):
     try:
         services.ensure_same_session(attempt, session_key(request))
         choice = data.get("choice")
-        services.save_answer(attempt, int(data.get("position", 0)),
-                             int(choice) if choice is not None else None)
+        if isinstance(choice, list):
+            choice = [int(c) for c in choice]
+        elif choice is not None:
+            choice = int(choice)
+        services.save_answer(attempt, int(data.get("position", 0)), choice)
     except (ExamError, TypeError, ValueError) as exc:
         return JsonResponse({"ok": False, "error": str(exc), "status": attempt.status},
                             status=409)
@@ -731,7 +833,8 @@ def _mistakes(attempt):
              .prefetch_related("question__choices"))
     result = []
     for item in items:
-        if item.is_correct:
+        # Наставник разбирает вопросы с одним верным ответом.
+        if item.is_correct or item.question.kind != Question.Kind.SINGLE:
             continue
         choices = {c.id: c for c in item.question.choices.all()}
         ordered = [choices[cid] for cid in item.choice_order if cid in choices]
@@ -753,6 +856,8 @@ def attempt_tutor(request, pk, item_pk):
                              pk=item_pk, attempt=attempt)
     if item.is_correct:
         return JsonResponse({"error": str(_("На этот вопрос вы ответили верно."))}, status=400)
+    if item.question.kind != Question.Kind.SINGLE:
+        return JsonResponse({"error": str(_("Наставник разбирает вопросы с одним верным ответом."))}, status=400)
     try:
         payload = json.loads(request.body or b"{}")
     except ValueError:

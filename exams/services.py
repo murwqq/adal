@@ -12,10 +12,11 @@ from django.db.models import Count, ExpressionWrapper, F, FloatField, Q, QuerySe
 from django.db.models.functions import Cast
 from django.utils import timezone
 
-from .analysis import analyze_items, lint_question, score_summary
+from .analysis import analyze_items, lint_question, score_summary, similar_pairs
 from .dbfuncs import ULower
 from .importer import clean_text
-from .models import Attempt, AttemptItem, Choice, Exam, Question, Retake, Subject, Violation
+from .models import (Attempt, AttemptItem, Choice, Exam, KeyCorrection, PracticeAnswer, Question,
+                     Retake, Subject, Violation)
 
 GRACE_SECONDS = 5            # запас на сетевую задержку при последнем ответе
 VIOLATION_DEBOUNCE_SECONDS = 3
@@ -46,14 +47,16 @@ BLOCKING_PROBLEMS = (
     _("Пустой текст вопроса"),
     _("Нужно минимум два варианта ответа"),
     _("Должен быть ровно один правильный ответ"),
+    _("Отметьте хотя бы один верный ответ"),
+    _("Все варианты отмечены верными: так вопрос ничего не проверяет"),
     _("Есть одинаковые варианты ответа"),
 )
 
 
-def validate_question(text: str, choices: list[tuple[str, bool]]) -> list[str]:
+def validate_question(text: str, choices: list[tuple[str, bool]], multiple: bool = False) -> list[str]:
     """Возвращает предупреждения; бросает ExamError, если вопрос сохранить нельзя."""
     choices = [(t.strip(), ok) for t, ok in choices if t.strip()]
-    problems = lint_question(text, choices)
+    problems = lint_question(text, choices, multiple=multiple)
     blocking = [p for p in problems if p in BLOCKING_PROBLEMS]
     if blocking:
         raise ExamError("; ".join(str(p) for p in blocking))
@@ -63,14 +66,19 @@ def validate_question(text: str, choices: list[tuple[str, bool]]) -> list[str]:
 @transaction.atomic
 def save_question(*, subject, author, text: str, choices: list[tuple[str, bool]],
                   topic: str = "", difficulty: int = 2, image: bytes | None = None,
-                  question: Question | None = None, exam: Exam | None = None) -> tuple[Question, list[str]]:
+                  question: Question | None = None, exam: Exam | None = None,
+                  kind: str = Question.Kind.SINGLE) -> tuple[Question, list[str]]:
     """Создаёт или обновляет вопрос вместе с вариантами ответов.
     С `exam` вопрос сразу добавляется в этот тест (и остаётся в банке)."""
     text = clean_text(text)
     choices = [(clean_text(t), ok) for t, ok in choices if t and t.strip()]
-    warnings = validate_question(text, choices)
+    multiple = kind == Question.Kind.MULTIPLE
+    warnings = validate_question(text, choices, multiple=multiple)
     if question is None:
         question = Question(author=author)
+    elif question.kind != kind and question.attempt_items.exists():
+        raise ExamError(_("Вопрос уже был в тестах: тип вопроса менять нельзя. Создайте новый вопрос"))
+    question.kind = kind
     question.subject, question.text = subject, text
     question.topic, question.difficulty = topic.strip(), difficulty
     if image:
@@ -315,18 +323,29 @@ def ensure_same_session(attempt: Attempt, session_key: str) -> None:
         raise ExamError(_("Тест уже открыт в другом браузере. Об этом сообщено преподавателю"))
 
 
-def save_answer(attempt: Attempt, position: int, choice_id: int | None, now=None) -> AttemptItem:
+def save_answer(attempt: Attempt, position: int, choice_id, now=None) -> AttemptItem:
+    """choice_id: номер варианта, None (снять ответ) или список номеров для вопроса
+    с несколькими верными ответами."""
     now = now or timezone.now()
     ensure_active(attempt, now)
     try:
-        item = attempt.items.get(position=position)
+        item = attempt.items.select_related("question").get(position=position)
     except AttemptItem.DoesNotExist as exc:
         raise ExamError(_("Такого вопроса нет в вашем варианте")) from exc
-    if choice_id is not None and choice_id not in item.choice_order:
+    ids = choice_id if isinstance(choice_id, list) else ([] if choice_id is None else [choice_id])
+    ids = [int(i) for i in ids]
+    if any(i not in item.choice_order for i in ids):
         raise ExamError(_("Такого варианта ответа нет у этого вопроса"))
-    item.selected_id = choice_id
-    item.answered_at = now if choice_id else None
-    item.save(update_fields=["selected", "answered_at"])
+    if item.question.kind == Question.Kind.MULTIPLE:
+        ids = [i for i in item.choice_order if i in set(ids)]  # порядок как на экране
+        item.selected_ids = ids
+    elif len(ids) > 1:
+        raise ExamError(_("У этого вопроса один верный ответ"))
+    else:
+        item.selected_ids = []
+    item.selected_id = ids[0] if ids else None
+    item.answered_at = now if ids else None
+    item.save(update_fields=["selected", "selected_ids", "answered_at"])
     return item
 
 
@@ -338,7 +357,7 @@ def score_items(items) -> int:
 def finish_attempt(attempt: Attempt, *, status=Attempt.Status.FINISHED, now=None) -> Attempt:
     if attempt.status != Attempt.Status.ACTIVE:
         return attempt
-    items = list(attempt.items.select_related("selected"))
+    items = list(attempt.items.select_related("selected", "question").prefetch_related("question__choices"))
     attempt.score = score_items(items)
     attempt.max_score = len(items)
     attempt.status = status
@@ -497,10 +516,10 @@ def exam_report(exam: Exam) -> dict:
     """Сводка по тесту: распределение баллов и анализ каждого вопроса."""
     attempts = list(exam.attempts.filter(status__in=FINISHED_STATUSES))
     items = AttemptItem.objects.filter(attempt__in=attempts).values_list(
-        "attempt_id", "question_id", "selected_id")
-    by_attempt: dict[int, dict[int, int | None]] = {a.id: {} for a in attempts}
-    for attempt_id, qid, cid in items:
-        by_attempt[attempt_id][qid] = cid
+        "attempt_id", "question_id", "selected_id", "selected_ids")
+    by_attempt: dict[int, dict] = {a.id: {} for a in attempts}
+    for attempt_id, qid, cid, cids in items:
+        by_attempt[attempt_id][qid] = list(cids) if cids else cid
     answers = [(a.percent, by_attempt[a.id]) for a in attempts]
     qids = {qid for chosen in by_attempt.values() for qid in chosen}
     questions = {
@@ -511,3 +530,141 @@ def exam_report(exam: Exam) -> dict:
     stats = analyze_items(questions, answers)
     stats.sort(key=lambda s: (len(s.flags) == 0, s.p))
     return {"summary": score_summary([a.percent for a in attempts]), "items": stats}
+
+
+
+# ---------- Исправление ключа после экзамена ----------
+
+@transaction.atomic
+def change_key(question: Question, correct_ids: list[int], *, author, exam: Exam | None = None,
+               now=None) -> KeyCorrection:
+    """Меняет верный ответ у вопроса и пересчитывает баллы всех завершённых попыток,
+    где он был. Запись об исправлении остаётся в журнале."""
+    choices = list(question.choices.all())
+    valid = {c.id for c in choices}
+    correct_ids = [int(i) for i in correct_ids if int(i) in valid]
+    if not correct_ids:
+        raise ExamError(_("Отметьте верный ответ"))
+    if question.kind == Question.Kind.SINGLE and len(correct_ids) != 1:
+        raise ExamError(_("У этого вопроса один верный ответ"))
+    old = [c.id for c in choices if c.is_correct]
+    if set(old) == set(correct_ids):
+        raise ExamError(_("Этот ответ уже отмечен верным"))
+    for c in choices:
+        c.is_correct = c.id in correct_ids
+    Choice.objects.bulk_update(choices, ["is_correct"])
+    attempts = (Attempt.all_objects.filter(items__question=question, status__in=FINISHED_STATUSES)
+                .distinct())
+    rescored = changed = 0
+    for attempt in attempts:
+        items = list(attempt.items.select_related("selected", "question")
+                     .prefetch_related("question__choices"))
+        score = score_items(items)
+        rescored += 1
+        if score != attempt.score:
+            changed += 1
+            Attempt.all_objects.filter(pk=attempt.pk).update(score=score)
+    return KeyCorrection.objects.create(
+        question=question, exam=exam, author=author, old_correct=old, new_correct=correct_ids,
+        attempts_rescored=rescored, scores_changed=changed, created_at=now or timezone.now())
+
+
+# ---------- Решение преподавателя по нарушению ----------
+
+@transaction.atomic
+def decide_violation(violation: Violation, decision: str, *, by, now=None) -> Violation:
+    """Подтвердить или снять нарушение. Снятое нарушение не идёт в счётчик попытки."""
+    if decision not in (Violation.Decision.CONFIRMED, Violation.Decision.DISMISSED):
+        raise ExamError(_("Неизвестное решение"))
+    was_dismissed = violation.decision == Violation.Decision.DISMISSED
+    violation.decision, violation.decided_by = decision, by
+    violation.decided_at = now or timezone.now()
+    violation.save(update_fields=["decision", "decided_by", "decided_at"])
+    if violation.counted:
+        delta = 0
+        if decision == Violation.Decision.DISMISSED and not was_dismissed:
+            delta = -1
+        elif decision == Violation.Decision.CONFIRMED and was_dismissed:
+            delta = 1
+        if delta:
+            attempt = Attempt.all_objects.select_for_update().get(pk=violation.attempt_id)
+            attempt.violation_count = max(0, attempt.violation_count + delta)
+            attempt.save(update_fields=["violation_count"])
+    return violation
+
+
+# ---------- Тренировка по слабым темам ----------
+
+def practice_topics(student) -> list[dict]:
+    """Темы, в которых студент ошибался на тестах и в тренировке, по убыванию ошибок."""
+    stats: dict[tuple[int, str], dict] = {}
+    items = (AttemptItem.objects.filter(attempt__student=student, attempt__status__in=FINISHED_STATUSES)
+             .select_related("question__subject", "selected").prefetch_related("question__choices"))
+    for item in items:
+        q = item.question
+        key = (q.subject_id, q.topic)
+        row = stats.setdefault(key, {"subject": q.subject, "topic": q.topic, "total": 0, "wrong": 0})
+        row["total"] += 1
+        row["wrong"] += 0 if item.is_correct else 1
+    rows = [r for r in stats.values() if r["wrong"]]
+    for r in rows:
+        r["share"] = round(100 * (r["total"] - r["wrong"]) / r["total"])
+    return sorted(rows, key=lambda r: (-r["wrong"], r["share"]))
+
+
+def practice_pool(subject_id: int, now=None) -> QuerySet:
+    """Вопросы для тренировки — только из уже закрытых тестов. Вопросы банка, которые
+    ещё ни разу не выходили на экзамен, сюда не попадают: иначе студент увидел бы
+    вопросы будущих тестов заранее."""
+    now = now or timezone.now()
+    return (Question.objects.filter(subject_id=subject_id, exams__closes_at__lt=now,
+                                    exams__is_published=True).distinct())
+
+
+def practice_subjects(student, now=None) -> list[Subject]:
+    """Дисциплины, по которым у студента были тесты и есть вопросы для тренировки."""
+    now = now or timezone.now()
+    ids = (Attempt.all_objects.filter(student=student, status__in=FINISHED_STATUSES)
+           .values_list("exam__subject_id", flat=True).distinct())
+    return [s for s in Subject.objects.filter(pk__in=list(ids)).order_by("name")
+            if practice_pool(s.pk, now).exists()]
+
+
+def practice_question(student, subject_id: int, topic: str = "", exclude=()) -> Question | None:
+    """Следующий вопрос тренировки: из банка дисциплины, сначала из нужной темы,
+    без вопросов, на которые студент уже верно ответил в тренировке."""
+    solved = PracticeAnswer.objects.filter(student=student, correct=True).values("question_id")
+    qs = practice_pool(subject_id).exclude(pk__in=solved).exclude(pk__in=list(exclude))
+    if topic:
+        in_topic = qs.filter(topic=topic)
+        if in_topic.exists():
+            qs = in_topic
+    ids = list(qs.values_list("pk", flat=True))
+    if not ids:
+        return None
+    return Question.objects.prefetch_related("choices").get(pk=random.choice(ids))
+
+
+def record_practice(student, question: Question, picked_ids: list[int]) -> PracticeAnswer:
+    correct = {c.id for c in question.choices.all() if c.is_correct}
+    picked = {int(i) for i in picked_ids}
+    return PracticeAnswer.objects.create(student=student, question=question,
+                                         picked_ids=sorted(picked), correct=bool(picked) and picked == correct)
+
+
+
+def exam_similarity(exam: Exam) -> list[dict]:
+    """Пары студентов с совпадающими неверными ответами в этом тесте."""
+    attempts = {a.id: a for a in exam.attempts.filter(status__in=FINISHED_STATUSES).select_related("student")}
+    answers: dict[int, dict] = {aid: {} for aid in attempts}
+    for aid, qid, cid, cids in AttemptItem.objects.filter(attempt_id__in=attempts).values_list(
+            "attempt_id", "question_id", "selected_id", "selected_ids"):
+        answers[aid][qid] = list(cids) if cids else cid
+    qids = {q for chosen in answers.values() for q in chosen}
+    correct: dict[int, set] = {}
+    for qid, cid in Choice.objects.filter(question_id__in=qids, is_correct=True).values_list("question_id", "id"):
+        correct.setdefault(qid, set()).add(cid)
+    pairs = similar_pairs(answers, correct)
+    for p in pairs:
+        p["first"], p["second"] = attempts[p["a"]], attempts[p["b"]]
+    return pairs

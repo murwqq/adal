@@ -162,6 +162,9 @@ msgstr "Questions left unanswered:"
 msgid "Без согласия с правилами регистрация невозможна"
 msgstr "You must accept the terms to sign up"
 
+msgid "Без темы"
+msgstr "No topic"
+
 msgid "Безопасность"
 msgstr "Security"
 
@@ -259,6 +262,9 @@ msgstr "Enter the characters from the image"
 msgid "Вектор"
 msgstr "Vector"
 
+msgid "Верно."
+msgstr "Correct."
+
 msgid "Вернуться в банк"
 msgstr "Back to the bank"
 
@@ -267,6 +273,9 @@ msgstr "Back to questions"
 
 msgid "Вернуться к тесту"
 msgstr "Back to the test"
+
+msgid "Верные ответы"
+msgstr "Correct answers"
 
 msgid "Верный ответ"
 msgstr "Correct answer"
@@ -315,6 +324,12 @@ msgid ""
 msgstr ""
 "The question was used in tests, so it is hidden from the bank and its "
 "statistics are kept"
+
+msgid ""
+"Вопрос уже был в тестах: тип вопроса менять нельзя. Создайте новый вопрос"
+msgstr ""
+"This question has already been used in tests, so its type cannot change. "
+"Create a new question"
 
 msgid ""
 "Вопрос уже был в тестах: число вариантов менять нельзя. Создайте новый "
@@ -383,6 +398,13 @@ msgid "Вопросы из файла сразу попадут в этот те
 msgstr "Questions from the file go straight into this test."
 
 msgid ""
+"Вопросы прошедших тестов по вашим дисциплинам. Ответ проверяется сразу, "
+"оценки не меняются."
+msgstr ""
+"Questions from past tests in your subjects. Answers are checked right away "
+"and grades do not change."
+
+msgid ""
 "Вопросы с вариантами ответов, формулами и картинками пишутся прямо в тесте."
 msgstr ""
 "Questions with answer options, formulas and images are written right in the "
@@ -415,6 +437,12 @@ msgstr "Time, minutes"
 msgid "Все"
 msgstr "All"
 
+msgid "Все варианты отмечены верными: так вопрос ничего не проверяет"
+msgstr "All options are marked correct, so the question tests nothing"
+
+msgid "Все дисциплины"
+msgstr "All subjects"
+
 msgid "Все результаты"
 msgstr "All results"
 
@@ -431,6 +459,9 @@ msgstr ""
 "Insert them with the buttons under the question text; the preview shows the "
 "result right away. LaTeX notation is supported."
 
+msgid "Вторая работа"
+msgstr "Second paper"
+
 msgid "Второе высшее образование"
 msgstr "Second higher education"
 
@@ -445,6 +476,13 @@ msgstr ""
 "Students and teachers of Korkyt Ata Kyzylorda University sign in with their "
 "IIN. Applicants register here and take entrance tests."
 
+msgid ""
+"Вы верно ответили на все вопросы тренировки по этой теме. Попробуйте другую "
+"тему или дисциплину."
+msgstr ""
+"You have answered every practice question on this topic correctly. Try "
+"another topic or subject."
+
 msgid "Вы ещё не проходили тесты."
 msgstr "You haven't taken any tests yet."
 
@@ -456,6 +494,12 @@ msgstr "You've answered every question."
 
 msgid "Вы покинули тест"
 msgstr "You left the test"
+
+msgid "Выберите верный ответ."
+msgstr "Choose the correct answer."
+
+msgid "Выберите все верные ответы"
+msgstr "Choose all correct answers"
 
 msgid "Выберите дисциплину"
 msgstr "Choose a subject"
@@ -560,6 +604,12 @@ msgstr "ID document"
 
 msgid "Должен быть ровно один правильный ответ"
 msgstr "There must be exactly one correct answer"
+
+msgid "Должность"
+msgstr "Position"
+
+msgid "Доля от всех ошибок"
+msgstr "Share of all mistakes"
 
 msgid "Доступ запрещён"
 msgstr "Access denied"
@@ -747,6 +797,13 @@ msgstr "From a syllabus with AI"
 msgid "Изменить"
 msgstr "Edit"
 
+msgid ""
+"Изменить верный ответ и пересчитать оценки всех студентов, которые отвечали "
+"на этот вопрос?"
+msgstr ""
+"Change the correct answer and recalculate the grades of every student who "
+"answered this question?"
+
 msgid "Изменить вопрос"
 msgstr "Edit question"
 
@@ -756,11 +813,23 @@ msgstr "Change photo"
 msgid "Имя"
 msgstr "First name"
 
+msgid "Имя и фамилия"
+msgstr "Full name"
+
 msgid "Индекс"
 msgstr "Subscript"
 
 msgid "Интеграл"
 msgstr "Integral"
+
+msgid "Исправить и пересчитать"
+msgstr "Fix and recalculate"
+
+msgid "Исправить ключ"
+msgstr "Fix the key"
+
+msgid "Исправления ключа"
+msgstr "Key corrections"
 
 msgid ""
 "Исходный код расширения открыт и лежит в репозитории проекта, в папке "
@@ -777,6 +846,9 @@ msgstr "An image is attached to the question."
 
 msgid "К моим тестам"
 msgstr "To my tests"
+
+msgid "К тренировке"
+msgstr "Back to practice"
 
 msgid ""
 "Каждое такое действие фиксируется и видно преподавателю. После "
@@ -834,6 +906,9 @@ msgstr ""
 
 msgid "Китай"
 msgstr "China"
+
+msgid "Ключ исправлен. Пересчитано попыток: %(n)s, оценка изменилась у %(m)s."
+msgstr "Key fixed. Attempts recalculated: %(n)s, grades changed: %(m)s."
 
 msgid "Когда"
 msgstr "When"
@@ -963,6 +1038,12 @@ msgstr "For example: derivative"
 msgid "Нарушение записано и видно преподавателю."
 msgstr "The violation is recorded and visible to the teacher."
 
+msgid "Нарушение подтверждено"
+msgstr "Violation confirmed"
+
+msgid "Нарушение снято, оно больше не учитывается"
+msgstr "Violation dismissed; it no longer counts"
+
 msgid "Нарушений до завершения"
 msgstr "Violations before stop"
 
@@ -988,6 +1069,9 @@ msgstr "The mentor is replying…"
 
 msgid "Наставник откроется после закрытия теста."
 msgstr "The mentor opens after the test closes."
+
+msgid "Наставник разбирает вопросы с одним верным ответом."
+msgstr "The mentor explains questions with a single correct answer."
 
 msgid ""
 "Наставник разбирает со студентом его ошибки наводящими вопросами и не "
@@ -1049,6 +1133,9 @@ msgstr ""
 "It does nothing outside exams: the rest of the time the browser works as "
 "usual."
 
+msgid "Не рассмотрено"
+msgstr "Not reviewed"
+
 msgid "Не удалось определить кодировку текстового файла"
 msgstr "Couldn't detect the text file's encoding"
 
@@ -1058,11 +1145,17 @@ msgstr "Could not read the PDF"
 msgid "Не удалось прочитать файл Word"
 msgstr "Could not read the Word file"
 
+msgid "Неверно. Верный ответ отмечен зелёным."
+msgstr "Incorrect. The correct answer is marked in green."
+
 msgid "Неверный ИИН или пароль"
 msgstr "Wrong IIN or password"
 
 msgid "Неверный код доступа. Его называет преподаватель в аудитории"
 msgstr "Wrong access code. The teacher announces it in the classroom"
+
+msgid "Неизвестное решение"
+msgstr "Unknown decision"
 
 msgid "Неизвестный тип нарушения"
 msgstr "Unknown violation type"
@@ -1072,6 +1165,9 @@ msgstr "Optional. For example: loops, functions, working with files"
 
 msgid "Неработающих неверных вариантов: %(n)s (их почти не выбирают)"
 msgstr "Non-working distractors: %(n)s (almost nobody picks them)"
+
+msgid "Несколько верных ответов"
+msgstr "Several correct answers"
 
 msgid "Нет связи"
 msgstr "Offline"
@@ -1127,6 +1223,15 @@ msgstr "The Adal Guard extension is required"
 
 msgid "Обновлено в"
 msgstr "Updated at"
+
+msgid "Обработана"
+msgstr "Handled"
+
+msgid "Один верный ответ"
+msgstr "One correct answer"
+
+msgid "Одинаковых ошибок"
+msgstr "Identical mistakes"
 
 msgid "Окно теста потеряло фокус"
 msgstr "The test window lost focus"
@@ -1220,12 +1325,28 @@ msgstr "Cancel"
 msgid "Отменить пересдачу"
 msgstr "Cancel the retake"
 
+msgid "Отметьте верный ответ"
+msgstr "Mark the correct answer"
+
+msgid "Отметьте все верные ответы."
+msgstr "Mark all correct answers."
+
+msgid ""
+"Отметьте все верные ответы. Студент получает балл, только если выбрал их все"
+" и ни одного лишнего."
+msgstr ""
+"Mark all correct answers. A student earns the point only by choosing all of "
+"them and nothing else."
+
 msgid ""
 "Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента "
 "будет свой."
 msgstr ""
 "Mark the circle next to the correct answer. Each student sees the options in"
 " a different order."
+
+msgid "Отметьте хотя бы один верный ответ"
+msgstr "Mark at least one correct answer"
 
 msgid "Отчество"
 msgstr "Patronymic"
@@ -1238,6 +1359,16 @@ msgid ""
 "одинаково."
 msgstr ""
 "Formatting isn't kept, so all options look the same on the student's screen."
+
+msgid ""
+"Оценки всех студентов, которые отвечали на этот вопрос, пересчитаются сразу."
+msgstr ""
+"Grades of every student who answered this question are recalculated at once."
+
+msgid ""
+"Ошибок по прошедшим тестам нет. Можно потренироваться по любой дисциплине "
+"справа."
+msgstr "No mistakes in past tests. You can practise any subject on the right."
 
 msgid "Пароли не совпадают"
 msgstr "Passwords don't match"
@@ -1259,8 +1390,20 @@ msgid ""
 "личности."
 msgstr "The registrar's office resets passwords. Bring your ID card."
 
+msgid ""
+"Пары студентов, которые ошиблись одинаково в одних и тех же вопросах. "
+"Совпадение верных ответов не учитывается: правильно отвечают все, кто знает."
+" Это повод присмотреться, а не доказательство списывания."
+msgstr ""
+"Pairs of students who made the same mistakes on the same questions. Matching"
+" correct answers are ignored: everyone who knows answers correctly. This is "
+"a reason to take a closer look, not proof of copying."
+
 msgid "Паспорт"
 msgstr "Passport"
+
+msgid "Первая работа"
+msgstr "First paper"
 
 msgid "Первое высшее образование"
 msgstr "First higher education"
@@ -1332,6 +1475,12 @@ msgstr ".docx and .txt files are supported"
 
 msgid "Подробнее"
 msgstr "Details"
+
+msgid "Подтвердить"
+msgstr "Confirm"
+
+msgid "Подтверждено"
+msgstr "Confirmed"
 
 msgid "Подходят файлы .docx, .pdf и .txt"
 msgstr ".docx, .pdf and .txt files are supported"
@@ -1427,6 +1576,12 @@ msgstr "Applying to us?"
 msgid "Поступление"
 msgstr "Admission"
 
+msgid "Похожие неверные ответы"
+msgstr "Similar wrong answers"
+
+msgid "Почему так? Спросить наставника"
+msgstr "Why? Ask the mentor"
+
 msgid "Правильный"
 msgstr "Correct"
 
@@ -1468,6 +1623,9 @@ msgstr "Teacher"
 
 msgid "Применение"
 msgstr "Apply"
+
+msgid "Проверить"
+msgstr "Check"
 
 msgid "Проверить ещё раз"
 msgstr "Check again"
@@ -1616,6 +1774,9 @@ msgstr "Results by test"
 msgid "Решают верно"
 msgstr "Solved correctly"
 
+msgid "Решено верно: %(solved)s из %(tried)s"
+msgstr "Solved correctly: %(solved)s of %(tried)s"
+
 msgid "Рисунок"
 msgstr "Image"
 
@@ -1686,6 +1847,9 @@ msgstr ""
 msgid "Сколько вопросов предложить"
 msgstr "How many questions to suggest"
 
+msgid "Сколько студентов будут сдавать тесты"
+msgstr "How many students will take tests"
+
 msgid "Сколько студентов набрало каждый процент"
 msgstr "How many students scored each percentage"
 
@@ -1736,6 +1900,21 @@ msgstr "Hardest first"
 
 msgid "Сначала старые"
 msgstr "Oldest first"
+
+msgid "Снято преподавателем"
+msgstr "Dismissed by the teacher"
+
+msgid ""
+"Снятое нарушение не учитывается в счётчике. Если тест был остановлен за "
+"нарушения, после снятия можно разрешить студенту продолжить или назначить "
+"пересдачу."
+msgstr ""
+"A dismissed violation does not count. If the test was stopped for "
+"violations, after dismissing you can let the student continue or assign a "
+"retake."
+
+msgid "Снять"
+msgstr "Dismiss"
 
 msgid "Снять с публикации"
 msgstr "Unpublish"
@@ -1859,6 +2038,9 @@ msgstr ""
 "The student can take the test again even if it's already closed. The new "
 "result replaces this one, which stays in the history."
 
+msgid "Студенты"
+msgstr "Students"
+
 msgid "Студенты видят тест в своём списке."
 msgstr "Students see the test in their list."
 
@@ -1921,8 +2103,17 @@ msgstr "Question text"
 msgid "Текущий рисунок"
 msgstr "Current image"
 
+msgid "Телефон"
+msgstr "Phone"
+
 msgid "Тема"
 msgstr "Topic"
+
+msgid "Тема «%(topic)s»"
+msgstr "Topic “%(topic)s”"
+
+msgid "Темы, где были ошибки"
+msgstr "Topics with mistakes"
 
 msgid "Тест"
 msgstr "Test"
@@ -2016,6 +2207,9 @@ msgstr "Tests created"
 msgid "Тесты"
 msgstr "Tests"
 
+msgid "Тип вопроса"
+msgstr "Question type"
+
 msgid "Только мои вопросы"
 msgstr "Only my questions"
 
@@ -2030,6 +2224,19 @@ msgstr "Only with the Adal Guard extension"
 
 msgid "Только тема"
 msgstr "Topic only"
+
+msgid "Тренироваться"
+msgstr "Practise"
+
+msgid "Тренировка"
+msgstr "Practice"
+
+msgid ""
+"Тренировка откроется, когда закончится первый тест по вашей дисциплине."
+msgstr "Practice opens when the first test in your subject is over."
+
+msgid "Тренировка по прошедшим тестам"
+msgstr "Practice on past tests"
 
 msgid "Трудность"
 msgstr "Difficulty"
@@ -2053,6 +2260,9 @@ msgid ""
 msgstr ""
 "Each question comes with the syllabus quote it is based on and a note on "
 "which misconception the wrong options catch."
+
+msgid "У этого вопроса один верный ответ"
+msgstr "This question has one correct answer"
 
 msgid "Убрать"
 msgstr "Remove"
@@ -2100,6 +2310,9 @@ msgstr "Actions"
 
 msgid "Уход со страницы, выход из полноэкранного режима и т. п."
 msgstr "Leaving the page, exiting full screen, etc."
+
+msgid "Учебное заведение"
+msgstr "Institution"
 
 msgid "ФИО"
 msgstr "Full name"
@@ -2177,6 +2390,9 @@ msgstr "Fixed automatically:"
 msgid "Что ловят неверные варианты"
 msgstr "What the wrong options catch"
 
+msgid "Что хотите проверить в пилоте"
+msgstr "What you want to try in the pilot"
+
 msgid "Шаг 1"
 msgstr "Step 1"
 
@@ -2201,6 +2417,9 @@ msgid ""
 msgstr ""
 "This is a language model, not a person. It can be wrong, so check its "
 "conclusions against your notes."
+
+msgid "Этот ответ уже отмечен верным"
+msgstr "This answer is already marked correct"
 
 msgid "Этот тест назначен другой группе"
 msgstr "This test is assigned to another group"
@@ -2291,6 +2510,12 @@ msgstr "replaced by a retake"
 msgid "заметка"
 msgstr "note"
 
+msgid "заявка на пилот"
+msgstr "pilot request"
+
+msgid "заявки на пилот"
+msgstr "pilot requests"
+
 msgid "из %(max_score)s, %(percent)s%%. %(get_status_display)s"
 msgstr "of %(max_score)s, %(percent)s%%. %(get_status_display)s"
 
@@ -2321,11 +2546,20 @@ msgstr "line is optional."
 msgid "отвечен"
 msgstr "answered"
 
+msgid "ошибок: %(wrong)s из %(total)s"
+msgstr "mistakes: %(wrong)s of %(total)s"
+
 msgid "п.п. к прошлому"
 msgstr "pp vs previous"
 
 msgid "первый результат"
 msgstr "first result"
+
+msgid "пересчитано попыток: %(n)s, оценка изменилась у %(m)s"
+msgstr "attempts recalculated: %(n)s, grades changed: %(m)s"
+
+msgid "подтверждено"
+msgstr "confirmed"
 
 msgid ""
 "показывает, насколько чаще сильные студенты отвечают верно, чем слабые. "
@@ -2350,6 +2584,9 @@ msgstr "spread, pp"
 
 msgid "результат каждого теста, в процентах"
 msgstr "each test's score, in percent"
+
+msgid "снято"
+msgstr "dismissed"
 
 msgid "среднее"
 msgstr "average"

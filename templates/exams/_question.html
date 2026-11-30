@@ -1,10 +1,11 @@
 {% load i18n %}{% get_current_language as LANG %}<div class="q-number" data-position="{{ item.position }}">{% blocktranslate trimmed with position=item.position %}Вопрос {{ position }} из {{ total }}{% endblocktranslate %}</div>
 <div class="q-body">{{ item.question.text }}{% if item.question.image %}<img src="{{ item.question.image.url }}" alt="{% translate 'Рисунок к вопросу' %}" draggable="false">{% endif %}</div>
-<fieldset class="answers">
+{% if item.question.kind == "multiple" %}<p class="q-kind">{% translate "Выберите все верные ответы" %}</p>{% endif %}
+<fieldset class="answers{% if item.question.kind == "multiple" %} many{% endif %}">
   <legend class="visually-hidden">{% translate "Варианты ответа" %}</legend>
   {% for c in choices %}
   <label class="answer">
-    <input type="radio" name="answer" value="{{ c.id }}" {% if item.selected_id == c.id %}checked{% endif %}>
+    {% if item.question.kind == "multiple" %}<input type="checkbox" name="answer" value="{{ c.id }}" {% if c.id in item.picked_ids %}checked{% endif %}>{% else %}<input type="radio" name="answer" value="{{ c.id }}" {% if item.selected_id == c.id %}checked{% endif %}>{% endif %}
     <span class="bubble" aria-hidden="true">{% if LANG == "en" %}{% cycle "A" "B" "C" "D" "E" "F" %}{% else %}{% cycle "А" "Б" "В" "Г" "Д" "Е" %}{% endif %}</span>
     <span>{{ c.text }}</span>
   </label>

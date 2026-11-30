@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Тренировка" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Тренировка" %}</h1>
+    <p class="muted">{% translate "Вопросы прошедших тестов по вашим дисциплинам. Ответ проверяется сразу, оценки не меняются." %}</p>
+  </div>
+  {% if tried %}<p class="muted">{% blocktranslate trimmed with solved=solved tried=tried %}Решено верно: {{ solved }} из {{ tried }}{% endblocktranslate %}</p>{% endif %}
+</div>
+
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Темы, где были ошибки" %}</h2>
+    {% for t in topics %}
+    <div class="exam-row">
+      <div>
+        <h3>{% if t.topic %}{{ t.topic }}{% else %}{% translate "Без темы" %}{% endif %}</h3>
+        <div class="facts"><span>{{ t.subject }}</span><span>{% blocktranslate trimmed with wrong=t.wrong total=t.total %}ошибок: {{ wrong }} из {{ total }}{% endblocktranslate %}</span></div>
+      </div>
+      <a class="btn btn-primary" href="{% url 'exams:practice_play' t.subject.pk %}?topic={{ t.topic|urlencode }}">{% translate "Тренироваться" %}</a>
+    </div>
+    {% empty %}
+    <p class="muted">{% translate "Ошибок по прошедшим тестам нет. Можно потренироваться по любой дисциплине справа." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Все дисциплины" %}</h3>
+    {% for s in subjects %}
+    <p style="margin:10px 0"><a class="btn btn-block" href="{% url 'exams:practice_play' s.pk %}">{{ s.name }}</a></p>
+    {% empty %}
+    <p class="muted small">{% translate "Тренировка откроется, когда закончится первый тест по вашей дисциплине." %}</p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

@@ -87,10 +87,16 @@ def analyze_items(questions: dict[int, dict], answers: list[tuple[int, dict[int,
                 continue
             cid = chosen[qid]
             stat.answered += 1
-            ok = cid in correct_ids
+            if isinstance(cid, list):  # несколько верных ответов: верно, только если совпал весь набор
+                ok = bool(cid) and set(cid) == correct_ids
+                for one in cid:
+                    if one in picks:
+                        picks[one] += 1
+            else:
+                ok = cid in correct_ids
+                if cid in picks:
+                    picks[cid] += 1
             stat.correct += ok
-            if cid in picks:
-                picks[cid] += 1
             rows.append((total, ok))
         stat.p = round(difficulty_index(stat.correct, stat.answered), 2)
         stat.d = discrimination_index(rows)
@@ -131,7 +137,7 @@ def score_summary(percents: list[int]) -> dict:
     }
 
 
-def lint_question(text: str, choices: list[tuple[str, bool]]) -> list[str]:
+def lint_question(text: str, choices: list[tuple[str, bool]], multiple: bool = False) -> list[str]:
     """Подсказки преподавателю: что в вопросе может выдать правильный ответ."""
     problems = []
     if not text.strip():
@@ -139,7 +145,12 @@ def lint_question(text: str, choices: list[tuple[str, bool]]) -> list[str]:
     if len(choices) < 2:
         problems.append(_("Нужно минимум два варианта ответа"))
     correct = [t for t, ok in choices if ok]
-    if len(correct) != 1:
+    if multiple:
+        if not correct:
+            problems.append(_("Отметьте хотя бы один верный ответ"))
+        elif len(correct) == len(choices):
+            problems.append(_("Все варианты отмечены верными: так вопрос ничего не проверяет"))
+    elif len(correct) != 1:
         problems.append(_("Должен быть ровно один правильный ответ"))
     normalized = [t.strip().lower() for t, _ in choices]
     if len(set(normalized)) != len(normalized):
@@ -152,3 +163,42 @@ def lint_question(text: str, choices: list[tuple[str, bool]]) -> list[str]:
     if "все перечисленн" in lowered or "все ответы верн" in lowered:
         problems.append(_("Вариант «все перечисленные» облегчает угадывание"))
     return problems
+
+
+# ---------- Похожие неверные ответы ----------
+
+SIMILAR_MIN_SHARED_WRONG = 3
+SIMILAR_MIN_SHARE = 0.6
+
+
+def similar_pairs(answers: dict[int, dict[int, object]], correct: dict[int, set]) -> list[dict]:
+    """Пары попыток с подозрительно совпадающими НЕВЕРНЫМИ ответами.
+
+    answers: {attempt_id: {question_id: выбранный id или список id}}
+    correct: {question_id: множество верных id}
+
+    Совпадение верных ответов ничего не значит: правильно отвечают все, кто знает.
+    А одинаковая ошибка в одном и том же вопросе бывает редко, поэтому считаем
+    вопросы, где оба ответили неверно и одинаково. Пара попадает в список, если
+    таких вопросов не меньше трёх и они составляют большую часть общих ошибок."""
+    def key(v):
+        return tuple(sorted(v)) if isinstance(v, list) else v
+
+    wrong = {}
+    for aid, chosen in answers.items():
+        wrong[aid] = {qid: key(v) for qid, v in chosen.items()
+                      if v not in (None, []) and (set(v) if isinstance(v, list) else {v}) != correct.get(qid, set())}
+    ids = sorted(wrong)
+    result = []
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            both = set(wrong[a]) & set(wrong[b])
+            if not both:
+                continue
+            same = [q for q in both if wrong[a][q] == wrong[b][q]]
+            union = len(set(wrong[a]) | set(wrong[b]))
+            share = len(same) / union if union else 0
+            if len(same) >= SIMILAR_MIN_SHARED_WRONG and share >= SIMILAR_MIN_SHARE:
+                result.append({"a": a, "b": b, "same": len(same), "share": round(share, 2),
+                               "questions": sorted(same)})
+    return sorted(result, key=lambda r: (-r["same"], -r["share"]))

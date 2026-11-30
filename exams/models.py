@@ -27,11 +27,16 @@ class Question(models.Model):
         MEDIUM = 2, _("Средний")
         HARD = 3, _("Сложный")
 
+    class Kind(models.TextChoices):
+        SINGLE = "single", _("Один верный ответ")
+        MULTIPLE = "multiple", _("Несколько верных ответов")
+
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="questions",
                                 verbose_name=_("Дисциплина"))
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
                                related_name="questions", verbose_name=_("Автор"))
     topic = models.CharField(_("Тема"), max_length=150, blank=True)
+    kind = models.CharField(_("Тип вопроса"), max_length=10, choices=Kind.choices, default=Kind.SINGLE)
     text = models.TextField(_("Текст вопроса"))
     image = models.ImageField(_("Рисунок"), upload_to="questions/", blank=True)
     difficulty = models.PositiveSmallIntegerField(_("Сложность"), choices=Difficulty.choices,
@@ -173,6 +178,9 @@ class AttemptItem(models.Model):
     position = models.PositiveSmallIntegerField()
     choice_order = models.JSONField(default=list)
     selected = models.ForeignKey(Choice, on_delete=models.SET_NULL, null=True, blank=True)
+    # Для вопроса с несколькими верными ответами: все отмеченные варианты.
+    # В selected тогда лежит первый из них, чтобы «отвечен» считался одинаково.
+    selected_ids = models.JSONField(default=list, blank=True)
     answered_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -182,7 +190,16 @@ class AttemptItem(models.Model):
         ]
 
     @property
+    def picked_ids(self) -> list[int]:
+        if self.selected_ids:
+            return list(self.selected_ids)
+        return [self.selected_id] if self.selected_id else []
+
+    @property
     def is_correct(self) -> bool:
+        if self.question.kind == Question.Kind.MULTIPLE:
+            correct = {c.id for c in self.question.choices.all() if c.is_correct}
+            return bool(correct) and set(self.picked_ids) == correct
         return bool(self.selected and self.selected.is_correct)
 
 
@@ -204,10 +221,19 @@ class Violation(models.Model):
         GUARD_MISSING = "guard_missing", _("Начал тест без расширения Адал Guard")
         GUARD_LOST = "guard_lost", _("Отключил расширение Адал Guard во время теста")
 
+    class Decision(models.TextChoices):
+        PENDING = "pending", _("Не рассмотрено")
+        CONFIRMED = "confirmed", _("Подтверждено")
+        DISMISSED = "dismissed", _("Снято преподавателем")
+
     attempt = models.ForeignKey(Attempt, on_delete=models.CASCADE, related_name="violations")
     kind = models.CharField(max_length=20, choices=Kind.choices)
     detail = models.CharField(max_length=200, blank=True)
     counted = models.BooleanField(default=True)
+    decision = models.CharField(max_length=10, choices=Decision.choices, default=Decision.PENDING)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                                   blank=True, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -246,3 +272,57 @@ class TutorSession(models.Model):
     @property
     def student_turns(self) -> int:
         return sum(1 for m in self.messages if m.get("role") == "user")
+
+
+
+class KeyCorrection(models.Model):
+    """Исправление ключа ответа после экзамена: кто, когда, что было и сколько оценок изменилось."""
+
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="key_corrections")
+    exam = models.ForeignKey(Exam, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                               related_name="+")
+    old_correct = models.JSONField(default=list)
+    new_correct = models.JSONField(default=list)
+    attempts_rescored = models.PositiveIntegerField(default=0)
+    scores_changed = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class PracticeAnswer(models.Model):
+    """Ответ в тренировке: не влияет на оценки, нужен для прогресса студента."""
+
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="practice_answers")
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="+")
+    picked_ids = models.JSONField(default=list)
+    correct = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class PilotRequest(models.Model):
+    """Заявка вуза или колледжа на пилот с публичной страницы."""
+
+    name = models.CharField(_("Имя и фамилия"), max_length=150)
+    role = models.CharField(_("Должность"), max_length=150)
+    organization = models.CharField(_("Учебное заведение"), max_length=200)
+    email = models.EmailField(_("Эл. почта"))
+    phone = models.CharField(_("Телефон"), max_length=40, blank=True)
+    students = models.CharField(_("Сколько студентов будут сдавать тесты"), max_length=40, blank=True)
+    message = models.TextField(_("Что хотите проверить в пилоте"), blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    handled = models.BooleanField(_("Обработана"), default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("заявка на пилот")
+        verbose_name_plural = _("заявки на пилот")
+
+    def __str__(self):
+        return f"{self.organization}: {self.name}"

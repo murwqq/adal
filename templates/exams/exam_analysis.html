@@ -10,9 +10,34 @@
   <b>{% translate "Различение" %}</b> {% translate "показывает, насколько чаще сильные студенты отвечают верно, чем слабые. Хорошо, если 0,3 и выше, а отрицательное значение почти всегда означает ошибку в ключе. Вопросы с замечаниями стоят первыми." %}</p>
 </div>
 
+{% if pairs %}
+<section class="sheet similar" style="margin-bottom:20px">
+  <h2>{% translate "Похожие неверные ответы" %}</h2>
+  <p class="small muted">{% translate "Пары студентов, которые ошиблись одинаково в одних и тех же вопросах. Совпадение верных ответов не учитывается: правильно отвечают все, кто знает. Это повод присмотреться, а не доказательство списывания." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Студенты" %}</th><th>{% translate "Одинаковых ошибок" %}</th><th>{% translate "Доля от всех ошибок" %}</th><th></th></tr></thead>
+    <tbody>{% for p in pairs %}<tr>
+      <td>{{ p.first.student.full_name }}{% if p.first.student.group %} <span class="muted small">{{ p.first.student.group }}</span>{% endif %}<br>{{ p.second.student.full_name }}{% if p.second.student.group %} <span class="muted small">{{ p.second.student.group }}</span>{% endif %}</td>
+      <td class="num"><span class="tag bad">{{ p.same }}</span></td>
+      <td class="num">{% widthratio p.share 1 100 %}%</td>
+      <td><a href="{% url 'exams:attempt_detail' p.a %}">{% translate "Первая работа" %}</a><br><a href="{% url 'exams:attempt_detail' p.b %}">{% translate "Вторая работа" %}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if corrections %}
+<section class="sheet" style="margin-bottom:20px">
+  <h3>{% translate "Исправления ключа" %}</h3>
+  {% for k in corrections %}
+  <p class="small" style="margin:6px 0">{{ k.created_at|date:"d.m.Y H:i" }} · {{ k.author.short_name }} · «{{ k.question.text|truncatechars:70 }}» · {% blocktranslate trimmed with n=k.attempts_rescored m=k.scores_changed %}пересчитано попыток: {{ n }}, оценка изменилась у {{ m }}{% endblocktranslate %}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
 <p class="small muted">{% translate "ИИ смотрит на текст вопроса и статистику ответов и предлагает правку. Имена студентов в запрос не попадают. Решение всегда за вами." %}</p>
 {% for s in items %}
-<section class="sheet">
+<section class="sheet" id="q{{ s.question_id }}">
   <div class="sheet-title">
     <div class="index-pair">
       <span>{% translate "Трудность" %} <b class="num">{{ s.p }}</b></span>
@@ -30,6 +55,17 @@
   </div>
   {% endfor %}
   {% for f in s.flags %}<div class="note warning small" style="margin-top:10px">{{ f }}</div>{% endfor %}
+  <details class="key-fix">
+    <summary>{% translate "Исправить ключ" %}</summary>
+    <form method="post" action="{% url 'exams:exam_key_fix' exam.pk s.question_id %}" data-confirm="{% translate 'Изменить верный ответ и пересчитать оценки всех студентов, которые отвечали на этот вопрос?' %}">
+      {% csrf_token %}
+      <p class="small muted">{% if s.kind == "multiple" %}{% translate "Отметьте все верные ответы." %}{% else %}{% translate "Выберите верный ответ." %}{% endif %} {% translate "Оценки всех студентов, которые отвечали на этот вопрос, пересчитаются сразу." %}</p>
+      {% for c in s.choices %}
+      <label class="key-option"><input type="{% if s.kind == "multiple" %}checkbox{% else %}radio{% endif %}" name="correct" value="{{ c.choice_id }}" {% if c.is_correct %}checked{% endif %}> {{ c.text }}</label>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Исправить и пересчитать" %}</button>
+    </form>
+  </details>
   <div class="ai-review-box">
     <button type="button" class="btn btn-quiet ai-review" data-url="{% url 'exams:exam_question_ai' exam.pk s.question_id %}" data-think="{% translate 'ИИ разбирает вопрос…' %}" data-model-label="{% translate 'Ответ модели' %}">{% translate "Спросить ИИ, что не так с вопросом" %}</button>
     <div class="ai-out" hidden></div>

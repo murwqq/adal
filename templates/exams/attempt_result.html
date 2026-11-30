@@ -20,7 +20,7 @@
       <div class="small muted">{% blocktranslate trimmed with position=r.item.position %}Вопрос {{ position }}{% endblocktranslate %}{% if not r.item.selected %}{% translate ", без ответа" %}{% endif %}</div>
       <div class="q-text">{{ r.item.question.text }}</div>
       {% for c in r.choices %}
-      <div class="review-choice {% if c.is_correct %}correct{% endif %} {% if r.item.selected_id == c.id %}picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">{{ c.text }}</div>
+      <div class="review-choice {% if c.is_correct %}correct{% endif %} {% if c.id in r.item.picked_ids %}picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">{{ c.text }}</div>
       {% endfor %}
     </div>
     {% endfor %}
