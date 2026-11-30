@@ -141,3 +141,23 @@ def ensure_academic_demo(today: date | None = None) -> bool:
     if py_exam:
         services.import_exam(o_py, "rk1", py_exam, by=t1)
     return True
+
+
+def welcome_students(students) -> None:
+    """Новые демо-студенты: карточка в деканате, ведомости групп, оценки и посещаемость
+    наравне с одногруппниками, чтобы журнал не выглядел пустым."""
+    from .models import Enrollment, Grade
+    rnd = random.Random(len(students) * 7919)
+    for s in students:
+        StudentRecord.objects.get_or_create(student=s, defaults={"record_book": f"101-{s.iin[-5:]}"})
+    groups = {s.group for s in students}
+    for o in Offering.objects.filter(groups__name__in=groups, closed_at__isnull=True).distinct():
+        services.sync_enrollments(o)
+        columns = set(Grade.objects.filter(enrollment__offering=o).values_list("column", flat=True))
+        lessons = list(o.lessons.all())
+        for e in Enrollment.objects.filter(offering=o, student__in=students):
+            for col in columns:
+                services.set_grade(e, col, rnd.randint(55, 96), by=o.teacher, source="демо")
+            Attendance.objects.bulk_create(
+                [Attendance(lesson=l, student_id=e.student_id, status="p" if rnd.random() < 0.9 else "a")
+                 for l in lessons], ignore_conflicts=True)

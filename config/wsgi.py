@@ -43,6 +43,9 @@ if os.environ.get("VERCEL") and USE_POSTGRES:
                 # Журнал, расписание и деканат для демо-групп, если их ещё нет.
                 from academics.demo import ensure_academic_demo
                 ensure_academic_demo()
+                # Дополнительные демо-студенты и преподаватели, если их ещё нет.
+                from exams.management.commands.seed_demo import ensure_extra_users
+                ensure_extra_users()
         finally:
             cursor.execute("SELECT pg_advisory_unlock(20261120)")
     connection.close()

@@ -83,6 +83,43 @@ def demo_iin(prefix: str, serial: int) -> str:
             serial += 1
 
 
+# Дополнительные демо-пользователи: (дата рождения и век по ИИН, порядковый номер, имя, фамилия, отчество).
+EXTRA_STUDENTS = [
+    ("0503125", 201, "Арман", "Нуржанов", "ИС-21"), ("0506146", 202, "Айгерим", "Сапарова", "ИС-21"),
+    ("0508235", 203, "Ерасыл", "Мамыров", "ИС-21"), ("0510026", 204, "Дана", "Ахметжанова", "ИС-21"),
+    ("0511175", 205, "Бекзат", "Ерланов", "ИС-21"), ("0502286", 206, "Молдир", "Касенова", "ИС-22"),
+    ("0504095", 207, "Нурлан", "Абдрахманов", "ИС-22"), ("0507306", 208, "Асель", "Толеген", "ИС-22"),
+    ("0509115", 209, "Ильяс", "Жумабаев", "ИС-22"), ("0512216", 210, "Томирис", "Ибраева", "ИС-22"),
+]
+EXTRA_TEACHERS = [
+    ("7504123", 301, "Ербол", "Сыздыков", "Кайратович"), ("8209154", 302, "Айжан", "Омарова", "Серикбаевна"),
+    ("7911053", 303, "Бауыржан", "Темиров", "Аскарович"), ("8603274", 304, "Гаухар", "Нурпеисова", "Маратовна"),
+    ("9001183", 305, "Данияр", "Исаев", "Бахытжанович"),
+]
+
+
+def ensure_extra_users() -> int:
+    """Создаёт недостающих дополнительных демо-пользователей. Безопасно вызывать при каждом запуске:
+    существующих не трогает. Новых студентов записывает в ведомости их групп."""
+    created = []
+    for prefix, serial, first, last, patronymic in EXTRA_TEACHERS:
+        iin = demo_iin(prefix, serial)
+        if not User.objects.filter(iin=iin).exists():
+            User.objects.create_user(iin, DEMO_PASSWORD, first_name=first, last_name=last,
+                                     patronymic=patronymic, role=User.Role.TEACHER)
+            created.append(iin)
+    new_students = []
+    for prefix, serial, first, last, group in EXTRA_STUDENTS:
+        iin = demo_iin(prefix, serial)
+        if not User.objects.filter(iin=iin).exists():
+            new_students.append(User.objects.create_user(iin, DEMO_PASSWORD, first_name=first,
+                                                         last_name=last, group=group))
+    if new_students:
+        from academics.demo import welcome_students
+        welcome_students(new_students)
+    return len(created) + len(new_students)
+
+
 GUARD_EXAM_CODE = "GUARD"
 GUARD_EXAM_DAYS = 180
 
@@ -119,6 +156,7 @@ class Command(BaseCommand):
             ensure_guard_exam()
             from academics.demo import ensure_academic_demo
             ensure_academic_demo()
+            ensure_extra_users()
             self.stdout.write("Демо-данные уже есть.")
             return
         admin = User.objects.create_superuser(
@@ -173,6 +211,7 @@ class Command(BaseCommand):
         ensure_guard_exam(now)
         self._simulate(past_exam, students, now - timedelta(days=3) + timedelta(minutes=5))
         self._simulate(open_exam, students[4:], now - timedelta(minutes=50))
+        ensure_extra_users()
         from academics.demo import ensure_academic_demo
         ensure_academic_demo()
 

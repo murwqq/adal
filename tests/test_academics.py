@@ -319,3 +319,28 @@ def test_term_validation(client, admin_user):
     resp = client.post(reverse("academics:setup_terms"), {
         "year_start": 2026, "number": 1, "starts": "2026-12-01", "ends": "2026-09-01"})
     assert resp.status_code == 200 and not Term.objects.exists()
+
+
+def test_extra_demo_users_are_idempotent(db):
+    from django.core.management import call_command
+    from exams.management.commands.seed_demo import ensure_extra_users
+    call_command("seed_demo", verbosity=0)
+    assert User.objects.filter(role=User.Role.TEACHER).count() == 7
+    assert User.objects.filter(role=User.Role.STUDENT).count() == 22
+    assert ensure_extra_users() == 0
+    s = User.objects.get(iin="051221602108")
+    assert s.group == "ИС-22" and s.check_password("adal2026")
+    assert Enrollment.objects.filter(student=s).exists()
+
+
+def test_extra_users_join_existing_semester(db):
+    """На живом сайте семестр уже есть: новые студенты попадают в ведомости с оценками."""
+    from django.core.management import call_command
+    from exams.management.commands.seed_demo import ensure_extra_users
+    call_command("seed_demo", verbosity=0)
+    User.objects.filter(iin__startswith="05").delete()
+    assert ensure_extra_users() == 10
+    s = User.objects.get(iin="050312502014")
+    rows = [r for o in Offering.objects.filter(enrollments__student=s) for r in services.journal(o)
+            if r.student.pk == s.pk]
+    assert rows and all(r.rk1 is not None for r in rows)
