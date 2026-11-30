@@ -36,16 +36,9 @@
       {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
     </nav>
     {% endwith %}
-    {% else %}
-    <nav class="nav" aria-label="{% translate 'Разделы' %}">
-      <a href="{% url 'pages:help' %}" {% if request.path == '/help/' %}aria-current="page"{% endif %}>{% translate "Справка" %}</a>
-      <a href="{% url 'pages:pilot' %}" {% if '/pilot/' in request.path %}aria-current="page"{% endif %}>{% translate "Пилот" %}</a>
-      <a href="{% url 'exams:guard' %}" {% if '/guard/' in request.path %}aria-current="page"{% endif %}>{% translate "Адал Guard" %}</a>
-    </nav>
     {% endif %}
     <div class="who">
       {% include "_lang.html" %}
-      {% if not user.is_authenticated %}<a class="btn btn-primary" href="{% url 'accounts:login' %}">{% translate "Войти" %}</a>{% endif %}
       {% if user.is_authenticated %}
       <a class="who-link" href="{% url 'accounts:profile' %}" title="{% translate 'Профиль' %}">
         <span class="avatar" aria-hidden="true">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{{ user.initials }}{% endif %}</span>
