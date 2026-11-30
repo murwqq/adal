@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Посещаемость" %}: {{ offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+{% include "academics/_offering_head.html" with tab="lessons" %}
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Занятия" %}</h2>
+    {% for l in lessons %}
+    <div class="exam-row">
+      <div>
+        <h3><a href="{% url 'academics:lesson' l.pk %}">{{ l.date|date:"d.m.Y, D" }} · {{ l.pair }} {% translate "пара" %}</a></h3>
+        <div class="facts"><span>{{ l.get_kind_display }}</span>{% if l.topic %}<span>{{ l.topic }}</span>{% endif %}<span>{% blocktranslate trimmed with a=l.absent n=l.total %}не было {{ a }} из {{ n }}{% endblocktranslate %}</span></div>
+      </div>
+      <a class="btn" href="{% url 'academics:lesson' l.pk %}">{% translate "Отметки" %}</a>
+    </div>
+    {% empty %}
+    <p class="muted">{% translate "Занятий ещё нет. Добавьте занятие справа или нажмите «Отметить посещаемость» в журнале в день пары." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Новое занятие" %}</h3>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Добавить и отметить" %}</button>
+    </form>
+    <p class="small muted" style="margin-top:12px">{% translate "Все студенты сначала отмечены присутствующими: останется отметить только отсутствующих." %}</p>
+  </aside>
+</div>
+{% endblock %}

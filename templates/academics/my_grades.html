@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Успеваемость" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Успеваемость" %}</h1>
+    <p class="muted">{% if term %}{{ term }}{% else %}{% translate "Семестр ещё не создан." %}{% endif %}</p>
+  </div>
+  {% include "academics/_term_picker.html" %}
+</div>
+{% include "academics/_student_tabs.html" with tab="grades" %}
+
+<section class="sheet">
+  <div class="table-wrap"><table class="journal">
+    <thead><tr>
+      <th>{% translate "Дисциплина" %}</th>
+      <th class="right">{% translate "РК1" %}</th><th class="right">{% translate "РК2" %}</th>
+      <th class="right">{% translate "РД" %}</th><th class="right">{% translate "Экзамен" %}</th>
+      <th class="right">{% translate "Итог" %}</th><th>{% translate "Оценка" %}</th>
+      <th class="right">{% translate "Посещаемость" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}{% with o=r.enrollment.offering adm=r.admission mark=r.mark %}
+    <tr>
+      <td><b>{{ o.subject }}</b><div class="small muted">{{ o.teacher.short_name }} · {% blocktranslate trimmed with n=o.credits %}{{ n }} кр.{% endblocktranslate %} · {{ o.get_control_display }}</div></td>
+      <td class="right num {% if r.rk1 is not None and r.rk1 < pass %}bad-text{% endif %}">{{ r.rk1|default_if_none:"—" }}</td>
+      <td class="right num {% if r.rk2 is not None and r.rk2 < pass %}bad-text{% endif %}">{{ r.rk2|default_if_none:"—" }}</td>
+      <td class="right num"><b>{{ r.rd|default_if_none:"—" }}</b>
+        {% if adm.0 is True %}<div class="small ok-text">{% translate "допущен" %}</div>{% elif adm.0 is False %}<div class="small bad-text">{% translate "нет допуска" %}: {{ adm.1 }}</div>{% endif %}</td>
+      <td class="right num">{{ r.exam|default_if_none:"—" }}</td>
+      <td class="right num"><b>{{ r.total|default_if_none:"—" }}</b></td>
+      <td>{% if mark %}<span class="letter l-{{ mark.0|slugify }}">{{ mark.0 }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="right num">{% if r.attendance_pct is not None %}<span class="{% if r.absence_share > 0.2 %}bad-text{% endif %}">{{ r.attendance_pct }}%</span><div class="small muted">{% blocktranslate trimmed with a=r.absent %}пропусков: {{ a }}{% endblocktranslate %}</div>{% else %}—{% endif %}</td>
+    </tr>
+    {% endwith %}{% empty %}
+    <tr><td colspan="8" class="muted">{% translate "В этом семестре у вас нет дисциплин." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="small muted" style="margin-top:14px">{% blocktranslate trimmed with p=pass m=max_absence %}РД — среднее РК1 и РК2. Итог = 60 % РД + 40 % экзамена. Для допуска к экзамену нужно не меньше {{ p }} за каждый РК и не больше {{ m }} % пропусков.{% endblocktranslate %}</p>
+</section>
+{% endblock %}

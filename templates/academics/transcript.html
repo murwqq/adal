@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Транскрипт" %}: {{ student.short_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+{% if student == user %}
+<div class="page-head no-print">
+  <div><h1>{% translate "Транскрипт" %}</h1><p class="muted">{% translate "Все закрытые ведомости за время обучения." %}</p></div>
+  <button class="btn" onclick="window.print()">{% translate "Печать" %}</button>
+</div>
+{% include "academics/_student_tabs.html" with tab="transcript" %}
+{% else %}
+<div class="page-head no-print">
+  <div><a class="back-link" href="{% url 'academics:dean_student' student.pk %}">← {{ student.short_name }}</a><h1>{% translate "Транскрипт" %}</h1></div>
+  <button class="btn" onclick="window.print()">{% translate "Печать" %}</button>
+</div>
+{% endif %}
+
+<div class="paper">
+  <p class="paper-org">{% translate "Кызылординский университет имени Коркыт Ата" %}</p>
+  <h2 class="paper-title">{% translate "Транскрипт" %}</h2>
+  <dl class="paper-facts">
+    <dt>{% translate "Студент" %}</dt><dd>{{ student.full_name }}</dd>
+    <dt>{% translate "Группа" %}</dt><dd>{{ student.group|default:"—" }}</dd>
+    {% if group %}<dt>{% translate "Образовательная программа" %}</dt><dd>{{ group.program }}</dd>{% endif %}
+    {% if record.record_book %}<dt>{% translate "Зачётная книжка" %}</dt><dd>{{ record.record_book }}</dd>{% endif %}
+    <dt>{% translate "Освоено кредитов" %}</dt><dd>{{ data.credits }}</dd>
+    <dt>GPA</dt><dd><b>{{ data.gpa|default_if_none:"—" }}</b></dd>
+  </dl>
+
+  {% for b in data.blocks %}
+  <h3 class="paper-sub">{{ b.term }}</h3>
+  <table class="paper-table">
+    <thead><tr><th>№</th><th>{% translate "Дисциплина" %}</th><th>{% translate "Кредиты" %}</th><th>{% translate "Итог" %}</th><th>{% translate "Буква" %}</th><th>{% translate "Баллы" %}</th></tr></thead>
+    <tbody>
+    {% for e in b.rows %}
+    <tr class="{% if e.letter == 'F' or e.letter == 'FX' %}debt{% endif %}"><td>{{ forloop.counter }}</td><td class="left">{{ e.offering.subject }}</td><td>{{ e.offering.credits }}</td><td>{{ e.final_score }}</td><td>{{ e.letter }}</td><td>{{ e.points }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td></td><td class="left">{% translate "GPA за семестр" %}</td><td>{{ b.credits }}</td><td></td><td></td><td><b>{{ b.gpa|default_if_none:"—" }}</b></td></tr></tfoot>
+  </table>
+  {% empty %}
+  <p class="muted">{% translate "Закрытых ведомостей пока нет. Оценки появятся здесь, когда преподаватель закроет ведомость." %}</p>
+  {% endfor %}
+
+  {% if data.debts %}
+  <p class="note warning">{% blocktranslate trimmed with n=data.debts|length %}Дисциплин с академической задолженностью: {{ n }}.{% endblocktranslate %}</p>
+  {% endif %}
+  <p class="small muted">{% blocktranslate trimmed with d=now|date:"d.m.Y" %}Сформировано в Адал {{ d }}. GPA считается с весом кредитов.{% endblocktranslate %}</p>
+</div>
+{% endblock %}

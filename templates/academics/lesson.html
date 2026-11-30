@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Посещаемость" %}: {{ lesson.offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'academics:lessons' lesson.offering.pk %}">← {% translate "Все занятия" %}</a>
+    <h1>{{ lesson.offering.subject }}</h1>
+    <p class="muted">{{ lesson.date|date:"d.m.Y, l" }} · {{ lesson.pair }} {% translate "пара" %}{% if time %} ({{ time.0 }}–{{ time.1 }}){% endif %} · {{ lesson.get_kind_display }}</p>
+  </div>
+</div>
+<form method="post" class="sheet attendance-form" style="max-width:860px">
+  {% csrf_token %}
+  <div class="field"><label for="topic">{% translate "Тема занятия" %}</label><input id="topic" name="topic" value="{{ lesson.topic }}" maxlength="250"></div>
+  <div class="att-tools"><button type="button" class="btn btn-quiet" data-all="p">{% translate "Все были" %}</button></div>
+  <ul class="att-list">
+    {% for s, status in students %}
+    <li>
+      <span class="att-name">{{ forloop.counter }}. {{ s.full_name }}</span>
+      <span class="att-opts" role="radiogroup" aria-label="{{ s.short_name }}">
+        {% for v, l in statuses %}<label class="att-opt att-{{ v }}"><input type="radio" name="s-{{ s.pk }}" value="{{ v }}" {% if status == v %}checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
+      </span>
+    </li>
+    {% empty %}
+    <li class="muted">{% translate "В ведомости нет студентов." %}</li>
+    {% endfor %}
+  </ul>
+  <div class="journal-actions">
+    <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+    <button class="btn btn-quiet" type="submit" name="action" value="delete" data-confirm-click="{% translate 'Удалить занятие вместе с отметками?' %}">{% translate "Удалить занятие" %}</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelector("[data-all]").addEventListener("click", function () {
+  document.querySelectorAll('.att-list input[value="p"]').forEach(function (i) { i.checked = true; });
+});
+document.querySelectorAll("[data-confirm-click]").forEach(function (b) {
+  b.addEventListener("click", function (e) { if (!window.confirm(b.getAttribute("data-confirm-click"))) e.preventDefault(); });
+});
+</script>{% endblock %}

@@ -1,0 +1,13 @@
+{% load i18n %}<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'academics:journal' %}">← {% translate "Журнал" %}</a>
+    <h1>{{ offering.subject }}{% if offering.is_closed %} <span class="tag">{% translate "Ведомость закрыта" %}</span>{% endif %}</h1>
+    <p class="muted">{{ offering.term }} · {{ offering.teacher.short_name }} · {% for g in offering.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% blocktranslate trimmed with n=offering.credits %}{{ n }} кредитов ECTS{% endblocktranslate %} · {{ offering.get_control_display }}</p>
+  </div>
+  <nav class="nav" aria-label="{% translate 'Разделы дисциплины' %}">
+    <a href="{% url 'academics:journal_detail' offering.pk %}" {% if tab == "grades" %}aria-current="page"{% endif %}>{% translate "Оценки" %}</a>
+    <a href="{% url 'academics:lessons' offering.pk %}" {% if tab == "lessons" %}aria-current="page"{% endif %}>{% translate "Посещаемость" %}</a>
+    <a href="{% url 'academics:journal_history' offering.pk %}" {% if tab == "history" %}aria-current="page"{% endif %}>{% translate "История изменений" %}</a>
+    <a href="{% url 'academics:grade_sheet' offering.pk %}" target="_blank" rel="noopener">{% translate "Ведомость для печати" %}</a>
+  </nav>
+</div>

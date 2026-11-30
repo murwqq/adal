@@ -38,6 +38,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap_xml),
     path("", dashboard, name="dashboard"),
     path("accounts/", include("accounts.urls")),
+    path("", include("academics.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("", include("exams.urls")),
     path("media/<path:name>", serve_file, name="file"),

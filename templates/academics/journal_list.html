@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Журнал" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Журнал" %}</h1>
+    <p class="muted">{% if term %}{{ term }}{% else %}{% translate "Семестр ещё не создан. Его добавляет деканат в администрировании." %}{% endif %}</p>
+  </div>
+  {% include "academics/_term_picker.html" %}
+</div>
+
+{% if todays %}
+<section class="sheet">
+  <h2>{% blocktranslate trimmed with d=today|date:"j E, l" %}Сегодня, {{ d }}{% endblocktranslate %}</h2>
+  {% for s in todays %}
+  <div class="exam-row">
+    <div>
+      <h3>{{ s.pair }} {% translate "пара" %} · {{ s.offering.subject }}</h3>
+      <div class="facts"><span>{{ s.time.0 }}–{{ s.time.1 }}</span><span>{{ s.get_kind_display }}</span>{% if s.room %}<span>{% translate "ауд." %} {{ s.room }}</span>{% endif %}<span>{% for g in s.offering.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+    </div>
+    <form method="post" action="{% url 'academics:lesson_from_slot' s.pk %}">{% csrf_token %}<button class="btn btn-primary">{% translate "Отметить посещаемость" %}</button></form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="sheet">
+  <h2>{% translate "Мои дисциплины" %}</h2>
+  {% for o in offerings %}
+  <div class="exam-row">
+    <div>
+      <h3><a href="{% url 'academics:journal_detail' o.pk %}">{{ o.subject }}</a>{% if o.is_closed %} <span class="tag">{% translate "закрыта" %}</span>{% endif %}</h3>
+      <div class="facts">
+        <span>{% for g in o.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "по выбору" %}{% endfor %}</span>
+        <span>{% blocktranslate trimmed with n=o.n_students %}студентов: {{ n }}{% endblocktranslate %}</span>
+        <span>{% blocktranslate trimmed with n=o.n_lessons %}занятий: {{ n }}{% endblocktranslate %}</span>
+        {% if user.is_admin %}<span>{{ o.teacher.short_name }}</span>{% endif %}
+      </div>
+    </div>
+    <a class="btn" href="{% url 'academics:journal_detail' o.pk %}">{% translate "Открыть журнал" %}</a>
+  </div>
+  {% empty %}
+  <p class="muted">{% translate "В этом семестре у вас нет дисциплин. Их назначает деканат." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

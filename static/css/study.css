@@ -1,0 +1,107 @@
+/* Учебный процесс: журнал, расписание, посещаемость, транскрипт, деканат. */
+
+.term-picker { display: flex; align-items: center; gap: 8px; margin: 0; }
+.term-picker select { width: auto; min-width: 200px; }
+.sched-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.study-tabs { margin: -6px 0 18px; }
+.bad-text { color: var(--danger); }
+.ok-text { color: var(--form-deep); }
+
+/* ---------- Журнал ---------- */
+table.journal td, table.journal th { vertical-align: middle; }
+.g-in {
+  width: 64px; min-height: 40px; padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums;
+  font-weight: 600; border-radius: var(--r-s);
+}
+.g-in.low { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.g-in:disabled { background: transparent; border-color: transparent; color: var(--ink-2); }
+.g-src {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%;
+  background: var(--form-soft); color: var(--form-deep); font-size: 11px; font-weight: 700; cursor: help;
+  vertical-align: middle;
+}
+.letter {
+  display: inline-block; min-width: 34px; padding: 2px 8px; border-radius: 99px; text-align: center;
+  font-weight: 700; background: #e8edf3; color: var(--ink);
+}
+.letter.l-a, .letter.l-a- { background: var(--form-soft); color: var(--form-deep); }
+.letter.l-b, .letter.l-b-, .letter.l-b { background: #e5eef9; color: #1f4f8f; }
+.letter.l-fx, .letter.l-f { background: var(--danger-soft); color: var(--danger); }
+.journal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+.inline-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.inline-form .field { margin: 0; }
+
+/* ---------- Посещаемость ---------- */
+.att-tools { margin: 6px 0 10px; }
+.att-list { list-style: none; margin: 0; padding: 0; }
+.att-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+  padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.att-name { font-weight: 500; }
+.att-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.att-opt { position: relative; }
+.att-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.att-opt span { display: inline-block; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--rule-strong);
+  font-size: var(--step--1); cursor: pointer; background: var(--sheet); }
+.att-opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.att-p input:checked + span { background: var(--form); border-color: var(--form); color: #fff; }
+.att-l input:checked + span { background: var(--amber); border-color: var(--amber); color: #fff; }
+.att-a input:checked + span { background: var(--danger); border-color: var(--danger); color: #fff; }
+.att-e input:checked + span { background: #3d6db5; border-color: #3d6db5; color: #fff; }
+
+/* ---------- Расписание ---------- */
+.week { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.week .day { margin: 0; }
+.day.is-today { outline: 2px solid var(--form); }
+.day-title { font-size: var(--step-1); text-transform: capitalize; display: flex; justify-content: space-between;
+  align-items: baseline; gap: 8px; }
+.day-title span { font-size: var(--step--1); color: var(--ink-3); font-weight: 500; text-transform: none; }
+.slot { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; padding: 10px 0;
+  border-top: 1px solid var(--rule); }
+.slot-time { font-weight: 600; font-size: var(--step--1); display: flex; flex-direction: column; }
+.slot-time span { color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.slot-body { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 3px solid var(--form); }
+.slot-practice .slot-body { border-left-color: #3d6db5; }
+.slot-lab .slot-body { border-left-color: var(--amber); }
+.slot-office .slot-body { border-left-color: var(--ink-3); }
+
+/* ---------- Учебный план ---------- */
+.plan-progress { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.plan-progress .bar { flex: 1; height: 10px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.plan-progress .bar i { display: block; height: 100%; background: var(--form); }
+.plan-sem { margin-top: 22px; }
+.plan-table { table-layout: fixed; }
+.plan-table th:nth-child(1) { width: 38%; }
+.plan-table th:nth-child(2) { width: 22%; }
+.plan-table th:nth-child(3) { width: 10%; }
+.plan-table th:nth-child(4) { width: 15%; }
+
+/* ---------- Документы: ведомость и транскрипт ---------- */
+.paper { background: #fff; color: #111; max-width: 900px; margin: 0 auto 24px; padding: 36px 40px;
+  border-radius: 14px; border: 1px solid var(--rule); font-family: var(--font-read); }
+.paper-org { text-align: center; margin: 0 auto 6px; font-weight: 700; }
+.paper-title { text-align: center; margin: 0 0 22px; font-size: var(--step-2); font-family: var(--font-read); }
+.paper-sub { margin: 24px 0 8px; font-family: var(--font-read); font-size: var(--step-1); }
+.paper-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0 0 20px; }
+.paper-facts dt { color: #555; }
+.paper-facts dd { margin: 0; }
+.paper-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.paper-table th, .paper-table td { border: 1px solid #999; padding: 6px 8px; text-align: center; }
+.paper-table .left { text-align: left; }
+.paper-table tr.debt td { color: #a1172b; }
+.paper-sign { margin-top: 28px; }
+.paper-sign p { margin: 10px 0; }
+
+@media (max-width: 960px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .week { grid-template-columns: 1fr; }
+  .inline-form { grid-template-columns: 1fr; }
+  .paper { padding: 22px 16px; }
+  .paper-table { font-size: 13px; }
+  .term-picker select { min-width: 0; }
+}
+@media print {
+  .topbar, .footer, .no-print, .study-tabs, .notes { display: none !important; }
+  body::before { display: none !important; }
+  body { background: #fff !important; }
+  .paper { border: 0; padding: 0; max-width: none; }
+}

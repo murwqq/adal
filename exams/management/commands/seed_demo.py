@@ -117,6 +117,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if User.objects.filter(iin=demo_iin("8001013", 1)).exists():
             ensure_guard_exam()
+            from academics.demo import ensure_academic_demo
+            ensure_academic_demo()
             self.stdout.write("Демо-данные уже есть.")
             return
         admin = User.objects.create_superuser(
@@ -171,6 +173,8 @@ class Command(BaseCommand):
         ensure_guard_exam(now)
         self._simulate(past_exam, students, now - timedelta(days=3) + timedelta(minutes=5))
         self._simulate(open_exam, students[4:], now - timedelta(minutes=50))
+        from academics.demo import ensure_academic_demo
+        ensure_academic_demo()
 
         self.stdout.write(self.style.SUCCESS("Готово. Пароль у всех: " + DEMO_PASSWORD))
         self.stdout.write(f"Администратор:  {admin.iin}")

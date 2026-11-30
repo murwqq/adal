@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "История изменений" %}: {{ offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+{% include "academics/_offering_head.html" with tab="history" %}
+<section class="sheet">
+  <p class="muted small">{% translate "Каждая оценка, которую поставили, изменили или стёрли. Записи нельзя удалить." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Когда" %}</th><th>{% translate "Студент" %}</th><th>{% translate "Колонка" %}</th><th class="right">{% translate "Было" %}</th><th class="right">{% translate "Стало" %}</th><th>{% translate "Кто" %}</th><th>{% translate "Откуда" %}</th></tr></thead>
+    <tbody>
+    {% for c in changes %}
+    <tr>
+      <td class="num">{{ c.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ c.enrollment.student.short_name }}</td>
+      <td>{{ c.get_column_display }}</td>
+      <td class="right num">{{ c.old|default_if_none:"—" }}</td>
+      <td class="right num"><b>{{ c.new|default_if_none:"—" }}</b></td>
+      <td>{{ c.author.short_name|default:"—" }}</td>
+      <td class="small muted">{{ c.source }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">{% translate "Оценок ещё не ставили." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

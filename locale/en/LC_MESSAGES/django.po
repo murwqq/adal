@@ -12,6 +12,21 @@ msgstr " of "
 msgid "%(duration_minutes)s мин"
 msgstr "%(duration_minutes)s min"
 
+msgid "%(n)s кр."
+msgstr "%(n)s cr."
+
+msgid "%(n)s кредитов"
+msgstr "%(n)s credits"
+
+msgid "%(n)s кредитов ECTS"
+msgstr "%(n)s ECTS credits"
+
+msgid "%(n)s курс"
+msgstr "year %(n)s"
+
+msgid "%(n)s семестр"
+msgstr "Semester %(n)s"
+
 msgid "%(name)s может войти заново и продолжить тест"
 msgstr "%(name)s can sign in again and continue the test"
 
@@ -52,6 +67,12 @@ msgstr ""
 ". Questions per variant: %(question_count)s, time: %(duration_minutes)s min."
 " Access code"
 
+msgid "1 семестр"
+msgstr "Semester 1"
+
+msgid "2 семестр"
+msgstr "Semester 2"
+
 msgid "<variant> стоит раньше первого <question>, этот вариант пропущен"
 msgstr "A <variant> comes before the first <question> and was skipped"
 
@@ -63,6 +84,9 @@ msgstr ""
 "ChatGPT, Gemini, Claude, DeepSeek, Copilot, Perplexity and answer sites are "
 "blocked. Trying to open them counts as a violation and is visible to the "
 "teacher."
+
+msgid "GPA за семестр"
+msgstr "Semester GPA"
 
 msgid "JPG, PNG или WebP до 5 МБ. Фото обрежется до квадрата."
 msgstr "JPG, PNG or WebP up to 5 MB. The photo is cropped to a square."
@@ -132,6 +156,12 @@ msgstr "Administration"
 msgid "Академическая степень"
 msgstr "Academic degree"
 
+msgid "Академический отпуск"
+msgstr "Academic leave"
+
+msgid "Академический период"
+msgstr "Academic period"
+
 msgid "Анализ"
 msgstr "Analysis"
 
@@ -141,11 +171,17 @@ msgstr "Question analysis"
 msgid "Анализ появится, когда студенты завершат тест."
 msgstr "Analysis appears once students finish the test."
 
+msgid "Аудитория"
+msgstr "Room"
+
 msgid "Бакалавриат"
 msgstr "Bachelor's"
 
 msgid "Баллы"
 msgstr "Score"
+
+msgid "Баллы GPA"
+msgstr "GPA points"
 
 msgid "Банк вопросов"
 msgstr "Question bank"
@@ -168,6 +204,13 @@ msgstr "No topic"
 msgid "Безопасность"
 msgstr "Security"
 
+msgid ""
+"Берётся лучший результат каждого студента в процентах. Студенты без попытки "
+"остаются как были."
+msgstr ""
+"Each student's best result is taken as a percentage. Students without an "
+"attempt stay as they were."
+
 msgid "Больше нарушений"
 msgstr "Most violations"
 
@@ -177,6 +220,18 @@ msgid ""
 msgstr ""
 "The browser opens only the Adal site. Any other page shows a Test in "
 "progress screen."
+
+msgid "Буква"
+msgstr "Letter"
+
+msgid "Буквенная оценка"
+msgstr "Letter grade"
+
+msgid "Был"
+msgstr "Present"
+
+msgid "Было"
+msgstr "Was"
 
 msgid "В банке"
 msgstr "In bank"
@@ -190,12 +245,24 @@ msgstr "AI extensions are enabled in the browser"
 msgid "В варианте должен быть хотя бы один вопрос"
 msgstr "A variant must have at least one question"
 
+msgid "В ведомости нет студентов."
+msgstr "There are no students in the grade sheet."
+
+msgid "В ведомости пока нет студентов."
+msgstr "There are no students in the grade sheet yet."
+
+msgid "В группе нет студентов."
+msgstr "The group has no students."
+
 msgid ""
 "В дисциплине «%(name)s» есть вопросы других преподавателей. Удалить её может"
 " администратор"
 msgstr ""
 "The subject “%(name)s” has questions by other teachers. Only an "
 "administrator can delete it"
+
+msgid "В колонку"
+msgstr "Into column"
 
 msgid ""
 "В модель уходят только текст вопроса, варианты и ваш выбор. Ваши ФИО, ИИН и "
@@ -210,6 +277,9 @@ msgid ""
 msgstr ""
 "Turn on Only with the Adal Guard extension in the test settings. Without it "
 "the test will not open, and the Monitor shows who has it running."
+
+msgid "В семестре можно набрать не больше %(n)s кредитов"
+msgstr "You can take at most %(n)s credits per semester"
 
 msgid ""
 "В тесте пока нет вопросов. Напишите их здесь же или загрузите готовый файл "
@@ -232,6 +302,12 @@ msgid "В файле слишком мало текста. Если это ск�
 msgstr ""
 "The file has too little text. If it is a scan, upload a version with text"
 
+msgid "В этом семестре у вас нет дисциплин."
+msgstr "You have no subjects this semester."
+
+msgid "В этом семестре у вас нет дисциплин. Их назначает деканат."
+msgstr "You have no subjects this semester. The dean's office assigns them."
+
 msgid "Вариант %(n)s"
 msgstr "Option %(n)s"
 
@@ -243,6 +319,12 @@ msgstr "Answer option"
 
 msgid "Варианты ответа"
 msgstr "Answer options"
+
+msgid ""
+"Ваша группа ещё не привязана к образовательной программе. Обратитесь в "
+"деканат."
+msgstr ""
+"Your group is not linked to a study program yet. Contact the dean's office."
 
 msgid "Ваше рассуждение…"
 msgstr "Your reasoning…"
@@ -258,6 +340,30 @@ msgstr "Enter a clear name: at least two letters or digits"
 
 msgid "Введите символы с картинки"
 msgstr "Enter the characters from the image"
+
+msgid "Ведомости семестра"
+msgstr "Semester grade sheets"
+
+msgid "Ведомость"
+msgstr "Grade sheet"
+
+msgid "Ведомость для печати"
+msgstr "Printable grade sheet"
+
+msgid "Ведомость закрыта"
+msgstr "Grade sheet closed"
+
+msgid "Ведомость закрыта. Итоги %(n)s студентов ушли в транскрипт."
+msgstr "Grade sheet closed. Results of %(n)s students went to transcripts."
+
+msgid "Ведомость закрыта: оценки менять нельзя"
+msgstr "The grade sheet is closed: grades cannot be changed"
+
+msgid "Ведомость снова открыта для правок"
+msgstr "The grade sheet is open for edits again"
+
+msgid "Ведомость уже закрыта"
+msgstr "The grade sheet is already closed"
 
 msgid "Вектор"
 msgstr "Vector"
@@ -280,8 +386,17 @@ msgstr "Correct answers"
 msgid "Верный ответ"
 msgstr "Correct answer"
 
+msgid "Взято из теста"
+msgstr "Taken from test"
+
 msgid "Взять из банка"
 msgstr "Take from the bank"
+
+msgid "Взять оценки из теста Адала"
+msgstr "Take grades from an Adal test"
+
+msgid "Вид занятия"
+msgstr "Class type"
 
 msgid "Вид на жительство"
 msgstr "Residence permit"
@@ -437,14 +552,28 @@ msgstr "Time, minutes"
 msgid "Все"
 msgstr "All"
 
+msgid "Все были"
+msgstr "All present"
+
 msgid "Все варианты отмечены верными: так вопрос ничего не проверяет"
 msgstr "All options are marked correct, so the question tests nothing"
 
 msgid "Все дисциплины"
 msgstr "All subjects"
 
+msgid "Все закрытые ведомости за время обучения."
+msgstr "All closed grade sheets for your studies."
+
+msgid "Все занятия"
+msgstr "All classes"
+
 msgid "Все результаты"
 msgstr "All results"
+
+msgid ""
+"Все студенты сначала отмечены присутствующими: останется отметить только "
+"отсутствующих."
+msgstr "All students start as present: you only need to mark the absent ones."
 
 msgid "Все тесты"
 msgstr "All tests"
@@ -462,8 +591,14 @@ msgstr ""
 msgid "Вторая работа"
 msgstr "Second paper"
 
+msgid "Вторник"
+msgstr "Tuesday"
+
 msgid "Второе высшее образование"
 msgstr "Second higher education"
+
+msgid "Вузовский компонент"
+msgstr "University component"
 
 msgid "Вход в Адал"
 msgstr "Sign in to Adal"
@@ -489,11 +624,23 @@ msgstr "You haven't taken any tests yet."
 msgid "Вы ещё не создали ни одного теста."
 msgstr "You haven't created any tests yet."
 
+msgid "Вы записаны на «%(s)s»"
+msgstr "You are enrolled in “%(s)s”"
+
+msgid "Вы не записаны на эту дисциплину"
+msgstr "You are not enrolled in this subject"
+
 msgid "Вы ответили на все вопросы."
 msgstr "You've answered every question."
 
+msgid "Вы отказались от дисциплины «%(s)s»"
+msgstr "You dropped “%(s)s”"
+
 msgid "Вы покинули тест"
 msgstr "You left the test"
+
+msgid "Вы уже записаны"
+msgstr "You are already enrolled"
 
 msgid "Выберите верный ответ."
 msgstr "Choose the correct answer."
@@ -507,6 +654,9 @@ msgstr "Choose a subject"
 msgid "Выйти"
 msgstr "Sign out"
 
+msgid "Выпускник"
+msgstr "Graduate"
+
 msgid "Вышел из полноэкранного режима"
 msgstr "Left full-screen mode"
 
@@ -515,6 +665,9 @@ msgstr "Score histogram"
 
 msgid "Главная"
 msgstr "Home"
+
+msgid "Год поступления"
+msgstr "Admission year"
 
 msgid ""
 "Готовый файл .docx или .txt в формате Platonus. Оформление снимется, формулы"
@@ -526,8 +679,14 @@ msgstr ""
 msgid "Гражданство"
 msgstr "Citizenship"
 
+msgid "Грант"
+msgstr "Grant"
+
 msgid "Греческие"
 msgstr "Greek"
+
+msgid "Групп ещё нет. Добавьте их в администрировании."
+msgstr "No groups yet. Add them in administration."
 
 msgid "Группа"
 msgstr "Group"
@@ -557,8 +716,26 @@ msgstr "Date of birth"
 msgid "Дата рождения:"
 msgstr "Date of birth:"
 
+msgid "Декан"
+msgstr "Dean"
+
+msgid "Деканат"
+msgstr "Dean's office"
+
+msgid "День"
+msgstr "Day"
+
 msgid "Динамика"
 msgstr "Progress"
+
+msgid "Дисциплин в семестре нет."
+msgstr "No subjects this semester."
+
+msgid "Дисциплин нет."
+msgstr "No subjects."
+
+msgid "Дисциплин с академической задолженностью: %(n)s."
+msgstr "Subjects with academic debt: %(n)s."
 
 msgid "Дисциплина"
 msgstr "Subject"
@@ -571,6 +748,15 @@ msgstr "Subject “%(name)s” deleted"
 
 msgid "Дисциплины"
 msgstr "Subjects"
+
+msgid "Дисциплины группы в семестре"
+msgstr "Group subjects this semester"
+
+msgid "Дифференцированный зачёт"
+msgstr "Graded credit"
+
+msgid "Для вашей группы в этом семестре нет дисциплин по выбору."
+msgstr "There are no electives for your group this semester."
 
 msgid "Для компьютерных классов"
 msgstr "For computer labs"
@@ -590,11 +776,20 @@ msgstr "Add"
 msgid "Добавить вопрос"
 msgstr "Add question"
 
+msgid "Добавить и отметить"
+msgstr "Add and mark"
+
+msgid "Добавить новых студентов из групп"
+msgstr "Add new students from groups"
+
 msgid "Добавить отмеченные"
 msgstr "Add selected"
 
 msgid "Добавлено вопросов из банка: %(n)s"
 msgstr "Questions added from the bank: %(n)s"
+
+msgid "Добавлено студентов из групп: %(n)s"
+msgstr "Students added from groups: %(n)s"
 
 msgid "Докторантура"
 msgstr "Doctoral"
@@ -604,6 +799,9 @@ msgstr "ID document"
 
 msgid "Должен быть ровно один правильный ответ"
 msgstr "There must be exactly one correct answer"
+
+msgid "Должников"
+msgstr "With debts"
 
 msgid "Должность"
 msgstr "Position"
@@ -661,6 +859,9 @@ msgstr "Some answer options are identical"
 msgid "Ещё закрыт"
 msgstr "Not open yet"
 
+msgid "Журнал"
+msgstr "Gradebook"
+
 msgid "Забыли пароль?"
 msgstr "Forgot password?"
 
@@ -703,17 +904,81 @@ msgstr "Import questions from Word"
 msgid "Загрузка…"
 msgstr "Loading…"
 
+msgid "Задолженностей нет."
+msgstr "No debts."
+
+msgid "Задолженности"
+msgstr "Debts"
+
+msgid ""
+"Закройте ведомость, когда у всех есть итог. После этого оценки попадут в "
+"транскрипт и менять их сможет только деканат."
+msgstr ""
+"Close the grade sheet when everyone has a result. Grades then go to "
+"transcripts and only the dean's office can change them."
+
 msgid "Закрывается"
 msgstr "Closes"
 
 msgid "Закрыт"
 msgstr "Closed"
 
+msgid "Закрыта %(d)s. Итоги ушли в транскрипты студентов."
+msgstr "Closed %(d)s. Results went to student transcripts."
+
+msgid ""
+"Закрытых ведомостей пока нет. Оценки появятся здесь, когда преподаватель "
+"закроет ведомость."
+msgstr ""
+"No closed grade sheets yet. Grades appear here once the teacher closes the "
+"sheet."
+
+msgid "Закрыть ведомость"
+msgstr "Close grade sheet"
+
+msgid "Закрыть ведомость? Оценки нельзя будет изменить без деканата."
+msgstr ""
+"Close the grade sheet? Grades cannot be changed without the dean's office."
+
 msgid "Заменить фото"
 msgstr "Replace photo"
 
+msgid "Занятие удалено"
+msgstr "Class deleted"
+
+msgid ""
+"Занятий ещё нет. Добавьте занятие справа или нажмите «Отметить посещаемость»"
+" в журнале в день пары."
+msgstr ""
+"No classes yet. Add one on the right or click “Mark attendance” in the "
+"gradebook on the day of the class."
+
+msgid "Занятий нет"
+msgstr "No classes"
+
+msgid "Занятия"
+msgstr "Classes"
+
+msgid "Записался сам"
+msgstr "Self-enrolled"
+
+msgid "Записаться"
+msgstr "Enroll"
+
+msgid "Запись на дисциплины"
+msgstr "Course registration"
+
+msgid "Запись на дисциплины по выбору"
+msgstr "Elective registration"
+
+msgid "Запись на дисциплины сейчас закрыта"
+msgstr "Course registration is closed now"
+
 msgid "Запоминание"
 msgstr "Remember"
+
+msgid "Зачётная книжка"
+msgstr "Record book"
 
 msgid "Защита от списывания"
 msgstr "Anti-cheating"
@@ -794,6 +1059,12 @@ msgstr "From the syllabus"
 msgid "Из силлабуса с ИИ"
 msgstr "From a syllabus with AI"
 
+msgid "Из теста"
+msgstr "From test"
+
+msgid "Из теста перенесено оценок: %(n)s. Без попытки: %(m)s."
+msgstr "Grades copied from the test: %(n)s. Without an attempt: %(m)s."
+
 msgid "Изменить"
 msgstr "Edit"
 
@@ -819,6 +1090,9 @@ msgstr "Full name"
 msgid "Индекс"
 msgstr "Subscript"
 
+msgid "Индивидуальный учебный план"
+msgstr "Individual study plan"
+
 msgid "Интеграл"
 msgstr "Integral"
 
@@ -831,12 +1105,21 @@ msgstr "Fix the key"
 msgid "Исправления ключа"
 msgstr "Key corrections"
 
+msgid "История изменений"
+msgstr "Change history"
+
 msgid ""
 "Исходный код расширения открыт и лежит в репозитории проекта, в папке "
 "extension."
 msgstr ""
 "The source code of the extension is open and lives in the project "
 "repository, in the extension folder."
+
+msgid "Итог"
+msgstr "Final"
+
+msgid "Итоговая оценка"
+msgstr "Final grade"
 
 msgid "К вопросам теста"
 msgstr "Back to test questions"
@@ -851,6 +1134,12 @@ msgid "К тренировке"
 msgstr "Back to practice"
 
 msgid ""
+"Каждая оценка, которую поставили, изменили или стёрли. Записи нельзя "
+"удалить."
+msgstr ""
+"Every grade that was set, changed or erased. Records cannot be deleted."
+
+msgid ""
 "Каждое такое действие фиксируется и видно преподавателю. После "
 "%(max_violations)s-го нарушения тест завершится сам, и баллы посчитаются по "
 "уже данным ответам."
@@ -858,6 +1147,9 @@ msgstr ""
 "Every such action is recorded and visible to the teacher. After violation "
 "number %(max_violations)s the test ends automatically and is scored from the"
 " answers given."
+
+msgid "Каждую неделю"
+msgstr "Every week"
 
 msgid "Каждый студент получит свой случайный вариант из вопросов теста."
 msgstr "Each student gets their own random variant from the test's questions."
@@ -904,6 +1196,12 @@ msgstr ""
 "Couldn't read the image (possibly WMF or EMF). Insert it as PNG or type the "
 "formula in the equation editor"
 
+msgid "Карточка студента"
+msgstr "Student record"
+
+msgid "Карточка студента сохранена"
+msgstr "Student record saved"
+
 msgid "Китай"
 msgstr "China"
 
@@ -928,6 +1226,21 @@ msgstr "Access code"
 msgid "Код проверки: латинские буквы и цифры"
 msgstr "Check code: Latin letters and digits"
 
+msgid "Колонка"
+msgstr "Column"
+
+msgid "Компонент"
+msgstr "Component"
+
+msgid "Компонент по выбору"
+msgstr "Elective component"
+
+msgid "Конец"
+msgstr "End"
+
+msgid "Контроль"
+msgstr "Assessment"
+
 msgid "Контрольная цифра ИИН не совпадает, проверьте номер"
 msgstr "The IIN check digit doesn't match. Check the number"
 
@@ -937,14 +1250,38 @@ msgstr "The check digit doesn't match. Check your IIN"
 msgid "Корень"
 msgstr "Root"
 
+msgid "Кредитов в семестре: %(c)s из %(l)s"
+msgstr "Credits this semester: %(c)s of %(l)s"
+
+msgid "Кредиты"
+msgstr "Credits"
+
+msgid "Кредиты ECTS"
+msgstr "ECTS credits"
+
 msgid "Кружок слева отмечает верный ответ."
 msgstr "The circle on the left marks the correct answer."
+
+msgid "Кто"
+msgstr "Who"
 
 msgid "Куда поступаете"
 msgstr "What you're applying for"
 
+msgid "Кызылординский университет имени Коркыт Ата"
+msgstr "Korkyt Ata Kyzylorda University"
+
 msgid "Кыргызстан"
 msgstr "Kyrgyzstan"
+
+msgid "Лабораторная"
+msgstr "Lab"
+
+msgid "Лекция"
+msgstr "Lecture"
+
+msgid "Лет обучения"
+msgstr "Years of study"
 
 msgid "Личные данные"
 msgstr "Personal details"
@@ -970,11 +1307,26 @@ msgstr "Master's"
 msgid "Мало ответов для выводов"
 msgstr "Too few answers to draw conclusions"
 
+msgid "Мест больше нет"
+msgstr "No places left"
+
+msgid "Мест для записи"
+msgstr "Places"
+
+msgid "Мест нет"
+msgstr "Full"
+
 msgid "Минут"
 msgstr "Minutes"
 
 msgid "Модель"
 msgstr "Model"
+
+msgid "Мои дисциплины"
+msgstr "My subjects"
+
+msgid "Мои занятия"
+msgstr "My classes"
 
 msgid "Мои тесты"
 msgstr "My tests"
@@ -987,6 +1339,9 @@ msgstr "Go home"
 
 msgid "На каких темах сделать упор"
 msgstr "Topics to focus on"
+
+msgid "На обязательные дисциплины записывает деканат"
+msgstr "The dean's office enrolls students in required subjects"
 
 msgid "На этот вопрос вы ответили верно."
 msgstr "You answered this question correctly."
@@ -1083,6 +1438,9 @@ msgstr ""
 msgid "Наставник сейчас недоступен. Попробуйте через минуту."
 msgstr "The mentor is unavailable right now. Try again in a minute."
 
+msgid "Настроить семестр"
+msgstr "Set up semester"
+
 msgid "Настройки"
 msgstr "Settings"
 
@@ -1097,6 +1455,9 @@ msgstr "Started at"
 
 msgid "Начал тест без расширения Адал Guard"
 msgstr "Started the test without the Adal Guard extension"
+
+msgid "Начало"
+msgstr "Start"
 
 msgid ""
 "Начало IP-адресов компьютерного класса, например 10.12.5. Если оставить "
@@ -1117,12 +1478,18 @@ msgstr "You can start the test only once."
 msgid "Начните вводить текст вопроса"
 msgstr "Start typing the question"
 
+msgid "Не был"
+msgstr "Absent"
+
 msgid ""
 "Не видит экран, камеру и микрофон, не читает историю, пароли и содержимое "
 "других сайтов."
 msgstr ""
 "It does not see the screen, camera or microphone and does not read history, "
 "passwords or the content of other sites."
+
+msgid "Не допущен"
+msgstr "Not admitted"
 
 msgid "Не короче 8 символов, не только цифры."
 msgstr "At least 8 characters, not digits only."
@@ -1135,6 +1502,13 @@ msgstr ""
 
 msgid "Не рассмотрено"
 msgstr "Not reviewed"
+
+msgid "Не сохранено, нужно число от 0 до 100: %(list)s"
+msgstr "Not saved, a number from 0 to 100 is needed: %(list)s"
+
+msgid "Не у всех студентов есть итог. Заполните РК1, РК2 и экзамен: %(names)s"
+msgstr ""
+"Not every student has a result. Fill in RK1, RK2 and the exam: %(names)s"
 
 msgid "Не удалось определить кодировку текстового файла"
 msgstr "Couldn't detect the text file's encoding"
@@ -1153,6 +1527,12 @@ msgstr "Wrong IIN or password"
 
 msgid "Неверный код доступа. Его называет преподаватель в аудитории"
 msgstr "Wrong access code. The teacher announces it in the classroom"
+
+msgid "Недели"
+msgstr "Weeks"
+
+msgid "Неизвестная колонка журнала"
+msgstr "Unknown gradebook column"
 
 msgid "Неизвестное решение"
 msgstr "Unknown decision"
@@ -1175,6 +1555,9 @@ msgstr "Offline"
 msgid "Нет связи с сервером. Выберите ответ ещё раз"
 msgstr "No connection to the server. Pick your answer again"
 
+msgid "Нечётные недели"
+msgstr "Odd weeks"
+
 msgid "Никто ещё не начал тест"
 msgstr "Nobody has started yet"
 
@@ -1189,6 +1572,9 @@ msgstr ""
 
 msgid "Новая дисциплина"
 msgstr "New subject"
+
+msgid "Новое занятие"
+msgstr "New class"
 
 msgid "Новое фото"
 msgstr "New photo"
@@ -1209,6 +1595,9 @@ msgstr "New test"
 msgid "Номер документа"
 msgstr "Document number"
 
+msgid "Номер зачётной книжки"
+msgstr "Record book number"
+
 msgid "Нужен ИИН"
 msgstr "IIN is required"
 
@@ -1227,6 +1616,15 @@ msgstr "Updated at"
 msgid "Обработана"
 msgstr "Handled"
 
+msgid "Образовательная программа"
+msgstr "Study program"
+
+msgid "Обучается"
+msgstr "Studying"
+
+msgid "Обязательный компонент"
+msgstr "Required component"
+
 msgid "Один верный ответ"
 msgstr "One correct answer"
 
@@ -1239,11 +1637,23 @@ msgstr "The test window lost focus"
 msgid "Онлайн-экзамены Кызылординского университета имени Коркыт Ата."
 msgstr "Online exams at Korkyt Ata Kyzylorda University."
 
+msgid "Опоздал"
+msgstr "Late"
+
 msgid "Опубликован"
 msgstr "Published"
 
 msgid "Опубликовать"
 msgstr "Publish"
+
+msgid "Освоено %(d)s из %(t)s кредитов"
+msgstr "%(d)s of %(t)s credits completed"
+
+msgid "Освоено кредитов"
+msgstr "Credits completed"
+
+msgid "Основа обучения"
+msgstr "Funding"
 
 msgid "Оставьте пустым, чтобы брать вопросы по всей дисциплине"
 msgstr "Leave empty to use questions from the whole subject"
@@ -1290,6 +1700,9 @@ msgstr "Answers"
 msgid "Отвечено"
 msgstr "Answered"
 
+msgid "Отказаться"
+msgstr "Drop"
+
 msgid "Отключил расширение Адал Guard во время теста"
 msgstr "Turned off the Adal Guard extension during the test"
 
@@ -1316,14 +1729,42 @@ msgstr "Open"
 msgid "Открыт до"
 msgstr "Open until"
 
+msgid "Открыта запись на дисциплины"
+msgstr "Course registration open"
+
+msgid ""
+"Открыть ведомость для правок? Итоги уберутся из транскриптов до повторного "
+"закрытия."
+msgstr ""
+"Open the grade sheet for edits? Results are removed from transcripts until "
+"it is closed again."
+
+msgid "Открыть для правок"
+msgstr "Open for edits"
+
+msgid "Открыть журнал"
+msgstr "Open gradebook"
+
+msgid "Откуда"
+msgstr "Source"
+
 msgid "Откуда вопрос"
 msgstr "Where the question comes from"
+
+msgid "Отличников"
+msgstr "Top students"
 
 msgid "Отмена"
 msgstr "Cancel"
 
 msgid "Отменить пересдачу"
 msgstr "Cancel the retake"
+
+msgid "Отметить посещаемость"
+msgstr "Mark attendance"
+
+msgid "Отметки"
+msgstr "Marks"
 
 msgid "Отметьте верный ответ"
 msgstr "Mark the correct answer"
@@ -1351,6 +1792,9 @@ msgstr "Mark at least one correct answer"
 msgid "Отчество"
 msgstr "Patronymic"
 
+msgid "Отчислен"
+msgstr "Expelled"
+
 msgid "Оформление вариантов (жирный, курсив, цвет) удалено"
 msgstr "Option formatting (bold, italic, colour) removed"
 
@@ -1360,15 +1804,33 @@ msgid ""
 msgstr ""
 "Formatting isn't kept, so all options look the same on the student's screen."
 
+msgid "Оценка"
+msgstr "Grade"
+
+msgid "Оценка должна быть числом от 0 до 100"
+msgstr "A grade must be a number from 0 to 100"
+
+msgid "Оценки"
+msgstr "Grades"
+
 msgid ""
 "Оценки всех студентов, которые отвечали на этот вопрос, пересчитаются сразу."
 msgstr ""
 "Grades of every student who answered this question are recalculated at once."
 
+msgid "Оценки семестра"
+msgstr "Semester grades"
+
+msgid "Оценок ещё не ставили."
+msgstr "No grades yet."
+
 msgid ""
 "Ошибок по прошедшим тестам нет. Можно потренироваться по любой дисциплине "
 "справа."
 msgstr "No mistakes in past tests. You can practise any subject on the right."
+
+msgid "Пара"
+msgstr "Period"
 
 msgid "Пароли не совпадают"
 msgstr "Passwords don't match"
@@ -1423,6 +1885,9 @@ msgstr "Go to test"
 msgid "Переключился на другую вкладку или окно"
 msgstr "Switched to another tab or window"
 
+msgid "Перенести"
+msgstr "Copy"
+
 msgid "Пересдача"
 msgstr "Retake"
 
@@ -1442,8 +1907,14 @@ msgstr ""
 msgid "Пересдача отменена"
 msgstr "Retake cancelled"
 
+msgid "Печать"
+msgstr "Print"
+
 msgid "Пишет"
 msgstr "Writing"
+
+msgid "Платное"
+msgstr "Paid"
 
 msgid ""
 "Платформа сама предупредит, если правильный ответ заметно длиннее остальных "
@@ -1461,11 +1932,17 @@ msgstr "By subject"
 msgid "По дисциплине «%(name)s» есть тесты (%(n)s). Сначала удалите их"
 msgstr "The subject “%(name)s” has tests (%(n)s). Delete them first"
 
+msgid "По дисциплине уже есть оценки, отказаться нельзя"
+msgstr "The subject already has grades, you cannot drop it"
+
 msgid "По фамилии"
 msgstr "By last name"
 
 msgid "По этим условиям вопросов нет. Измените поиск или добавьте вопросы."
 msgstr "No questions match. Change the search or add questions."
+
+msgid "По этой дисциплине у вас ещё нет тестов."
+msgstr "You have no tests for this subject yet."
 
 msgid "По этому вопросу ещё нет ответов."
 msgstr "There are no answers to this question yet."
@@ -1536,6 +2013,9 @@ msgid ""
 "платформы Адал."
 msgstr "Adal terms of use and personal data policy."
 
+msgid "Понедельник"
+msgstr "Monday"
+
 msgid "Понимание"
 msgstr "Understand"
 
@@ -1550,6 +2030,12 @@ msgstr "The attempt already exists"
 
 msgid "Порядок"
 msgstr "Sort"
+
+msgid "Посещаемость"
+msgstr "Attendance"
+
+msgid "Посещаемость сохранена"
+msgstr "Attendance saved"
 
 msgid "После завершения изменить ответы нельзя."
 msgstr "You can't change answers after finishing."
@@ -1599,6 +2085,9 @@ msgstr ""
 msgid "Правильным отмечен пустой вариант"
 msgstr "An empty option is marked as correct"
 
+msgid "Практика"
+msgstr "Practice"
+
 msgid ""
 "Превращает обычный Chrome или Edge в браузер для экзамена. Включается само, "
 "когда начинается тест на Адал, и выключается после него."
@@ -1612,6 +2101,9 @@ msgstr "Limit"
 msgid "Предложить вопросы"
 msgstr "Suggest questions"
 
+msgid "Предыдущая неделя"
+msgstr "Previous week"
+
 msgid "Предыдущая страница"
 msgstr "Previous page"
 
@@ -1624,6 +2116,9 @@ msgstr "Teacher"
 msgid "Применение"
 msgstr "Apply"
 
+msgid "Примечание"
+msgstr "Note"
+
 msgid "Проверить"
 msgstr "Check"
 
@@ -1635,6 +2130,9 @@ msgstr "File check"
 
 msgid "Проверьте поля, отмеченные ниже."
 msgstr "Check the fields marked below."
+
+msgid "Программа"
+msgstr "Program"
 
 msgid "Продолжить"
 msgstr "Continue"
@@ -1657,6 +2155,11 @@ msgstr "Taken"
 msgid "Прошли: %(n_attempts)s"
 msgstr "Taken: %(n_attempts)s"
 
+msgid ""
+"Пустая клетка значит, что оценки нет. Каждое изменение попадает в историю."
+msgstr ""
+"An empty cell means no grade. Every change is recorded in the history."
+
 msgid "Пустой текст вопроса"
 msgstr "The question text is empty"
 
@@ -1671,6 +2174,32 @@ msgstr "Tried to open a new tab or window"
 
 msgid "Пытался скопировать текст"
 msgstr "Tried to copy text"
+
+msgid "Пятница"
+msgstr "Friday"
+
+msgid "РД"
+msgstr "AR"
+
+msgid ""
+"РД — среднее РК1 и РК2. Итог = 60 %% РД + 40 %% экзамена. Для допуска к "
+"экзамену нужно не меньше %(p)s за каждый РК и не больше %(m)s %% пропусков."
+msgstr ""
+"AR is the average of RK1 and RK2. Final = 60 %% AR + 40 %% exam. Exam "
+"admission needs at least %(p)s on each RK and no more than %(m)s %% "
+"absences."
+
+msgid "РК1"
+msgstr "RK1"
+
+msgid "РК1 ниже 50"
+msgstr "RK1 below 50"
+
+msgid "РК2"
+msgstr "RK2"
+
+msgid "РК2 ниже 50"
+msgstr "RK2 below 50"
 
 msgid "Работ"
 msgstr "Submissions"
@@ -1701,6 +2230,9 @@ msgstr "The review of this question is over. Discuss it with your teacher."
 
 msgid "Разделы"
 msgstr "Sections"
+
+msgid "Разделы дисциплины"
+msgstr "Subject sections"
 
 msgid "Разделы настроек"
 msgstr "Settings sections"
@@ -1733,6 +2265,12 @@ msgstr "Allow continuing in another browser"
 
 msgid "Разрешённая сеть"
 msgstr "Allowed network"
+
+msgid "Расписание"
+msgstr "Schedule"
+
+msgid "Расписание группы"
+msgstr "Group schedule"
 
 msgid "Распределение результатов"
 msgstr "Score distribution"
@@ -1771,6 +2309,15 @@ msgstr "Results"
 msgid "Результаты по тестам"
 msgstr "Results by test"
 
+msgid ""
+"Рейтинг допуска (РД) — среднее РК1 и РК2. Итог = 60 %% РД + 40 %% экзамена. "
+"Для допуска нужно не меньше 50 за каждый РК и не больше 20 %% пропусков, для"
+" сдачи — не меньше 50 на экзамене."
+msgstr ""
+"Admission rating (AR) is the average of RK1 and RK2. Final = 60 %% AR + 40 "
+"%% exam. Admission needs at least 50 on each RK and no more than 20 %% "
+"absences; passing needs at least 50 on the exam."
+
 msgid "Решают верно"
 msgstr "Solved correctly"
 
@@ -1795,8 +2342,14 @@ msgstr "Russia"
 msgid "Русский"
 msgstr "Russian"
 
+msgid "СРСП"
+msgstr "Office hours"
+
 msgid "Сбросить"
 msgstr "Reset"
+
+msgid "Сегодня, %(d)s"
+msgstr "Today, %(d)s"
 
 msgid "Седьмая цифра ИИН должна быть от 1 до 6"
 msgstr "The 7th digit of the IIN must be between 1 and 6"
@@ -1806,6 +2359,18 @@ msgstr "In the room now"
 
 msgid "Сейчас пишут: %(n_active)s"
 msgstr "Writing now: %(n_active)s"
+
+msgid "Семестр"
+msgstr "Semester"
+
+msgid "Семестр ещё не создан."
+msgstr "No semester has been created yet."
+
+msgid "Семестр ещё не создан. Его добавляет деканат в администрировании."
+msgstr "No semester yet. The dean's office adds it in administration."
+
+msgid "Семестр обучения"
+msgstr "Study semester"
 
 msgid ""
 "Сервер проверяет каждый ответ модели: если в нём есть правильный вариант, "
@@ -1855,6 +2420,9 @@ msgstr "How many students scored each percentage"
 
 msgid "Скоро"
 msgstr "Soon"
+
+msgid "Следующая неделя"
+msgstr "Next week"
 
 msgid "Следующая страница"
 msgstr "Next page"
@@ -1958,6 +2526,9 @@ msgstr "State"
 msgid "Сохранено вопросов: %(n)s"
 msgstr "Questions saved: %(n)s"
 
+msgid "Сохранено. Изменено оценок: %(n)s"
+msgstr "Saved. Grades changed: %(n)s"
+
 msgid "Сохранить"
 msgstr "Save"
 
@@ -1975,6 +2546,9 @@ msgstr "Keep question %(n)s"
 
 msgid "Сохранить и добавить ещё"
 msgstr "Save and add another"
+
+msgid "Сохранить оценки"
+msgstr "Save grades"
 
 msgid "Сохранить пароль"
 msgstr "Save password"
@@ -1998,8 +2572,14 @@ msgstr ""
 msgid "Спросить ИИ, что не так с вопросом"
 msgstr "Ask AI what's wrong with the question"
 
+msgid "Среда"
+msgstr "Wednesday"
+
 msgid "Средний"
 msgstr "Medium"
+
+msgid "Средний балл"
+msgstr "Average"
 
 msgid "Средний результат"
 msgstr "Average score"
@@ -2009,6 +2589,9 @@ msgstr "Students' average score"
 
 msgid "Срок пересдачи должен быть в будущем"
 msgstr "The retake deadline must be in the future"
+
+msgid "Стало"
+msgstr "Now"
 
 msgid "Статус"
 msgstr "Status"
@@ -2038,6 +2621,12 @@ msgstr ""
 "The student can take the test again even if it's already closed. The new "
 "result replaces this one, which stays in the history."
 
+msgid "Студентов"
+msgstr "Students"
+
+msgid "Студентов без группы или с группой, которой нет в справочнике: %(n)s."
+msgstr "Students with no group or a group missing from the directory: %(n)s."
+
 msgid "Студенты"
 msgstr "Students"
 
@@ -2063,8 +2652,17 @@ msgstr ""
 "Students with violations are at the top. “Offline” means the test page is "
 "closed or the computer has been off the network for over 45 seconds."
 
+msgid "Суббота"
+msgstr "Saturday"
+
 msgid "Сумма"
 msgstr "Sum"
+
+msgid "Сформировано в Адал %(d)s"
+msgstr "Generated in Adal on %(d)s"
+
+msgid "Сформировано в Адал %(d)s. GPA считается с весом кредитов."
+msgstr "Generated in Adal on %(d)s. GPA is weighted by credits."
 
 msgid "Таджикистан"
 msgstr "Tajikistan"
@@ -2103,6 +2701,9 @@ msgstr "Question text"
 msgid "Текущий рисунок"
 msgstr "Current image"
 
+msgid "Текущий семестр"
+msgstr "Current semester"
+
 msgid "Телефон"
 msgstr "Phone"
 
@@ -2111,6 +2712,9 @@ msgstr "Topic"
 
 msgid "Тема «%(topic)s»"
 msgstr "Topic “%(topic)s”"
+
+msgid "Тема занятия"
+msgstr "Class topic"
 
 msgid "Темы, где были ошибки"
 msgstr "Topics with mistakes"
@@ -2161,6 +2765,9 @@ msgstr ""
 msgid "Тест открыт в другом браузере"
 msgstr "The test is open in another browser"
 
+msgid "Тест по другой дисциплине"
+msgstr "The test is for another subject"
+
 msgid "Тест сейчас пишут. Удалить его можно, когда все закончат"
 msgstr ""
 "Students are taking the test right now. You can delete it once everyone "
@@ -2210,6 +2817,9 @@ msgstr "Tests"
 msgid "Тип вопроса"
 msgstr "Question type"
 
+msgid "Только для дисциплин по выбору"
+msgstr "Electives only"
+
 msgid "Только мои вопросы"
 msgstr "Only my questions"
 
@@ -2224,6 +2834,9 @@ msgstr "Only with the Adal Guard extension"
 
 msgid "Только тема"
 msgstr "Topic only"
+
+msgid "Транскрипт"
+msgstr "Transcript"
 
 msgid "Тренироваться"
 msgstr "Practise"
@@ -2267,6 +2880,9 @@ msgstr "This question has one correct answer"
 msgid "Убрать"
 msgstr "Remove"
 
+msgid "Уважительная причина"
+msgstr "Excused"
+
 msgid "Удалить"
 msgstr "Delete"
 
@@ -2285,6 +2901,12 @@ msgid ""
 msgstr ""
 "Delete the subject “%(name)s” with its questions (%(n)s)? This can't be "
 "undone."
+
+msgid "Удалить занятие"
+msgstr "Delete class"
+
+msgid "Удалить занятие вместе с отметками?"
+msgstr "Delete the class with its marks?"
 
 msgid "Удалить тест"
 msgstr "Delete test"
@@ -2308,11 +2930,26 @@ msgstr "Set how long the retake stays open"
 msgid "Управление"
 msgstr "Actions"
 
+msgid "Успеваемость"
+msgstr "Grades"
+
 msgid "Уход со страницы, выход из полноэкранного режима и т. п."
 msgstr "Leaving the page, exiting full screen, etc."
 
 msgid "Учебное заведение"
 msgstr "Institution"
+
+msgid "Учебный год начинается"
+msgstr "Academic year starts"
+
+msgid "Учебный план"
+msgstr "Study plan"
+
+msgid "Учебный план программы ещё не заполнен."
+msgstr "The program's study plan is not filled in yet."
+
+msgid "Учёба"
+msgstr "Studies"
 
 msgid "ФИО"
 msgstr "Full name"
@@ -2326,6 +2963,9 @@ msgstr ""
 "Your full name is printed on the test screen, so the dean's office changes "
 "it based on your documents."
 
+msgid "ФИО студента"
+msgstr "Student's full name"
+
 msgid "Файл .docx или .txt"
 msgstr ".docx or .txt file"
 
@@ -2335,8 +2975,14 @@ msgstr "The file is larger than %(mb)s MB"
 msgid "Файл не похож на документ Word (.docx)"
 msgstr "The file doesn't look like a Word document (.docx)"
 
+msgid "Факультет"
+msgstr "Faculty"
+
 msgid "Фамилия"
 msgstr "Last name"
+
+msgid "Форма контроля"
+msgstr "Assessment form"
 
 msgid "Форма поступления"
 msgstr "Application type"
@@ -2381,6 +3027,9 @@ msgstr "Use this account to take entrance tests and see your results."
 msgid "Черновик"
 msgstr "Draft"
 
+msgid "Четверг"
+msgstr "Thursday"
+
 msgid "Что делает во время теста"
 msgstr "What it does during a test"
 
@@ -2392,6 +3041,9 @@ msgstr "What the wrong options catch"
 
 msgid "Что хотите проверить в пилоте"
 msgstr "What you want to try in the pilot"
+
+msgid "Чётные недели"
+msgstr "Even weeks"
 
 msgid "Шаг 1"
 msgstr "Step 1"
@@ -2405,11 +3057,29 @@ msgstr "Step 3"
 msgid "Шаги регистрации"
 msgstr "Sign-up steps"
 
+msgid "Шифр"
+msgstr "Code"
+
+msgid "Эдвайзер"
+msgstr "Adviser"
+
+msgid "Экзамен"
+msgstr "Exam"
+
+msgid "Экзаменационная ведомость"
+msgstr "Exam grade sheet"
+
 msgid "Экзамены, которым можно верить."
 msgstr "Exams you can trust."
 
 msgid "Эл. почта"
 msgstr "Email"
+
+msgid "Эта дисциплина не для вашей группы"
+msgstr "This subject is not for your group"
+
+msgid "Эта неделя"
+msgstr "This week"
 
 msgid ""
 "Это языковая модель, а не человек. Она может ошибаться, поэтому проверяйте "
@@ -2455,6 +3125,9 @@ msgstr "Language of study"
 msgid "адал"
 msgstr "adal"
 
+msgid "ауд."
+msgstr "room"
+
 msgid "без группы"
 msgstr "no group"
 
@@ -2463,6 +3136,15 @@ msgstr "no answer"
 
 msgid "ваш ответ"
 msgstr "your answer"
+
+msgid "ведомость"
+msgstr "grade sheet"
+
+msgid "ведомость закрыта %(d)s"
+msgstr "grade sheet closed %(d)s"
+
+msgid "ведомость не закрыта, итоги предварительные"
+msgstr "grade sheet not closed, results are preliminary"
 
 msgid "верный"
 msgstr "correct"
@@ -2476,17 +3158,53 @@ msgstr "questions"
 msgid "вопросы по дисциплине «%(subject)s», которых ещё нет в тесте: %(n)s"
 msgstr "questions in “%(subject)s” that aren't in the test yet: %(n)s"
 
+msgid "впереди"
+msgstr "upcoming"
+
+msgid "вручную"
+msgstr "by hand"
+
+msgid "вы записаны"
+msgstr "enrolled"
+
+msgid "групп"
+msgstr "groups"
+
+msgid "группа"
+msgstr "group"
+
+msgid "группы"
+msgstr "groups"
+
+msgid "дисциплин в семестре"
+msgstr "subjects this semester"
+
 msgid "дисциплин:"
 msgstr "subjects:"
 
 msgid "дисциплина"
 msgstr "subject"
 
+msgid "дисциплина семестра"
+msgstr "semester subject"
+
+msgid "дисциплина учебного плана"
+msgstr "study plan subject"
+
 msgid "дисциплины"
 msgstr "subjects"
 
+msgid "дисциплины семестра"
+msgstr "semester subjects"
+
 msgid "до"
 msgstr "until"
+
+msgid "должников"
+msgstr "with debts"
+
+msgid "допущен"
+msgstr "admitted"
 
 msgid ""
 "жирный, курсив и цвет будут удалены; формулы из редактора формул Word станут"
@@ -2501,14 +3219,47 @@ msgstr "across all tests"
 msgid "завершили тест"
 msgstr "finished the test"
 
+msgid "задолженностей"
+msgstr "debts"
+
 msgid "закончил в"
 msgstr "finished at"
+
+msgid "закрыта"
+msgstr "closed"
 
 msgid "заменена пересдачей"
 msgstr "replaced by a retake"
 
 msgid "заметка"
 msgstr "note"
+
+msgid "занятие"
+msgstr "class"
+
+msgid "занятие в расписании"
+msgstr "scheduled class"
+
+msgid "занятий: %(n)s"
+msgstr "classes: %(n)s"
+
+msgid "занятия"
+msgstr "classes"
+
+msgid "занято мест: %(t)s из %(c)s"
+msgstr "places taken: %(t)s of %(c)s"
+
+msgid "записались: %(t)s"
+msgstr "enrolled: %(t)s"
+
+msgid "записался сам"
+msgstr "self-enrolled"
+
+msgid "запись закрыта"
+msgstr "registration closed"
+
+msgid "запись открыта"
+msgstr "registration open"
 
 msgid "заявка на пилот"
 msgstr "pilot request"
@@ -2525,11 +3276,26 @@ msgstr "of %(max_score)s, that's %(percent)s%%"
 msgid "из %(total)s"
 msgstr "of %(total)s"
 
+msgid "изменение оценки"
+msgstr "grade change"
+
+msgid "изменения оценок"
+msgstr "grade changes"
+
+msgid "изучается"
+msgstr "in progress"
+
 msgid "или фильтр ничего не нашёл"
 msgstr "or the filter found nothing"
 
 msgid "как в прошлый раз"
 msgstr "same as last time"
+
+msgid "карточка студента"
+msgstr "student record"
+
+msgid "контингент"
+msgstr "student body"
 
 msgid "медиана"
 msgstr "median"
@@ -2537,14 +3303,50 @@ msgstr "median"
 msgid "минут"
 msgstr "minutes"
 
+msgid "н/д"
+msgstr "n/a"
+
+msgid "не было %(a)s из %(n)s"
+msgstr "%(a)s of %(n)s absent"
+
 msgid "не завершён"
 msgstr "not finished"
 
 msgid "необязательна."
 msgstr "line is optional."
 
+msgid "нет допуска"
+msgstr "not admitted"
+
+msgid "нечётная неделя"
+msgstr "odd week"
+
+msgid "образовательная программа"
+msgstr "study program"
+
+msgid "образовательные программы"
+msgstr "study programs"
+
+msgid "освоено кредитов"
+msgstr "credits completed"
+
 msgid "отвечен"
 msgstr "answered"
+
+msgid "открыта"
+msgstr "open"
+
+msgid "отличников"
+msgstr "top students"
+
+msgid "отметка посещаемости"
+msgstr "attendance mark"
+
+msgid "оценка"
+msgstr "grade"
+
+msgid "оценки"
+msgstr "grades"
 
 msgid "ошибок: %(wrong)s из %(total)s"
 msgstr "mistakes: %(wrong)s of %(total)s"
@@ -2552,11 +3354,17 @@ msgstr "mistakes: %(wrong)s of %(total)s"
 msgid "п.п. к прошлому"
 msgstr "pp vs previous"
 
+msgid "пара"
+msgstr "period"
+
 msgid "первый результат"
 msgstr "first result"
 
 msgid "пересчитано попыток: %(n)s, оценка изменилась у %(m)s"
 msgstr "attempts recalculated: %(n)s, grades changed: %(m)s"
+
+msgid "по выбору"
+msgstr "elective"
 
 msgid "подтверждено"
 msgstr "confirmed"
@@ -2576,19 +3384,49 @@ msgstr "users"
 msgid "пользователь"
 msgstr "user"
 
+msgid "посещаемость"
+msgstr "attendance"
+
+msgid "пропусков %(a)s из %(n)s"
+msgstr "%(a)s of %(n)s missed"
+
+msgid "пропусков больше 20 %"
+msgstr "more than 20 % absences"
+
+msgid "пропусков: %(a)s"
+msgstr "absences: %(a)s"
+
 msgid "работ:"
 msgstr "submissions:"
 
 msgid "разброс, п.п."
 msgstr "spread, pp"
 
+msgid "расписание"
+msgstr "schedule"
+
 msgid "результат каждого теста, в процентах"
 msgstr "each test's score, in percent"
+
+msgid "с задолженностью"
+msgstr "with debts"
+
+msgid "сдано"
+msgstr "passed"
+
+msgid "семестр"
+msgstr "semester"
+
+msgid "семестры"
+msgstr "semesters"
 
 msgid "снято"
 msgstr "dismissed"
 
 msgid "среднее"
+msgstr "average"
+
+msgid "средний балл"
 msgstr "average"
 
 msgid "средний результат"
@@ -2597,8 +3435,20 @@ msgstr "average score"
 msgid "средний результат по каждому тесту"
 msgstr "average score for each test"
 
+msgid "студент в ведомости"
+msgstr "student in grade sheet"
+
 msgid "студент разобрался"
 msgstr "the student figured it out"
+
+msgid "студентов"
+msgstr "students"
+
+msgid "студентов: %(n)s"
+msgstr "students: %(n)s"
+
+msgid "студенты в ведомостях"
+msgstr "students in grade sheets"
 
 msgid "текущая"
 msgstr "current"
@@ -2606,11 +3456,29 @@ msgstr "current"
 msgid "тест"
 msgstr "test"
 
+msgid "тест «%(title)s»"
+msgstr "test “%(title)s”"
+
 msgid "тестов:"
 msgstr "tests:"
 
 msgid "тесты"
 msgstr "tests"
+
+msgid "учебный план"
+msgstr "study plan"
+
+msgid "факультет"
+msgstr "faculty"
+
+msgid "факультеты"
+msgstr "faculties"
+
+msgid "чётная неделя"
+msgstr "even week"
+
+msgid "эдвайзер"
+msgstr "adviser"
 
 msgid ""
 "это доля верных ответов. При 0,9 и выше вопрос слишком лёгкий, при 0,2 и "

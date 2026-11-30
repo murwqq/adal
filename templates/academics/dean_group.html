@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Группа" %} {{ report.group }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+{% with g=report.group %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% url 'academics:dean' %}">← {% translate "Деканат" %}</a>
+    <h1>{% translate "Группа" %} {{ g }}</h1>
+    <p class="muted">{{ g.program }} · {{ g.program.faculty }} · {% blocktranslate trimmed with n=course %}{{ n }} курс{% endblocktranslate %} · {% translate "эдвайзер" %}: {{ g.curator.short_name|default:"—" }}</p>
+  </div>
+  <div class="sched-nav">
+    {% include "academics/_term_picker.html" %}
+    <a class="btn" href="{% url 'academics:schedule' %}?group={{ g.pk }}">{% translate "Расписание группы" %}</a>
+  </div>
+</div>
+<div class="stats">
+  <div><b>{{ report.rows|length }}</b><span>{% translate "студентов" %}</span></div>
+  <div><b>{{ report.avg|default_if_none:"—" }}</b><span>{% translate "средний балл" %}</span></div>
+  <div><b>{{ report.excellent|length }}</b><span>{% translate "отличников" %}</span></div>
+  <div><b>{{ report.debtors|length }}</b><span>{% translate "должников" %}</span></div>
+</div>
+<section class="sheet">
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "Статус" %}</th><th class="right">{% translate "Средний балл" %}</th><th class="right">GPA</th><th class="right">{% translate "Посещаемость" %}</th><th>{% translate "Задолженности" %}</th></tr></thead>
+    <tbody>
+    {% for r in report.rows %}
+    <tr>
+      <td><a href="{% url 'academics:dean_student' r.student.pk %}">{{ r.student.full_name }}</a><div class="small muted">{{ r.record.record_book }}</div></td>
+      <td>{% if r.record.status == "studying" %}<span class="tag ok">{{ r.record.get_status_display }}</span>{% else %}<span class="tag warn">{{ r.record.get_status_display }}</span>{% endif %}</td>
+      <td class="right num">{{ r.avg|default_if_none:"—" }}</td>
+      <td class="right num">{{ r.gpa|default_if_none:"—" }}</td>
+      <td class="right num">{% if r.attendance is not None %}{{ r.attendance }}%{% else %}—{% endif %}</td>
+      <td class="small">{% if r.debts %}<span class="bad-text">{{ r.debts|join:", " }}</span>{% else %}—{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">{% translate "В группе нет студентов." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="sheet">
+  <h3>{% translate "Дисциплины группы в семестре" %}</h3>
+  {% for o in report.offerings %}
+  <p class="small" style="margin:8px 0"><a href="{% url 'academics:journal_detail' o.pk %}">{{ o.subject }}</a> · {{ o.teacher.short_name }} · {% blocktranslate trimmed with n=o.credits %}{{ n }} кр.{% endblocktranslate %} · <a href="{% url 'academics:grade_sheet' o.pk %}" target="_blank" rel="noopener">{% translate "ведомость" %}</a></p>
+  {% empty %}
+  <p class="muted small">{% translate "Дисциплин нет." %}</p>
+  {% endfor %}
+</section>
+{% endwith %}
+{% endblock %}

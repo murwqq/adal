@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Деканат" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Деканат" %}</h1>
+    <p class="muted">{% if term %}{{ term }}{% else %}{% translate "Семестр ещё не создан." %}{% endif %}</p>
+  </div>
+  <div class="sched-nav">
+    {% include "academics/_term_picker.html" %}
+    <a class="btn" href="{% url 'admin:academics_offering_changelist' %}">{% translate "Настроить семестр" %}</a>
+    {% if user.is_superuser %}<a class="btn btn-quiet" href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div><b>{{ n_students }}</b><span>{% translate "студентов" %}</span></div>
+  <div><b>{{ reports|length }}</b><span>{% translate "групп" %}</span></div>
+  <div><b>{{ offerings|length }}</b><span>{% translate "дисциплин в семестре" %}</span></div>
+  <div><b>{{ debtors|length }}</b><span>{% translate "с задолженностью" %}</span></div>
+</div>
+{% if n_without_group %}<div class="note warning" style="margin-bottom:18px">{% blocktranslate trimmed with n=n_without_group %}Студентов без группы или с группой, которой нет в справочнике: {{ n }}.{% endblocktranslate %}</div>{% endif %}
+
+<section class="sheet">
+  <h2>{% translate "Группы" %}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Группа" %}</th><th>{% translate "Программа" %}</th><th class="right">{% translate "Студентов" %}</th><th class="right">{% translate "Средний балл" %}</th><th class="right">{% translate "Отличников" %}</th><th class="right">{% translate "Должников" %}</th><th>{% translate "Эдвайзер" %}</th></tr></thead>
+    <tbody>
+    {% for rep in reports %}
+    <tr>
+      <td><a href="{% url 'academics:dean_group' rep.group.pk %}{% if term %}?term={{ term.pk }}{% endif %}"><b>{{ rep.group }}</b></a></td>
+      <td class="small">{{ rep.group.program.code }}</td>
+      <td class="right num">{{ rep.rows|length }}</td>
+      <td class="right num">{{ rep.avg|default_if_none:"—" }}</td>
+      <td class="right num">{{ rep.excellent|length }}</td>
+      <td class="right num">{% if rep.debtors %}<span class="tag bad">{{ rep.debtors|length }}</span>{% else %}0{% endif %}</td>
+      <td class="small">{{ rep.group.curator.short_name|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">{% translate "Групп ещё нет. Добавьте их в администрировании." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Задолженности" %}</h2>
+    {% for r in debtors %}
+    <div class="exam-row">
+      <div><h3><a href="{% url 'academics:dean_student' r.student.pk %}">{{ r.student.full_name }}</a></h3>
+        <div class="facts"><span>{{ r.student.group }}</span><span>{{ r.debts|join:", " }}</span></div></div>
+    </div>
+    {% empty %}
+    <p class="muted">{% translate "Задолженностей нет." %}</p>
+    {% endfor %}
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Ведомости семестра" %}</h3>
+    {% for o in offerings %}
+    <p class="small" style="margin:8px 0"><a href="{% url 'academics:journal_detail' o.pk %}">{{ o.subject }}</a> · {{ o.teacher.short_name }} · {% if o.is_closed %}<span class="tag">{% translate "закрыта" %}</span>{% else %}<span class="tag warn">{% translate "открыта" %}</span>{% endif %}</p>
+    {% empty %}
+    <p class="muted small">{% translate "Дисциплин в семестре нет." %}</p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

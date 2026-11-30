@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Учебный план" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Индивидуальный учебный план" %}</h1>
+    <p class="muted">{% if plan %}{{ plan.group.program }}{% else %}{% translate "Ваша группа ещё не привязана к образовательной программе. Обратитесь в деканат." %}{% endif %}</p>
+  </div>
+</div>
+{% include "academics/_student_tabs.html" with tab="plan" %}
+{% if plan %}
+<section class="sheet">
+  <div class="plan-progress">
+    <div class="bar"><i style="width:{% widthratio plan.done plan.total 100 %}%"></i></div>
+    <span>{% blocktranslate trimmed with d=plan.done t=plan.total %}Освоено {{ d }} из {{ t }} кредитов{% endblocktranslate %}</span>
+  </div>
+  {% for semester, items in plan.semesters %}
+  <h3 class="plan-sem">{% blocktranslate trimmed with n=semester %}{{ n }} семестр{% endblocktranslate %}</h3>
+  <div class="table-wrap"><table class="plan-table">
+    <thead><tr><th>{% translate "Дисциплина" %}</th><th>{% translate "Компонент" %}</th><th class="right">{% translate "Кредиты" %}</th><th>{% translate "Контроль" %}</th><th>{% translate "Статус" %}</th></tr></thead>
+    <tbody>
+    {% for x in items %}
+    <tr>
+      <td>{{ x.item.subject }}</td>
+      <td class="small">{{ x.item.get_component_display }}</td>
+      <td class="right num">{{ x.item.credits }}</td>
+      <td class="small">{{ x.item.get_control_display }}</td>
+      <td>{% if x.state == "passed" %}<span class="tag ok">{% translate "сдано" %} · {{ x.enrollment.letter }}</span>{% elif x.state == "current" %}<span class="tag warn">{% translate "изучается" %}</span>{% else %}<span class="tag">{% translate "впереди" %}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% empty %}
+  <p class="muted">{% translate "Учебный план программы ещё не заполнен." %}</p>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

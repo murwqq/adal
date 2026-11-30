@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=18">
-  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=12">
   {% block math %}{% endblock %}
   {% block head %}{% endblock %}
 </head>
@@ -29,11 +29,16 @@
     <nav class="nav" aria-label="{% translate 'Разделы' %}">
       <a href="{% url 'dashboard' %}" {% if path == '/' %}aria-current="page"{% endif %}>{% translate "Главная" %}</a>
       {% if user.is_teacher %}
+      <a href="{% url 'academics:journal' %}" {% if '/journal/' in path or '/lessons/' in path %}aria-current="page"{% endif %}>{% translate "Журнал" %}</a>
+      <a href="{% url 'academics:schedule' %}" {% if '/schedule/' in path %}aria-current="page"{% endif %}>{% translate "Расписание" %}</a>
       <a href="{% url 'exams:question_list' %}" {% if '/bank/' in path %}aria-current="page"{% endif %}>{% translate "Банк вопросов" %}</a>
       <a href="{% url 'exams:exam_list' %}" {% if '/exams/' in path %}aria-current="page"{% endif %}>{% translate "Тесты" %}</a>
+      {% else %}
+      <a href="{% url 'academics:schedule' %}" {% if '/schedule/' in path %}aria-current="page"{% endif %}>{% translate "Расписание" %}</a>
+      <a href="{% url 'academics:my_grades' %}" {% if '/grades/' in path or '/transcript/' in path or '/plan/' in path or '/registration/' in path %}aria-current="page"{% endif %}>{% translate "Успеваемость" %}</a>
+      <a href="{% url 'exams:practice' %}" {% if '/practice/' in path %}aria-current="page"{% endif %}>{% translate "Тренировка" %}</a>
       {% endif %}
-      {% if not user.is_teacher %}<a href="{% url 'exams:practice' %}" {% if '/practice/' in path %}aria-current="page"{% endif %}>{% translate "Тренировка" %}</a>{% endif %}
-      {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
+      {% if user.is_admin %}<a href="{% url 'academics:dean' %}" {% if '/dean/' in path %}aria-current="page"{% endif %}>{% translate "Деканат" %}</a>{% endif %}
     </nav>
     {% endwith %}
     {% endif %}

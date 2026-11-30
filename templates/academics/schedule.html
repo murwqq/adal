@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Расписание" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Расписание" %}{% if title %}: {{ title }}{% endif %}</h1>
+    <p class="muted">{% if term %}{{ term }} · {% if parity == "odd" %}{% translate "нечётная неделя" %}{% else %}{% translate "чётная неделя" %}{% endif %}{% else %}{% translate "Семестр ещё не создан." %}{% endif %}</p>
+  </div>
+  <div class="sched-nav">
+    {% if not user.is_student %}
+    <form method="get" class="term-picker">
+      <label for="grp" class="small muted">{% translate "Группа" %}</label>
+      <select id="grp" name="group" onchange="this.form.submit()"><option value="">{% translate "Мои занятия" %}</option>{% for g in groups %}<option value="{{ g.pk }}" {% if group and g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+    </form>
+    {% endif %}
+    <a class="btn" href="?date={{ prev|date:'Y-m-d' }}{% if group %}&group={{ group.pk }}{% endif %}" aria-label="{% translate 'Предыдущая неделя' %}">←</a>
+    <a class="btn" href="?{% if group %}group={{ group.pk }}{% endif %}">{% translate "Эта неделя" %}</a>
+    <a class="btn" href="?date={{ next|date:'Y-m-d' }}{% if group %}&group={{ group.pk }}{% endif %}" aria-label="{% translate 'Следующая неделя' %}">→</a>
+  </div>
+</div>
+
+<div class="week">
+  {% for d, items in days %}
+  <section class="day sheet{% if d == today %} is-today{% endif %}">
+    <h2 class="day-title">{{ d|date:"l" }} <span>{{ d|date:"j E" }}</span></h2>
+    {% for s in items %}
+    <div class="slot slot-{{ s.kind }}">
+      <div class="slot-time">{{ s.pair }} {% translate "пара" %}<span>{% for k, t in pair_times.items %}{% if k == s.pair %}{{ t.0 }}–{{ t.1 }}{% endif %}{% endfor %}</span></div>
+      <div class="slot-body">
+        <b>{{ s.offering.subject }}</b>
+        <span class="small">{{ s.get_kind_display }}{% if s.room %} · {% translate "ауд." %} {{ s.room }}{% endif %}{% if s.weeks != "all" %} · {{ s.get_weeks_display|lower }}{% endif %}</span>
+        <span class="small muted">{% if user.is_student %}{{ s.offering.teacher.short_name }}{% else %}{% for g in s.offering.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</span>
+      </div>
+    </div>
+    {% empty %}
+    <p class="small muted">{% translate "Занятий нет" %}</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

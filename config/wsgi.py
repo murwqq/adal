@@ -40,6 +40,9 @@ if os.environ.get("VERCEL") and USE_POSTGRES:
                 # Демо-тест для проверки Адал Guard всегда должен быть открыт.
                 from exams.management.commands.seed_demo import ensure_guard_exam
                 ensure_guard_exam()
+                # Журнал, расписание и деканат для демо-групп, если их ещё нет.
+                from academics.demo import ensure_academic_demo
+                ensure_academic_demo()
         finally:
             cursor.execute("SELECT pg_advisory_unlock(20261120)")
     connection.close()

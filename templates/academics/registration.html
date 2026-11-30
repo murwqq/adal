@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Запись на дисциплины" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Запись на дисциплины по выбору" %}</h1>
+    <p class="muted">{% if term %}{{ term }} · {% if term.registration_open %}{% translate "запись открыта" %}{% else %}{% translate "запись закрыта" %}{% endif %}{% else %}{% translate "Семестр ещё не создан." %}{% endif %}</p>
+  </div>
+  {% if term %}<p class="muted">{% blocktranslate trimmed with c=credits l=limit %}Кредитов в семестре: {{ c }} из {{ l }}{% endblocktranslate %}</p>{% endif %}
+</div>
+{% include "academics/_student_tabs.html" with tab="registration" %}
+<section class="sheet">
+  {% for r in rows %}{% with o=r.offering %}
+  <div class="exam-row">
+    <div>
+      <h3>{{ o.subject }}{% if r.enrolled %} <span class="tag ok">{% translate "вы записаны" %}</span>{% endif %}</h3>
+      <div class="facts">
+        <span>{{ o.teacher.short_name }}</span>
+        <span>{% blocktranslate trimmed with n=o.credits %}{{ n }} кредитов{% endblocktranslate %}</span>
+        <span>{{ o.get_control_display }}</span>
+        <span>{% if o.capacity %}{% blocktranslate trimmed with t=r.taken c=o.capacity %}занято мест: {{ t }} из {{ c }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with t=r.taken %}записались: {{ t }}{% endblocktranslate %}{% endif %}</span>
+      </div>
+    </div>
+    {% if term.registration_open %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="offering" value="{{ o.pk }}">
+      {% if r.enrolled %}<button class="btn" name="action" value="drop">{% translate "Отказаться" %}</button>
+      {% elif r.full %}<button class="btn" disabled>{% translate "Мест нет" %}</button>
+      {% else %}<button class="btn btn-primary" name="action" value="enroll">{% translate "Записаться" %}</button>{% endif %}
+    </form>
+    {% endif %}
+  </div>
+  {% endwith %}{% empty %}
+  <p class="muted">{% translate "Для вашей группы в этом семестре нет дисциплин по выбору." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

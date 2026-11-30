@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Экзаменационная ведомость" %}: {{ offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block body_class %}print-page{% endblock %}
+{% block content %}
+<div class="paper">
+  <p class="paper-org">{% translate "Кызылординский университет имени Коркыт Ата" %}</p>
+  <h1 class="paper-title">{% translate "Экзаменационная ведомость" %}</h1>
+  <dl class="paper-facts">
+    <dt>{% translate "Дисциплина" %}</dt><dd>{{ offering.subject }}</dd>
+    <dt>{% translate "Академический период" %}</dt><dd>{{ offering.term }}</dd>
+    <dt>{% translate "Группы" %}</dt><dd>{{ groups|default:"—" }}</dd>
+    <dt>{% translate "Кредиты ECTS" %}</dt><dd>{{ offering.credits }}</dd>
+    <dt>{% translate "Форма контроля" %}</dt><dd>{{ control }}</dd>
+    <dt>{% translate "Преподаватель" %}</dt><dd>{{ offering.teacher.full_name }}</dd>
+  </dl>
+  <table class="paper-table">
+    <thead><tr><th>№</th><th>{% translate "ФИО студента" %}</th><th>{% translate "РК1" %}</th><th>{% translate "РК2" %}</th><th>{% translate "РД" %}</th><th>{% translate "Экзамен" %}</th><th>{% translate "Итог" %}</th><th>{% translate "Буква" %}</th><th>{% translate "Баллы" %}</th><th>{% translate "Оценка" %}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}{% with mark=r.mark %}
+    <tr><td>{{ forloop.counter }}</td><td class="left">{{ r.student.full_name }}</td>
+      <td>{{ r.rk1|default_if_none:"" }}</td><td>{{ r.rk2|default_if_none:"" }}</td><td>{{ r.rd|default_if_none:"" }}</td>
+      <td>{% if r.admission.0 is False %}{% translate "н/д" %}{% else %}{{ r.exam|default_if_none:"" }}{% endif %}</td>
+      <td>{{ r.total|default_if_none:"" }}</td><td>{{ mark.0 }}</td><td>{{ mark.1|default_if_none:"" }}</td><td class="left">{{ mark.2 }}</td></tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  <div class="paper-sign">
+    <p>{% translate "Преподаватель" %} ____________________ {{ offering.teacher.short_name }}</p>
+    <p>{% translate "Декан" %} ____________________</p>
+    <p class="small">{% blocktranslate trimmed with d=now|date:"d.m.Y" %}Сформировано в Адал {{ d }}{% endblocktranslate %}{% if offering.is_closed %} · {% blocktranslate trimmed with d=offering.closed_at|date:"d.m.Y" %}ведомость закрыта {{ d }}{% endblocktranslate %}{% else %} · {% translate "ведомость не закрыта, итоги предварительные" %}{% endif %}</p>
+  </div>
+  <p class="no-print"><button class="btn btn-primary" onclick="window.print()">{% translate "Печать" %}</button></p>
+</div>
+{% endblock %}

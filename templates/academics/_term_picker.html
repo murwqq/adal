@@ -1,0 +1,5 @@
+{% load i18n %}{% if terms|length > 1 %}<form method="get" class="term-picker">
+  <label for="term-sel" class="small muted">{% translate "Семестр" %}</label>
+  <select id="term-sel" name="term" onchange="this.form.submit()">{% for t in terms %}<option value="{{ t.pk }}" {% if t.pk == term.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <noscript><button class="btn" type="submit">{% translate "Показать" %}</button></noscript>
+</form>{% endif %}

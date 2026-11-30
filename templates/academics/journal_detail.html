@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Журнал" %}: {{ offering.subject }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+{% include "academics/_offering_head.html" with tab="grades" %}
+
+<div class="note" style="margin-bottom:18px">{% blocktranslate trimmed %}Рейтинг допуска (РД) — среднее РК1 и РК2. Итог = 60 % РД + 40 % экзамена. Для допуска нужно не меньше 50 за каждый РК и не больше 20 % пропусков, для сдачи — не меньше 50 на экзамене.{% endblocktranslate %}</div>
+
+<form method="post" class="sheet journal-form">
+  {% csrf_token %}
+  <div class="table-wrap"><table class="journal">
+    <thead><tr>
+      <th>{% translate "Студент" %}</th>
+      <th class="right">{% translate "РК1" %}</th>
+      <th class="right">{% translate "РК2" %}</th>
+      <th class="right">{% translate "РД" %}</th>
+      <th class="right">{% translate "Экзамен" %}</th>
+      <th class="right">{% translate "Итог" %}</th>
+      <th>{% translate "Оценка" %}</th>
+      <th class="right">{% translate "Посещаемость" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+    {% with e=r.enrollment adm=r.admission mark=r.mark %}
+    <tr>
+      <td>{{ r.student.full_name }}<div class="small muted">{{ r.student.group }}{% if e.chosen %} · {% translate "записался сам" %}{% endif %}</div></td>
+      <td class="right"><input class="g-in{% if r.rk1 is not None and r.rk1 < pass %} low{% endif %}" name="g-{{ e.pk }}-rk1" value="{{ r.rk1|default_if_none:'' }}" inputmode="numeric" maxlength="3" aria-label="{% translate 'РК1' %}: {{ r.student.short_name }}" {% if offering.is_closed %}disabled{% endif %}>{% if r.sources.rk1 %}<span class="g-src" title="{% translate 'Из теста' %} «{{ r.sources.rk1.title }}»">T</span>{% endif %}</td>
+      <td class="right"><input class="g-in{% if r.rk2 is not None and r.rk2 < pass %} low{% endif %}" name="g-{{ e.pk }}-rk2" value="{{ r.rk2|default_if_none:'' }}" inputmode="numeric" maxlength="3" aria-label="{% translate 'РК2' %}: {{ r.student.short_name }}" {% if offering.is_closed %}disabled{% endif %}>{% if r.sources.rk2 %}<span class="g-src" title="{% translate 'Из теста' %} «{{ r.sources.rk2.title }}»">T</span>{% endif %}</td>
+      <td class="right num"><b>{{ r.rd|default_if_none:"—" }}</b>{% if adm.0 is False %}<div class="small bad-text">{% translate "нет допуска" %}: {{ adm.1 }}</div>{% endif %}</td>
+      <td class="right"><input class="g-in{% if r.exam is not None and r.exam < pass %} low{% endif %}" name="g-{{ e.pk }}-exam" value="{{ r.exam|default_if_none:'' }}" inputmode="numeric" maxlength="3" aria-label="{% translate 'Экзамен' %}: {{ r.student.short_name }}" {% if offering.is_closed or adm.0 is False %}disabled{% endif %}>{% if r.sources.exam %}<span class="g-src" title="{% translate 'Из теста' %} «{{ r.sources.exam.title }}»">T</span>{% endif %}</td>
+      <td class="right num"><b>{{ r.total|default_if_none:"—" }}</b></td>
+      <td>{% if mark %}<span class="letter l-{{ mark.0|slugify }}">{{ mark.0 }}</span> <span class="small muted">{{ mark.2 }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="right num">{% if r.attendance_pct is not None %}<span class="{% if r.absence_share > 0.2 %}bad-text{% endif %}">{{ r.attendance_pct }}%</span><div class="small muted">{% blocktranslate trimmed with a=r.absent n=r.lessons %}пропусков {{ a }} из {{ n }}{% endblocktranslate %}</div>{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+    {% endwith %}
+    {% empty %}
+    <tr><td colspan="8" class="muted">{% translate "В ведомости пока нет студентов." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if not offering.is_closed and rows %}
+  <div class="journal-actions">
+    <button class="btn btn-primary" type="submit" name="action" value="save">{% translate "Сохранить оценки" %}</button>
+    <span class="small muted">{% translate "Пустая клетка значит, что оценки нет. Каждое изменение попадает в историю." %}</span>
+  </div>
+  {% endif %}
+</form>
+
+<div class="cols">
+  {% if not offering.is_closed %}
+  <section class="sheet">
+    <h3>{% translate "Взять оценки из теста Адала" %}</h3>
+    {% if exams %}
+    <form method="post" class="inline-form">
+      {% csrf_token %}<input type="hidden" name="action" value="import">
+      <div class="field"><label for="imp-exam">{% translate "Тест" %}</label>
+        <select id="imp-exam" name="exam">{% for x in exams %}<option value="{{ x.pk }}">{{ x.title }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="imp-col">{% translate "В колонку" %}</label>
+        <select id="imp-col" name="column">{% for v, l in columns %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn" type="submit">{% translate "Перенести" %}</button>
+    </form>
+    <p class="small muted">{% translate "Берётся лучший результат каждого студента в процентах. Студенты без попытки остаются как были." %}</p>
+    {% else %}
+    <p class="muted small">{% translate "По этой дисциплине у вас ещё нет тестов." %}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+  <aside class="sheet">
+    <h3>{% translate "Ведомость" %}</h3>
+    {% if offering.is_closed %}
+    <p class="small">{% blocktranslate trimmed with d=offering.closed_at|date:"d.m.Y H:i" %}Закрыта {{ d }}. Итоги ушли в транскрипты студентов.{% endblocktranslate %}</p>
+    {% if user.is_admin %}<form method="post" data-confirm="{% translate 'Открыть ведомость для правок? Итоги уберутся из транскриптов до повторного закрытия.' %}">{% csrf_token %}<button class="btn" name="action" value="reopen">{% translate "Открыть для правок" %}</button></form>{% endif %}
+    {% else %}
+    <p class="small muted">{% translate "Закройте ведомость, когда у всех есть итог. После этого оценки попадут в транскрипт и менять их сможет только деканат." %}</p>
+    <form method="post" data-confirm="{% translate 'Закрыть ведомость? Оценки нельзя будет изменить без деканата.' %}">{% csrf_token %}<button class="btn btn-primary" name="action" value="close">{% translate "Закрыть ведомость" %}</button></form>
+    {% if not offering.is_elective %}<form method="post" style="margin-top:10px">{% csrf_token %}<button class="btn btn-quiet" name="action" value="sync">{% translate "Добавить новых студентов из групп" %}</button></form>{% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

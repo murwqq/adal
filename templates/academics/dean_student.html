@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ student.short_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{% if group %}{% url 'academics:dean_group' group.pk %}{% else %}{% url 'academics:dean' %}{% endif %}">← {% if group %}{{ group }}{% else %}{% translate "Деканат" %}{% endif %}</a>
+    <h1>{{ student.full_name }}</h1>
+    <p class="muted">{{ student.masked_iin }} · {{ student.group|default:"—" }}{% if group %} · {{ group.program }}{% endif %}</p>
+  </div>
+  <a class="btn" href="{% url 'academics:dean_transcript' student.pk %}">{% translate "Транскрипт" %}</a>
+</div>
+<div class="stats">
+  <div><b>{{ data.gpa|default_if_none:"—" }}</b><span>GPA</span></div>
+  <div><b>{{ data.credits }}</b><span>{% translate "освоено кредитов" %}</span></div>
+  <div><b>{{ data.debts|length }}</b><span>{% translate "задолженностей" %}</span></div>
+  <div><b>{{ current|length }}</b><span>{% translate "дисциплин в семестре" %}</span></div>
+</div>
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Текущий семестр" %}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{% translate "Дисциплина" %}</th><th class="right">{% translate "РК1" %}</th><th class="right">{% translate "РК2" %}</th><th class="right">{% translate "Экзамен" %}</th><th class="right">{% translate "Итог" %}</th><th class="right">{% translate "Посещаемость" %}</th></tr></thead>
+      <tbody>
+      {% for r in current %}
+      <tr><td>{{ r.enrollment.offering.subject }}</td><td class="right num">{{ r.rk1|default_if_none:"—" }}</td><td class="right num">{{ r.rk2|default_if_none:"—" }}</td><td class="right num">{{ r.exam|default_if_none:"—" }}</td><td class="right num"><b>{{ r.total|default_if_none:"—" }}</b></td><td class="right num">{% if r.attendance_pct is not None %}{{ r.attendance_pct }}%{% else %}—{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="6" class="muted">{% translate "Дисциплин нет." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <aside class="sheet">
+    <h3>{% translate "Карточка студента" %}</h3>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

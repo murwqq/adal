@@ -1,0 +1,6 @@
+{% load i18n %}<nav class="nav study-tabs" aria-label="{% translate 'Учёба' %}">
+  <a href="{% url 'academics:my_grades' %}" {% if tab == "grades" %}aria-current="page"{% endif %}>{% translate "Оценки семестра" %}</a>
+  <a href="{% url 'academics:transcript' %}" {% if tab == "transcript" %}aria-current="page"{% endif %}>{% translate "Транскрипт" %}</a>
+  <a href="{% url 'academics:study_plan' %}" {% if tab == "plan" %}aria-current="page"{% endif %}>{% translate "Учебный план" %}</a>
+  <a href="{% url 'academics:registration' %}" {% if tab == "registration" %}aria-current="page"{% endif %}>{% translate "Запись на дисциплины" %}</a>
+</nav>

@@ -28,7 +28,9 @@ class AttemptAdmin(admin.ModelAdmin):
     list_filter = ["status", "exam"]
 
 
-admin.site.register(Subject)
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+    search_fields = ["name"]
 admin.site.register(Violation)
 
 
