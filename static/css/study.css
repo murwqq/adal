@@ -115,3 +115,6 @@ table.journal td, table.journal th { vertical-align: middle; }
 .sheet-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 @media (max-width: 720px) { .slot-form { grid-template-columns: 1fr; } }
 .field-label { display: block; font-weight: 600; margin-bottom: 6px; }
+
+.alert-box { border: 2px solid var(--danger); }
+.alert-box h2 { color: var(--danger); }

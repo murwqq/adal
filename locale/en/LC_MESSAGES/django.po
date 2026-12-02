@@ -12,6 +12,9 @@ msgstr " of "
 msgid "%(duration_minutes)s мин"
 msgstr "%(duration_minutes)s min"
 
+msgid "%(n)s изменений за сутки"
+msgstr "%(n)s changes in a day"
+
 msgid "%(n)s кр."
 msgstr "%(n)s cr."
 
@@ -103,6 +106,9 @@ msgstr ""
 
 msgid "GPA за семестр"
 msgstr "Semester GPA"
+
+msgid "IP-адрес"
+msgstr "IP address"
 
 msgid "JPG, PNG или WebP до 5 МБ. Фото обрежется до квадрата."
 msgstr "JPG, PNG or WebP up to 5 MB. The photo is cropped to a square."
@@ -382,6 +388,9 @@ msgstr "Enter a clear name: at least two letters or digits"
 
 msgid "Введите символы с картинки"
 msgstr "Enter the characters from the image"
+
+msgid "Ведомостей"
+msgstr "Grade sheets"
 
 msgid "Ведомости семестра"
 msgstr "Semester grade sheets"
@@ -1188,6 +1197,9 @@ msgstr "From test"
 
 msgid "Из теста перенесено оценок: %(n)s. Без попытки: %(m)s."
 msgstr "Grades copied from the test: %(n)s. Without an attempt: %(m)s."
+
+msgid "Изменений"
+msgstr "Changes"
 
 msgid "Изменить"
 msgstr "Edit"
@@ -2137,6 +2149,9 @@ msgstr "There are no answers to this question yet."
 msgid "Поддерживаются файлы .docx и .txt"
 msgstr ".docx and .txt files are supported"
 
+msgid "Подозрительные изменения оценок за сутки"
+msgstr "Suspicious grade changes in the last day"
+
 msgid "Подробнее"
 msgstr "Details"
 
@@ -2258,6 +2273,9 @@ msgstr "Admission"
 
 msgid "Похожие неверные ответы"
 msgstr "Similar wrong answers"
+
+msgid "Почему"
+msgstr "Why"
 
 msgid "Почему так? Спросить наставника"
 msgstr "Why? Ask the mentor"
@@ -2918,6 +2936,16 @@ msgid ""
 msgstr ""
 "The timer runs on the server: closing the page won't “stop the clock”. Your "
 "answer is saved as soon as you pick it."
+
+msgid ""
+"Так выглядит взлом журнала: массовые правки, много «100», правки в чужих "
+"ведомостях или с разных адресов. Проверьте историю изменений. Если это не "
+"преподаватель, смените ему пароль и откатите оценки по истории."
+msgstr ""
+"This is what a gradebook break-in looks like: mass edits, many 100s, edits "
+"in other teachers' sheets or from different addresses. Check the change "
+"history. If it was not the teacher, change their password and roll grades "
+"back using the history."
 
 msgid "Так увидит студент"
 msgstr "What the student sees"
@@ -3689,6 +3717,15 @@ msgstr "user"
 
 msgid "посещаемость"
 msgstr "attendance"
+
+msgid "поставлено «100»: %(n)s"
+msgstr "100s set: %(n)s"
+
+msgid "правки в чужих ведомостях: %(n)s"
+msgstr "edits in other teachers' sheets: %(n)s"
+
+msgid "правки с %(n)s разных IP"
+msgstr "edits from %(n)s different IPs"
 
 msgid "пропусков %(a)s из %(n)s"
 msgstr "%(a)s of %(n)s missed"

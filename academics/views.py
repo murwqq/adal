@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import User
 from exams.models import Exam
-from exams.views import teacher_required
+from exams.views import client_ip, teacher_required
 
 from . import services
 from .forms import LessonForm, RecordForm
@@ -81,7 +81,7 @@ def journal_detail(request, pk):
                             continue
                         try:
                             changed += services.set_grade(e, col, request.POST[key].strip(), by=request.user,
-                                                          source=_("вручную"))
+                                                          source=_("вручную"), ip=client_ip(request))
                         except StudyError:
                             bad.append(f"{e.student.short_name} ({Grade.Column(col).label})")
                 messages.success(request, _("Сохранено. Изменено оценок: %(n)s") % {"n": changed})
@@ -92,7 +92,8 @@ def journal_detail(request, pk):
                 exam = get_object_or_404(Exam, pk=request.POST.get("exam"), subject=offering.subject)
                 if exam.author_id != request.user.id and not request.user.is_admin:
                     raise PermissionDenied
-                done, missing = services.import_exam(offering, request.POST.get("column"), exam, by=request.user)
+                done, missing = services.import_exam(offering, request.POST.get("column"), exam, by=request.user,
+                                                     ip=client_ip(request))
                 messages.success(request, _("Из теста перенесено оценок: %(n)s. Без попытки: %(m)s.") % {
                     "n": done, "m": missing})
             elif action == "close":
@@ -300,6 +301,7 @@ def dean(request):
         "term": term, "terms": terms, "reports": reports, "n_students": students.count(),
         "n_without_group": students.exclude(group__in=[g.name for g in groups]).count(),
         "statuses": statuses, "debtors": [r for rep in reports for r in rep["debtors"]],
+        "alerts": services.grade_alerts(),
         "offerings": Offering.objects.filter(term=term).select_related("subject", "teacher")
         .annotate(n=Count("enrollments")).order_by("subject__name")})
 

@@ -33,7 +33,10 @@ if os.environ.get("VERCEL") and USE_POSTGRES:
         cursor.execute("SELECT pg_advisory_lock(20261120)")
         try:
             call_command("migrate", interactive=False, verbosity=0)
+            # Таблица общего кэша (счётчик неудачных входов); если она есть, команда ничего не делает.
+            call_command("createcachetable", verbosity=0)
             from accounts.models import User
+            from exams.management.commands.seed_demo import secure_public_demo
             if not User.objects.exists():
                 call_command("seed_demo", verbosity=0)
             else:
@@ -46,6 +49,7 @@ if os.environ.get("VERCEL") and USE_POSTGRES:
                 # Дополнительные демо-студенты и преподаватели, если их ещё нет.
                 from exams.management.commands.seed_demo import ensure_extra_users
                 ensure_extra_users()
+            secure_public_demo()
         finally:
             cursor.execute("SELECT pg_advisory_unlock(20261120)")
     connection.close()

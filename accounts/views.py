@@ -17,12 +17,18 @@ from . import captcha
 from . import stats
 from .forms import AvatarForm, LoginForm, ProfileForm, RegistrationForm
 
-MAX_FAILED_LOGINS = 5
+MAX_FAILED_LOGINS = 5          # на один ИИН
+MAX_FAILED_PER_IP = 40         # с одного адреса: в компьютерном классе один адрес на всех
 LOCKOUT_SECONDS = 10 * 60
 
 
 def _fail_key(iin: str) -> str:
     return f"login-fail:{iin}"
+
+
+def _ip_key(request) -> str:
+    from exams.views import client_ip
+    return f"login-fail-ip:{client_ip(request)}"
 
 
 @never_cache
@@ -33,12 +39,14 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         iin = form.cleaned_data["iin"].strip()
         failures = cache.get(_fail_key(iin), 0)
-        if failures >= MAX_FAILED_LOGINS:
+        ip_failures = cache.get(_ip_key(request), 0)
+        if failures >= MAX_FAILED_LOGINS or ip_failures >= MAX_FAILED_PER_IP:
             form.add_error(None, _("Слишком много неудачных попыток. Подождите 10 минут."))
         else:
             user = authenticate(request, iin=iin, password=form.cleaned_data["password"])
             if user is None:
                 cache.set(_fail_key(iin), failures + 1, LOCKOUT_SECONDS)
+                cache.set(_ip_key(request), ip_failures + 1, LOCKOUT_SECONDS)
                 form.add_error(None, _("Неверный ИИН или пароль"))
             else:
                 cache.delete(_fail_key(iin))

@@ -40,6 +40,15 @@ def teacher_required(view):
 
 
 def client_ip(request) -> str | None:
+    """IP студента. На Vercel запрос приходит через их прокси: настоящий адрес клиента
+    Vercel кладёт в X-Real-IP и X-Forwarded-For сам и перезаписывает подделанные значения.
+    Вне Vercel этим заголовкам не верим: их может подставить кто угодно."""
+    from django.conf import settings
+    if getattr(settings, "ON_VERCEL", False):
+        forwarded = request.META.get("HTTP_X_REAL_IP") or request.META.get("HTTP_X_FORWARDED_FOR", "")
+        ip = forwarded.split(",")[0].strip()
+        if ip:
+            return ip
     return request.META.get("REMOTE_ADDR")
 
 

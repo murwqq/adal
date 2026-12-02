@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "Группы" %}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=3">{% endblock %}
 {% block content %}
 {% include "academics/setup/_head.html" %}
 <div class="cols">
@@ -22,7 +22,7 @@
     <p class="small muted">{% translate "У них пустая группа или группа, которой нет в списке. Откройте нужную группу и добавьте их по ИИН." %}</p>
     <div class="table-wrap"><table>
       <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "ИИН" %}</th><th>{% translate "Группа в профиле" %}</th></tr></thead>
-      <tbody>{% for s in orphans %}<tr><td>{{ s.full_name }}</td><td class="num">{{ s.iin }}</td><td>{{ s.group|default:"—" }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for s in orphans %}<tr><td>{{ s.full_name }}</td><td class="num">{{ s.masked_iin }}</td><td>{{ s.group|default:"—" }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}
   </section>

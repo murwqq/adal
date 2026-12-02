@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "Деканат" %}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=3">{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
@@ -14,6 +14,24 @@
     {% if user.is_superuser %}<a class="btn btn-quiet" href="{% url 'admin:index' %}">{% translate "Администрирование" %}</a>{% endif %}
   </div>
 </div>
+
+{% if alerts %}
+<section class="sheet alert-box" role="alert">
+  <h2>{% translate "Подозрительные изменения оценок за сутки" %}</h2>
+  <p class="small">{% translate "Так выглядит взлом журнала: массовые правки, много «100», правки в чужих ведомостях или с разных адресов. Проверьте историю изменений. Если это не преподаватель, смените ему пароль и откатите оценки по истории." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Кто" %}</th><th>{% translate "Почему" %}</th><th class="right">{% translate "Изменений" %}</th><th class="right">{% translate "Ведомостей" %}</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for a in alerts %}
+    <tr><td><b>{{ a.author.full_name|default:"—" }}</b><div class="small muted">{{ a.author.get_role_display }}</div></td>
+      <td class="small bad-text">{{ a.reasons|join:"; " }}</td>
+      <td class="right num">{{ a.count }}</td><td class="right num">{{ a.n_offerings }}</td>
+      <td class="small num">{{ a.ips|join:", "|default:"—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
 
 <div class="stats">
   <div><b>{{ n_students }}</b><span>{% translate "студентов" %}</span></div>

@@ -226,6 +226,7 @@ class GradeChange(models.Model):
     new = models.PositiveSmallIntegerField(null=True, blank=True)
     source = models.CharField(max_length=120, blank=True)
     author = models.ForeignKey(USER, on_delete=models.SET_NULL, null=True, related_name="+")
+    ip = models.GenericIPAddressField(_("IP-адрес"), null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

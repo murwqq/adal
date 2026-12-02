@@ -120,6 +120,19 @@ def ensure_extra_users() -> int:
     return len(created) + len(new_students)
 
 
+def secure_public_demo() -> None:
+    """Пароль демо-администратора опубликован в README, поэтому на открытом сайте у него
+    роль деканата без доступа к администрированию Django (там видны полные данные всех
+    пользователей и можно менять пароли). Настоящие суперпользователи задаются переменной
+    окружения ADAL_SUPERUSERS: ИИН через запятую, их пароли нигде не публикуются."""
+    import os
+    User.objects.filter(iin=demo_iin("8001013", 1)).update(
+        is_superuser=False, is_staff=False, role=User.Role.ADMIN)
+    owners = [i.strip() for i in os.environ.get("ADAL_SUPERUSERS", "").split(",") if i.strip()]
+    if owners:
+        User.objects.filter(iin__in=owners).update(is_superuser=True, is_staff=True, role=User.Role.ADMIN)
+
+
 GUARD_EXAM_CODE = "GUARD"
 GUARD_EXAM_DAYS = 180
 

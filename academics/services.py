@@ -165,7 +165,7 @@ def can_edit(user, offering: Offering) -> bool:
 
 
 @transaction.atomic
-def set_grade(enrollment: Enrollment, column: str, value, *, by, exam=None, source="") -> bool:
+def set_grade(enrollment: Enrollment, column: str, value, *, by, exam=None, source="", ip=None) -> bool:
     """Ставит или стирает оценку. Возвращает True, если что-то изменилось."""
     if enrollment.offering.is_closed:
         raise StudyError(_("Ведомость закрыта: оценки менять нельзя"))
@@ -193,7 +193,7 @@ def set_grade(enrollment: Enrollment, column: str, value, *, by, exam=None, sour
             defaults={"value": value, "exam": exam, "updated_by": by, "updated_at": timezone.now()})
     if old != value:
         GradeChange.objects.create(enrollment=enrollment, column=column, old=old, new=value,
-                                   source=source, author=by)
+                                   source=source, author=by, ip=ip)
     return True
 
 
@@ -209,7 +209,7 @@ def exam_percent(exam, student) -> int | None:
     return best
 
 
-def import_exam(offering: Offering, column: str, exam, *, by) -> tuple[int, int]:
+def import_exam(offering: Offering, column: str, exam, *, by, ip=None) -> tuple[int, int]:
     """Переносит результаты теста Адала в колонку журнала.
     Возвращает (сколько оценок поставлено, у скольких студентов нет попытки)."""
     if exam.subject_id != offering.subject_id:
@@ -221,7 +221,7 @@ def import_exam(offering: Offering, column: str, exam, *, by) -> tuple[int, int]
         if pct is None:
             missing += 1
             continue
-        if set_grade(e, column, pct, by=by, exam=exam, source=source):
+        if set_grade(e, column, pct, by=by, exam=exam, source=source, ip=ip):
             done += 1
     return done, missing
 
@@ -568,3 +568,48 @@ def offerings_from_plan(group: StudyGroup, term: Term, teachers: dict) -> int:
         offering.groups.add(group)
         sync_enrollments(offering)
     return created
+
+
+# ---------- Защита журнала от массовой подмены оценок ----------
+
+ALERT_WINDOW_HOURS = 24
+ALERT_MASS_CHANGES = 40     # столько изменений одним человеком за сутки уже необычно
+ALERT_MAX_SCORES = 10       # и столько «100» подряд, если это больше половины его правок
+
+
+def grade_alerts(now=None) -> list[dict]:
+    """Подозрительная активность в журналах за последние сутки: массовые правки одним
+    пользователем, много «100», правки с нескольких IP или в чужих ведомостях.
+    Именно так выглядел взлом Platonus в декабре 2026: у студентов вдруг стояли «100» по всем
+    предметам. Здесь деканат видит такое сразу, с автором, адресом и списком правок."""
+    from collections import defaultdict
+    now = now or timezone.now()
+    since = now - timedelta(hours=ALERT_WINDOW_HOURS)
+    stats = defaultdict(lambda: {"count": 0, "max": 0, "ips": set(), "foreign": 0, "offerings": set(),
+                                 "author": None})
+    for c in GradeChange.objects.filter(created_at__gte=since).exclude(source="демо").select_related(
+            "author", "enrollment__offering"):
+        row = stats[c.author_id]
+        row["author"] = c.author
+        row["count"] += 1
+        row["max"] += 1 if c.new == 100 else 0
+        if c.ip:
+            row["ips"].add(c.ip)
+        row["offerings"].add(c.enrollment.offering_id)
+        if c.author is not None and not c.author.is_admin and c.enrollment.offering.teacher_id != c.author_id:
+            row["foreign"] += 1
+    alerts = []
+    for row in stats.values():
+        reasons = []
+        if row["count"] >= ALERT_MASS_CHANGES:
+            reasons.append(_("%(n)s изменений за сутки") % {"n": row["count"]})
+        if row["max"] >= ALERT_MAX_SCORES and row["max"] * 2 >= row["count"]:
+            reasons.append(_("поставлено «100»: %(n)s") % {"n": row["max"]})
+        if row["foreign"]:
+            reasons.append(_("правки в чужих ведомостях: %(n)s") % {"n": row["foreign"]})
+        if len(row["ips"]) >= 3:
+            reasons.append(_("правки с %(n)s разных IP") % {"n": len(row["ips"])})
+        if reasons:
+            alerts.append({**row, "reasons": reasons, "ips": sorted(row["ips"]),
+                           "n_offerings": len(row["offerings"])})
+    return sorted(alerts, key=lambda a: -a["count"])

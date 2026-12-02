@@ -19,8 +19,6 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,test
 if ON_VERCEL:
     ALLOWED_HOSTS += [".vercel.app"]
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    # Несколько экземпляров функции не делят файловую систему — сессию храним в cookie.
-    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -45,6 +43,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    "accounts.middleware.SecurityHeadersMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -95,6 +95,22 @@ DATABASES = {
     }
 }
 
+# Сессии хранятся на сервере, в базе: после «Выйти» украденная cookie больше не работает,
+# а ответ капчи не виден в браузере. Только в демо-режиме без базы (Vercel без DATABASE_URL)
+# остаётся подписанная cookie, потому что у экземпляров функции нет общего хранилища.
+if ON_VERCEL and not DATABASE_URL:
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+else:
+    SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_AGE = 12 * 60 * 60  # 12 часов: учебный день, а не две недели
+
+# Счётчик неудачных входов общий для всех экземпляров сервера: он лежит в базе.
+# Иначе на Vercel каждый новый экземпляр начинал бы счёт с нуля.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "adal_cache"}
+    if DATABASE_URL else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+}
+
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
@@ -130,5 +146,31 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = not DEBUG
 X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+if not DEBUG:
+    # Браузер год ходит на сайт только по HTTPS, даже если набрать http://.
+    SECURE_HSTS_SECONDS = 365 * 24 * 60 * 60
+    SECURE_SSL_REDIRECT = ON_VERCEL
+
+# Политика безопасности контента: скрипты, стили и шрифты только с сайта и двух CDN,
+# страницу нельзя встроить в чужой сайт, формы отправляются только на Адал.
+# Встроенные скрипты шаблонов пока разрешены ('unsafe-inline'), но внешний чужой
+# скрипт браузер не загрузит, и украденные данные некуда отправить (connect-src 'self').
+SECURE_CSP = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+    "style-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
+    "font-src": ["'self'", "data:", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
+    "img-src": ["'self'", "data:", "blob:"],
+    "connect-src": ["'self'"],
+    "frame-ancestors": ["'none'"],
+    "form-action": ["'self'"],
+    "base-uri": ["'self'"],
+    "object-src": ["'none'"],
+}
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
