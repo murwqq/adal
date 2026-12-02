@@ -34,7 +34,8 @@
         <select id="r-o" name="sort">{% for s in sorts %}<option value="{{ s.key }}" {% if params.sort == s.key %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select></div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-primary" type="submit">{% translate "Показать" %}</button>
-        <button class="btn" type="submit" name="export" value="csv">{% translate "Скачать CSV" %}</button>
+        <button class="btn" type="submit" name="export" value="xlsx">{% translate "Скачать Excel" %}</button>
+        <button class="btn btn-quiet" type="submit" name="export" value="csv">CSV</button>
       </div>
       <label class="check small" style="grid-column:1/-1"><input type="checkbox" name="flagged" value="1" {% if params.flagged %}checked{% endif %}> {% translate "Только с нарушениями" %}</label>
     </form>

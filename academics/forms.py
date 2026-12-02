@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from accounts.models import User
 from exams.models import Subject
 
-from .models import (Faculty, Lesson, LessonKind, Offering, PlanItem, Program, ScheduleSlot,
+from .models import (Department, Faculty, Lesson, LessonKind, Offering, PlanItem, Program, ScheduleSlot,
                      StudentRecord, StudyGroup, Term)
 
 
@@ -43,9 +43,24 @@ class LessonForm(forms.Form):
 
 
 class RecordForm(DashMixin, forms.ModelForm):
+    extra_time_percent = forms.IntegerField(
+        label=_("Дополнительное время на тестах, %"), min_value=0, max_value=300, required=False,
+        help_text=_("Например, 50: в полтора раза больше времени на каждом тесте. 0 — без особых условий"))
+
     class Meta:
         model = StudentRecord
         fields = ["status", "record_book", "funding", "note"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["extra_time_percent"].initial = self.instance.student.extra_time_percent
+
+    def save(self, commit=True):
+        record = super().save(commit)
+        student = record.student
+        student.extra_time_percent = self.cleaned_data.get("extra_time_percent") or 0
+        student.save(update_fields=["extra_time_percent"])
+        return record
 
 
 # ---------- Настройка учебного процесса (деканат) ----------
@@ -198,6 +213,28 @@ class SlotForm(DashMixin, forms.ModelForm):
         model = ScheduleSlot
         fields = ["weekday", "pair", "kind", "room", "weeks"]
         widgets = {"pair": forms.Select(choices=[(i, str(i)) for i in range(1, 8)])}
+
+
+class TeacherCheckboxes(forms.ModelMultipleChoiceField):
+    widget = forms.CheckboxSelectMultiple
+
+    def label_from_instance(self, obj):
+        return obj.full_name
+
+
+class DepartmentForm(DashMixin, forms.ModelForm):
+    head = TeacherChoice(queryset=User.objects.none(), required=False, label=_("Заведующий кафедрой"))
+    teachers = TeacherCheckboxes(queryset=User.objects.none(), required=False, label=_("Преподаватели"))
+
+    class Meta:
+        model = Department
+        fields = ["name", "faculty", "head", "teachers"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["head"].queryset = teachers()
+        self.fields["teachers"].queryset = teachers()
+        dash_blanks(self)
 
 
 __all__ = ["LessonForm", "RecordForm", "Lesson"]

@@ -76,6 +76,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     birth_date = models.DateField(_("Дата рождения"), null=True, blank=True)
 
     avatar = models.ImageField(_("Фото профиля"), upload_to="avatars/", blank=True)
+    # Особые условия: дополнительное время на тестах в процентах (WCAG 2.2.1, справка студента).
+    extra_time_percent = models.PositiveSmallIntegerField(
+        _("Дополнительное время на тестах, %"), default=0,
+        help_text=_("Например, 50: студент получит в полтора раза больше времени на каждом тесте"))
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

@@ -43,6 +43,9 @@ class QuestionForm(forms.Form):
     correct_many = forms.TypedMultipleChoiceField(
         label=_("Верные ответы"), coerce=int, required=False,
         choices=[(i, str(i)) for i in range(MAX_CHOICES)])
+    numeric_answer = forms.CharField(label=_("Верный ответ (число)"), required=False, max_length=40)
+    numeric_tolerance = forms.CharField(label=_("Допуск"), required=False, max_length=40,
+                                        help_text=_("На сколько ответ может отличаться. 0 — только точное число"))
 
     def __init__(self, *args, question=None, exam=None, keep=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -55,13 +58,19 @@ class QuestionForm(forms.Form):
                     self.initial[name] = keep.get(name)
         for i in range(MAX_CHOICES):
             self.fields[f"choice_{i}"] = forms.CharField(
-                label=_("Вариант %(n)s") % {"n": i + 1}, required=i < 2, max_length=1000)
+                label=_("Вариант %(n)s") % {"n": i + 1}, required=False, max_length=1000)
+            self.fields[f"match_{i}"] = forms.CharField(
+                label=_("Пара для варианта %(n)s") % {"n": i + 1}, required=False, max_length=1000)
         if question is not None and not self.is_bound:
             self.initial.update(subject=question.subject_id, topic=question.topic,
                                 difficulty=question.difficulty, text=question.text, kind=question.kind)
             many = []
+            if question.numeric_answer is not None:
+                self.initial["numeric_answer"] = format(question.numeric_answer.normalize(), "f")
+                self.initial["numeric_tolerance"] = format(question.numeric_tolerance.normalize(), "f")
             for i, choice in enumerate(question.choices.all()[:MAX_CHOICES]):
                 self.initial[f"choice_{i}"] = choice.text
+                self.initial[f"match_{i}"] = choice.match
                 if choice.is_correct:
                     self.initial["correct"] = i
                     many.append(i)
@@ -69,7 +78,20 @@ class QuestionForm(forms.Form):
 
     @property
     def choice_rows(self):
-        return [(i, self[f"choice_{i}"]) for i in range(MAX_CHOICES)]
+        return [(i, self[f"choice_{i}"], self[f"match_{i}"]) for i in range(MAX_CHOICES)]
+
+    @property
+    def kind_value(self) -> str:
+        return self["kind"].value() or Question.Kind.SINGLE
+
+    def matches_data(self) -> list[str]:
+        return [self.cleaned_data.get(f"match_{i}", "") for i in range(MAX_CHOICES)
+                if self.cleaned_data.get(f"choice_{i}") or self.cleaned_data.get(f"match_{i}")]
+
+    def numeric_data(self):
+        from .models import parse_number
+        return (parse_number(self.cleaned_data.get("numeric_answer")),
+                parse_number(self.cleaned_data.get("numeric_tolerance")) or 0)
 
     @property
     def is_multiple(self) -> bool:
@@ -90,7 +112,35 @@ class QuestionForm(forms.Form):
     def clean(self):
         data = super().clean()
         data["kind"] = data.get("kind") or Question.Kind.SINGLE
-        multiple = data["kind"] == Question.Kind.MULTIPLE
+        kind = data["kind"]
+        filled = [i for i in range(MAX_CHOICES) if data.get(f"choice_{i}")]
+        if kind == Question.Kind.NUMBER:
+            from .models import parse_number
+            if parse_number(data.get("numeric_answer")) is None:
+                self.add_error("numeric_answer", _("Укажите верный ответ числом"))
+            if data.get("numeric_tolerance") and parse_number(data.get("numeric_tolerance")) is None:
+                self.add_error("numeric_tolerance", _("Допуск должен быть числом"))
+            return data
+        if kind == Question.Kind.TEXT:
+            if not filled:
+                self.add_error("choice_0", _("Укажите хотя бы один верный ответ"))
+            return data
+        if kind == Question.Kind.ORDER:
+            if len(filled) < 3:
+                self.add_error("choice_2", _("Для вопроса на порядок нужно хотя бы три элемента"))
+            return data
+        if kind == Question.Kind.MATCH:
+            pairs = [i for i in range(MAX_CHOICES) if data.get(f"choice_{i}") or data.get(f"match_{i}")]
+            if len(pairs) < 2:
+                self.add_error("match_1", _("Для соответствия нужно хотя бы две пары"))
+            for i in pairs:
+                if not data.get(f"choice_{i}") or not data.get(f"match_{i}"):
+                    self.add_error(f"match_{i}", _("Заполните обе части пары"))
+            return data
+        for i in (0, 1):
+            if not data.get(f"choice_{i}"):
+                self.add_error(f"choice_{i}", forms.Field.default_error_messages["required"])
+        multiple = kind == Question.Kind.MULTIPLE
         picked = set(data.get("correct_many") or []) if multiple else (
             set() if data.get("correct") is None else {data.get("correct")})
         field = "correct_many" if multiple else "correct"
@@ -106,7 +156,7 @@ class ImportForm(forms.Form):
                                      empty_label=_("Выберите дисциплину"))
     difficulty = forms.TypedChoiceField(label=_("Сложность всех вопросов"), coerce=int,
                                         choices=Question.Difficulty.choices, initial=2)
-    file = forms.FileField(label=_("Файл .docx или .txt"))
+    file = forms.FileField(label=_("Файл .docx, .txt или Moodle XML"))
     dry_run = forms.BooleanField(label=_("Только проверить, ничего не сохранять"), required=False)
 
     def __init__(self, *args, exam=None, **kwargs):
@@ -162,7 +212,7 @@ class ExamForm(forms.ModelForm):
         model = Exam
         fields = ["title", "subject", "question_count", "duration_minutes",
                   "opens_at", "closes_at", "groups", "access_code", "allowed_ip_prefix",
-                  "max_violations", "require_guard", "show_review", "ai_tutor", "is_published"]
+                  "max_violations", "on_violation_limit", "require_guard", "seb_config_key", "show_review", "ai_tutor", "is_published"]
         widgets = {
             "opens_at": forms.DateTimeInput(attrs={"type": "datetime-local"},
                                             format="%Y-%m-%dT%H:%M"),
@@ -190,8 +240,20 @@ class ExamForm(forms.ModelForm):
             self.initial.setdefault("question_count", 10)
             # Новый тест сначала черновик: студенты увидят его после публикации.
             self.initial.setdefault("is_published", False)
+            # Новые тесты по умолчанию ставят паузу, а не завершают: решает человек.
+            self.initial.setdefault("on_violation_limit", "pause")
             alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
             self.initial.setdefault("access_code", "".join(secrets.choice(alphabet) for _ in range(6)))
+        limit = self.fields["on_violation_limit"]
+        limit.required = False
+        limit.widget = forms.RadioSelect(choices=[c for c in limit.choices if c[0] != ""])
+
+    def clean_on_violation_limit(self):
+        value = self.cleaned_data.get("on_violation_limit")
+        if value:
+            return value
+        # Поле не прислали (старая форма): у существующего теста оставляем как было, у нового — пауза.
+        return self.instance.on_violation_limit if self.instance.pk else "pause"
 
     def clean_groups(self):
         """«ИС-99, ,ис-99» → «ИС-99»: без пустых, без повторов, в верхнем регистре."""

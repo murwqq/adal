@@ -5,7 +5,11 @@
 <div class="sheet" style="max-width:640px">
   <h1>{% translate "Продолжить здесь нельзя" %}</h1>
   <p>{{ reason }}</p>
+  {% if seb %}
+  <p class="muted">{% translate "Safe Exam Browser — бесплатный браузер для экзаменов: пока он открыт, на компьютере нельзя запустить другие программы и сайты." %} <a href="https://safeexambrowser.org/download_en.html" rel="noopener">safeexambrowser.org</a></p>
+  {% else %}
   <p class="muted">{% translate "Если компьютер, на котором вы начали тест, завис или выключился, сообщите преподавателю: он разрешит продолжить на этом компьютере. Все ответы, которые вы уже выбрали, сохранены." %}</p>
   <a class="btn" href="{% url 'exams:attempt_take' attempt.pk %}">{% translate "Проверить ещё раз" %}</a>
+  {% endif %}
 </div>
 {% endblock %}

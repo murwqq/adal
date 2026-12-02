@@ -67,18 +67,34 @@ def validate_question(text: str, choices: list[tuple[str, bool]], multiple: bool
 def save_question(*, subject, author, text: str, choices: list[tuple[str, bool]],
                   topic: str = "", difficulty: int = 2, image: bytes | None = None,
                   question: Question | None = None, exam: Exam | None = None,
-                  kind: str = Question.Kind.SINGLE) -> tuple[Question, list[str]]:
+                  kind: str = Question.Kind.SINGLE, numeric_answer=None, numeric_tolerance=0,
+                  matches: list[str] | None = None) -> tuple[Question, list[str]]:
     """Создаёт или обновляет вопрос вместе с вариантами ответов.
-    С `exam` вопрос сразу добавляется в этот тест (и остаётся в банке)."""
+    С `exam` вопрос сразу добавляется в этот тест (и остаётся в банке).
+
+    Для новых типов: NUMBER — числовой ответ и допуск, варианты не нужны; TEXT — варианты это
+    принятые ответы; ORDER — варианты в верном порядке; MATCH — варианты это левые части,
+    `matches` — правые части пар в том же порядке."""
     text = clean_text(text)
+    pairs = None
+    if kind == Question.Kind.MATCH:
+        pairs = [(clean_text(t), clean_text(m)) for t, m in zip([c[0] for c in choices], matches or [])
+                 if (t and t.strip()) or (m and m.strip())]
     choices = [(clean_text(t), ok) for t, ok in choices if t and t.strip()]
     multiple = kind == Question.Kind.MULTIPLE
-    warnings = validate_question(text, choices, multiple=multiple)
+    if kind in Question.CHOICE_KINDS:
+        warnings = validate_question(text, choices, multiple=multiple)
+    else:
+        warnings = []
+        choices, numeric_answer = _validate_special(kind, text, choices, pairs, numeric_answer)
+    matches_clean = [m for _t, m in pairs] if pairs else []
     if question is None:
         question = Question(author=author)
     elif question.kind != kind and question.attempt_items.exists():
         raise ExamError(_("Вопрос уже был в тестах: тип вопроса менять нельзя. Создайте новый вопрос"))
     question.kind = kind
+    question.numeric_answer = numeric_answer if kind == Question.Kind.NUMBER else None
+    question.numeric_tolerance = abs(numeric_tolerance or 0) if kind == Question.Kind.NUMBER else 0
     question.subject, question.text = subject, text
     question.topic, question.difficulty = topic.strip(), difficulty
     if image:
@@ -90,16 +106,49 @@ def save_question(*, subject, author, text: str, choices: list[tuple[str, bool]]
         existing = list(question.choices.all())
         if len(existing) != len(choices):
             raise ExamError(_("Вопрос уже был в тестах: число вариантов менять нельзя. Создайте новый вопрос"))
-        for choice, (t, ok) in zip(existing, choices):
+        for i, (choice, (t, ok)) in enumerate(zip(existing, choices)):
             choice.text, choice.is_correct = t, ok
+            choice.match = matches_clean[i] if i < len(matches_clean) else ""
+            choice.position = i
             choice.save()
     else:
         question.choices.all().delete()
-        Choice.objects.bulk_create(Choice(question=question, text=t, is_correct=ok)
-                                   for t, ok in choices)
+        Choice.objects.bulk_create(
+            Choice(question=question, text=t, is_correct=ok, position=i,
+                   match=matches_clean[i] if i < len(matches_clean) else "")
+            for i, (t, ok) in enumerate(choices))
     if exam is not None:
         exam.questions.add(question)
     return question, warnings
+
+
+def _validate_special(kind, text, choices, pairs, numeric_answer):
+    """Проверка вопросов новых типов. Возвращает варианты для сохранения и числовой ответ."""
+    from .models import parse_number
+    if not text.strip():
+        raise ExamError(_("Пустой текст вопроса"))
+    if kind == Question.Kind.NUMBER:
+        value = numeric_answer if not isinstance(numeric_answer, str) else parse_number(numeric_answer)
+        if value is None:
+            raise ExamError(_("Укажите верный числовой ответ"))
+        return [], value
+    if kind == Question.Kind.TEXT:
+        if not choices:
+            raise ExamError(_("Укажите хотя бы один верный ответ"))
+        return [(t, True) for t, _ok in choices], None
+    if kind == Question.Kind.ORDER:
+        if len(choices) < 3:
+            raise ExamError(_("Для вопроса на порядок нужно хотя бы три элемента"))
+        if len({t.lower() for t, _ok in choices}) != len(choices):
+            raise ExamError(_("Есть одинаковые варианты ответа"))
+        return [(t, True) for t, _ok in choices], None
+    if kind == Question.Kind.MATCH:
+        if not pairs or len(pairs) < 2 or any(not t or not m for t, m in pairs):
+            raise ExamError(_("Для соответствия нужно хотя бы две полные пары: левая и правая часть"))
+        if len({m.lower() for _t, m in pairs}) != len(pairs) or len({t.lower() for t, _m in pairs}) != len(pairs):
+            raise ExamError(_("Есть одинаковые части пар"))
+        return [(t, True) for t, _m in pairs], None
+    raise ExamError(_("Неизвестный тип вопроса"))
 
 
 def save_imported(items, *, subject, author, difficulty: int = 2,
@@ -231,8 +280,11 @@ def check_access(exam: Exam, student, *, code: str, ip: str | None, now=None) ->
 
 def question_pool(exam: Exam) -> QuerySet:
     """Вопросы, из которых собираются варианты: те, что добавлены в тест."""
+    # Вопросам с выбором нужно хотя бы два варианта; числовому ответу варианты не нужны,
+    # текстовому достаточно одного принятого ответа.
     return (exam.questions.filter(is_active=True)
-            .annotate(n=Count("choices")).filter(n__gte=MIN_CHOICES))
+            .annotate(n=Count("choices"))
+            .filter(Q(n__gte=MIN_CHOICES) | Q(kind=Question.Kind.NUMBER) | Q(kind=Question.Kind.TEXT, n__gte=1)))
 
 
 # ---------- Случайные варианты ----------
@@ -270,14 +322,22 @@ def start_attempt(exam: Exam, student, *, session_key: str, ip: str | None,
         existing.save(update_fields=["archived"])
     pool = list(question_pool(exam).values_list("id", flat=True))
     choices: dict[int, list[int]] = {}
-    for qid, cid in Choice.objects.filter(question_id__in=pool).values_list("question_id", "id"):
+    for qid in pool:
+        choices[qid] = []
+    for qid, cid in (Choice.objects.filter(question_id__in=pool)
+                     .exclude(question__kind=Question.Kind.TEXT).values_list("question_id", "id")):
         choices.setdefault(qid, []).append(cid)
     seed = secrets.randbits(48)
     variant = build_variant(pool, choices, exam.question_count, seed)
     # Дедлайн не позже закрытия теста: опоздавший получает меньше времени.
     # При пересдаче тест для студента открыт до срока, который дал администратор.
     closes_at = max(exam.closes_at, retake.expires_at) if retake else exam.closes_at
-    deadline = min(now + timedelta(minutes=exam.duration_minutes), closes_at)
+    # Дополнительное время по особым потребностям: длительность и закрытие сдвигаются на него.
+    extra = min(getattr(student, "extra_time_percent", 0) or 0, 300)
+    duration = timedelta(minutes=exam.duration_minutes) * (1 + extra / 100)
+    if extra:
+        closes_at += duration - timedelta(minutes=exam.duration_minutes)
+    deadline = min(now + duration, closes_at)
     try:
         attempt = Attempt.objects.create(
             exam=exam, student=student, started_at=now, deadline=deadline, seed=seed,
@@ -297,18 +357,20 @@ def start_attempt(exam: Exam, student, *, session_key: str, ip: str | None,
 # ---------- Ход тестирования ----------
 
 def seconds_left(attempt: Attempt, now=None) -> int:
-    now = now or timezone.now()
+    now = attempt.paused_at or now or timezone.now()  # на паузе время стоит
     return max(0, int((attempt.deadline - now).total_seconds()))
 
 
 def ensure_active(attempt: Attempt, now=None) -> None:
     """Если время вышло — закрывает попытку. Бросает ExamError, если она не активна."""
     now = now or timezone.now()
-    if attempt.status == Attempt.Status.ACTIVE and now > attempt.deadline + timedelta(
+    if attempt.status == Attempt.Status.ACTIVE and attempt.paused_at is None and now > attempt.deadline + timedelta(
             seconds=GRACE_SECONDS):
         finish_attempt(attempt, status=Attempt.Status.EXPIRED, now=now)
     if attempt.status != Attempt.Status.ACTIVE:
         raise ExamError(_("Тест уже завершён"))
+    if attempt.paused_at is not None:
+        raise ExamError(_("Тест на паузе: нарушений столько, сколько допускает лимит. Подождите решения преподавателя, ответы сохранены, время стоит."))
 
 
 def ensure_same_session(attempt: Attempt, session_key: str) -> None:
@@ -323,15 +385,36 @@ def ensure_same_session(attempt: Attempt, session_key: str) -> None:
         raise ExamError(_("Тест уже открыт в другом браузере. Об этом сообщено преподавателю"))
 
 
-def save_answer(attempt: Attempt, position: int, choice_id, now=None) -> AttemptItem:
+def save_answer(attempt: Attempt, position: int, choice_id, now=None, text: str | None = None) -> AttemptItem:
     """choice_id: номер варианта, None (снять ответ) или список номеров для вопроса
-    с несколькими верными ответами."""
+    с несколькими верными ответами, порядка и соответствия. text — для числового
+    и текстового ответа."""
     now = now or timezone.now()
     ensure_active(attempt, now)
     try:
         item = attempt.items.select_related("question").get(position=position)
     except AttemptItem.DoesNotExist as exc:
         raise ExamError(_("Такого вопроса нет в вашем варианте")) from exc
+    kind = item.question.kind
+    if kind in (Question.Kind.NUMBER, Question.Kind.TEXT):
+        value = " ".join(str(text or "").split())[:300]
+        item.text_answer = value
+        item.answered_at = now if value else None
+        item.save(update_fields=["text_answer", "answered_at"])
+        return item
+    if kind in (Question.Kind.ORDER, Question.Kind.MATCH):
+        ids = choice_id if isinstance(choice_id, list) else []
+        ids = [None if i in (None, "") else int(i) for i in ids]
+        valid = set(item.choice_order)
+        if any(i is not None and i not in valid for i in ids) or len(ids) > len(item.choice_order):
+            raise ExamError(_("Такого варианта ответа нет у этого вопроса"))
+        if kind == Question.Kind.ORDER and ids and sorted(ids) != sorted(item.choice_order):
+            raise ExamError(_("Расставьте все элементы по порядку"))
+        item.selected_ids = ids
+        item.selected_id = next((i for i in ids if i is not None), None)
+        item.answered_at = now if item.selected_id else None
+        item.save(update_fields=["selected", "selected_ids", "answered_at"])
+        return item
     ids = choice_id if isinstance(choice_id, list) else ([] if choice_id is None else [choice_id])
     ids = [int(i) for i in ids]
     if any(i not in item.choice_order for i in ids):
@@ -347,6 +430,13 @@ def save_answer(attempt: Attempt, position: int, choice_id, now=None) -> Attempt
     item.answered_at = now if ids else None
     item.save(update_fields=["selected", "selected_ids", "answered_at"])
     return item
+
+
+def attempt_item_order(attempt: Attempt, position: int) -> list[int]:
+    item = attempt.items.filter(position=position).only("choice_order").first()
+    if item is None:
+        raise ExamError(_("Такого вопроса нет в вашем варианте"))
+    return item.choice_order
 
 
 def score_items(items) -> int:
@@ -371,7 +461,8 @@ def expire_overdue(attempts=None, now=None) -> int:
     и никто не смотрел «Наблюдение». Вызывается перед показом результатов и статистики."""
     now = now or timezone.now()
     qs = (attempts if attempts is not None else Attempt.objects.all()).filter(
-        status=Attempt.Status.ACTIVE, deadline__lt=now - timedelta(seconds=GRACE_SECONDS))
+        status=Attempt.Status.ACTIVE, paused_at__isnull=True,
+        deadline__lt=now - timedelta(seconds=GRACE_SECONDS))
     closed = 0
     for attempt in qs.select_related(None):
         finish_attempt(attempt, status=Attempt.Status.EXPIRED, now=attempt.deadline)
@@ -410,9 +501,25 @@ def register_violation(attempt: Attempt, kind: str, now=None, detail: str = "") 
         attempt.refresh_from_db(fields=["violation_count"])
     limit = attempt.exam.max_violations
     if limit and attempt.violation_count >= limit:
+        if attempt.exam.on_violation_limit == Exam.OnLimit.PAUSE:
+            if attempt.paused_at is None:
+                attempt.paused_at = now
+                attempt.save(update_fields=["paused_at"])
+            return False
         finish_attempt(attempt, status=Attempt.Status.TERMINATED, now=now)
         return True
     return False
+
+
+def unpause(attempt: Attempt, now=None) -> None:
+    """Преподаватель разобрал нарушения и разрешил продолжить: время, простоявшее на паузе,
+    возвращается студенту."""
+    if attempt.status != Attempt.Status.ACTIVE or attempt.paused_at is None:
+        raise ExamError(_("Попытка не на паузе"))
+    now = now or timezone.now()
+    attempt.deadline += now - attempt.paused_at
+    attempt.paused_at = None
+    attempt.save(update_fields=["deadline", "paused_at"])
 
 
 def allow_resume(attempt: Attempt) -> None:
@@ -515,9 +622,16 @@ def exam_report(exam: Exam) -> dict:
     expire_overdue(exam.attempts.all())
     """Сводка по тесту: распределение баллов и анализ каждого вопроса."""
     attempts = list(exam.attempts.filter(status__in=FINISHED_STATUSES))
-    items = AttemptItem.objects.filter(attempt__in=attempts).values_list(
-        "attempt_id", "question_id", "selected_id", "selected_ids")
+    special = set(Question.objects.filter(attempt_items__attempt__in=attempts)
+                  .exclude(kind__in=Question.CHOICE_KINDS).values_list("id", flat=True))
     by_attempt: dict[int, dict] = {a.id: {} for a in attempts}
+    if special:
+        # Число, текст, порядок, соответствие: в анализ идёт только «верно или нет».
+        for item in (AttemptItem.objects.filter(attempt__in=attempts, question_id__in=special)
+                     .select_related("question").prefetch_related("question__choices")):
+            by_attempt[item.attempt_id][item.question_id] = {"ok": item.is_correct}
+    items = AttemptItem.objects.filter(attempt__in=attempts).exclude(question_id__in=special).values_list(
+        "attempt_id", "question_id", "selected_id", "selected_ids")
     for attempt_id, qid, cid, cids in items:
         by_attempt[attempt_id][qid] = list(cids) if cids else cid
     answers = [(a.percent, by_attempt[a.id]) for a in attempts]
@@ -572,14 +686,15 @@ def change_key(question: Question, correct_ids: list[int], *, author, exam: Exam
 # ---------- Решение преподавателя по нарушению ----------
 
 @transaction.atomic
-def decide_violation(violation: Violation, decision: str, *, by, now=None) -> Violation:
+def decide_violation(violation: Violation, decision: str, *, by, now=None, note: str = "") -> Violation:
     """Подтвердить или снять нарушение. Снятое нарушение не идёт в счётчик попытки."""
     if decision not in (Violation.Decision.CONFIRMED, Violation.Decision.DISMISSED):
         raise ExamError(_("Неизвестное решение"))
     was_dismissed = violation.decision == Violation.Decision.DISMISSED
     violation.decision, violation.decided_by = decision, by
     violation.decided_at = now or timezone.now()
-    violation.save(update_fields=["decision", "decided_by", "decided_at"])
+    violation.decision_note = " ".join(str(note or "").split())[:250]
+    violation.save(update_fields=["decision", "decided_by", "decided_at", "decision_note"])
     if violation.counted:
         delta = 0
         if decision == Violation.Decision.DISMISSED and not was_dismissed:
@@ -620,7 +735,7 @@ def practice_pool(subject_id: int, now=None) -> QuerySet:
     вопросы будущих тестов заранее."""
     now = now or timezone.now()
     return (Question.objects.filter(subject_id=subject_id, exams__closes_at__lt=now,
-                                    exams__is_published=True).distinct())
+                                    exams__is_published=True, kind__in=Question.CHOICE_KINDS).distinct())
 
 
 def practice_subjects(student, now=None) -> list[Subject]:
@@ -659,8 +774,9 @@ def exam_similarity(exam: Exam) -> list[dict]:
     """Пары студентов с совпадающими неверными ответами в этом тесте."""
     attempts = {a.id: a for a in exam.attempts.filter(status__in=FINISHED_STATUSES).select_related("student")}
     answers: dict[int, dict] = {aid: {} for aid in attempts}
-    for aid, qid, cid, cids in AttemptItem.objects.filter(attempt_id__in=attempts).values_list(
-            "attempt_id", "question_id", "selected_id", "selected_ids"):
+    for aid, qid, cid, cids in (AttemptItem.objects.filter(attempt_id__in=attempts,
+                                                          question__kind__in=Question.CHOICE_KINDS)
+                                .values_list("attempt_id", "question_id", "selected_id", "selected_ids")):
         answers[aid][qid] = list(cids) if cids else cid
     qids = {q for chosen in answers.values() for q in chosen}
     correct: dict[int, set] = {}
@@ -670,3 +786,64 @@ def exam_similarity(exam: Exam) -> list[dict]:
     for p in pairs:
         p["first"], p["second"] = attempts[p["a"]], attempts[p["b"]]
     return pairs
+
+
+# ---------- Апелляции ----------
+
+APPEAL_DAYS = 7  # подать можно в течение недели после закрытия теста
+
+
+def can_appeal(attempt: Attempt, now=None) -> bool:
+    now = now or timezone.now()
+    return (attempt.status in FINISHED_STATUSES and attempt.exam.show_review and not attempt.archived
+            and now <= attempt.exam.closes_at + timedelta(days=APPEAL_DAYS))
+
+
+def file_appeal(attempt: Attempt, item_pk: int, text: str, now=None):
+    from .models import Appeal
+    if not can_appeal(attempt, now):
+        raise ExamError(_("Апелляцию по этому тесту подать уже нельзя"))
+    text = (text or "").strip()
+    if len(text) < 10:
+        raise ExamError(_("Опишите, почему вы не согласны: хотя бы одно предложение"))
+    item = attempt.items.filter(pk=item_pk).first()
+    if item is None:
+        raise ExamError(_("Такого вопроса нет в вашем варианте"))
+    if Appeal.objects.filter(item=item).exists():
+        raise ExamError(_("Апелляция на этот вопрос уже подана"))
+    return Appeal.objects.create(item=item, text=text[:1500], created_at=now or timezone.now())
+
+
+def answer_appeal(appeal, status: str, response: str, *, by, now=None):
+    from .models import Appeal
+    if status not in (Appeal.Status.ACCEPTED, Appeal.Status.REJECTED):
+        raise ExamError(_("Неизвестное решение"))
+    response = (response or "").strip()
+    if not response:
+        raise ExamError(_("Напишите студенту ответ"))
+    appeal.status, appeal.response, appeal.answered_by = status, response[:1500], by
+    appeal.answered_at = now or timezone.now()
+    appeal.save(update_fields=["status", "response", "answered_by", "answered_at"])
+    return appeal
+
+
+def seb_allowed(exam: Exam, request) -> bool:
+    """Safe Exam Browser присылает X-SafeExamBrowser-ConfigKeyHash = SHA-256(адрес страницы + Config Key).
+    Обычный браузер такой заголовок не посчитает, потому что не знает ключа."""
+    import hashlib
+    key = (exam.seb_config_key or "").strip()
+    if not key:
+        return True
+    sent = request.headers.get("X-SafeExamBrowser-ConfigKeyHash", "").strip().lower()
+    url = request.build_absolute_uri().split("#")[0]
+    expected = hashlib.sha256((url + key).encode()).hexdigest()
+    return bool(sent) and secrets.compare_digest(sent, expected)
+
+
+def rhythm_flags(attempt: Attempt) -> list[str]:
+    from .analysis import answer_rhythm
+    items = attempt.items.select_related("question", "selected").prefetch_related("question__choices")
+    answers = [(i.answered_at, i.is_correct) for i in items]
+    leaves = list(attempt.violations.filter(kind__in=("tab_hidden", "window_blur", "ai_site"))
+                  .values_list("created_at", flat=True))
+    return answer_rhythm(answers, leaves)

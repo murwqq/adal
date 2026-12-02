@@ -4,10 +4,11 @@
     <p class="muted">{{ exam.subject }}{% blocktranslate trimmed with question_count=exam.question_count duration_minutes=exam.duration_minutes %}. Вопросов в варианте: {{ question_count }}, время: {{ duration_minutes }} мин. Код доступа{% endblocktranslate %} <code>{{ exam.access_code }}</code>.</p>
   </div>
   <nav class="nav" aria-label="{% translate 'Разделы теста' %}">
-    <a href="{% url 'exams:exam_questions' exam.pk %}" {% if tab == "questions" %}aria-current="page"{% endif %}>{% translate "Вопросы" %}</a>
+    {% if exam.author_id == user.id or user.is_admin %}<a href="{% url 'exams:exam_questions' exam.pk %}" {% if tab == "questions" %}aria-current="page"{% endif %}>{% translate "Вопросы" %}</a>{% endif %}
     <a href="{% url 'exams:exam_results' exam.pk %}" {% if tab == "results" %}aria-current="page"{% endif %}>{% translate "Результаты" %}</a>
     <a href="{% url 'exams:exam_analysis' exam.pk %}" {% if tab == "analysis" %}aria-current="page"{% endif %}>{% translate "Анализ вопросов" %}</a>
+    {% if exam.author_id == user.id or user.is_admin %}<a href="{% url 'exams:exam_appeals' exam.pk %}" {% if tab == "appeals" %}aria-current="page"{% endif %}>{% translate "Апелляции" %}</a>{% endif %}
     <a href="{% url 'exams:exam_monitor' exam.pk %}" {% if tab == "monitor" %}aria-current="page"{% endif %}>{% translate "Наблюдение" %}</a>
-    <a href="{% url 'exams:exam_edit' exam.pk %}">{% translate "Настройки" %}</a>
+    {% if exam.author_id == user.id or user.is_admin %}<a href="{% url 'exams:exam_edit' exam.pk %}">{% translate "Настройки" %}</a>{% endif %}
   </nav>
 </div>

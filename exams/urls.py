@@ -39,5 +39,8 @@ urlpatterns = [
     path("attempt/<int:pk>/ping/", views.attempt_ping, name="attempt_ping"),
     path("attempt/<int:pk>/finish/", views.attempt_finish, name="attempt_finish"),
     path("attempt/<int:pk>/result/", views.attempt_result, name="attempt_result"),
+    path("attempt/<int:pk>/appeal/", views.attempt_appeal, name="attempt_appeal"),
+    path("exams/<int:pk>/appeals/", views.exam_appeals, name="exam_appeals"),
+    path("exams/<int:pk>/moodle.xml", views.exam_moodle_export, name="exam_moodle_export"),
     path("attempt/<int:pk>/tutor/<int:item_pk>/", views.attempt_tutor, name="attempt_tutor"),
 ]

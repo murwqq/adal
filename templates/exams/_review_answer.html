@@ -1,0 +1,15 @@
+{% load i18n %}{% with q=r.item.question %}{% if q.kind == "number" or q.kind == "text" %}
+<div class="review-choice {% if r.item.is_correct %}correct picked{% elif r.item.text_answer %}picked wrong{% endif %}">{% translate "Ответ" %}: {{ r.item.text_answer|default:"—" }}</div>
+<div class="small muted">{% translate "Верно" %}: {% if q.kind == "number" %}{{ q.numeric_answer.normalize }}{% if q.numeric_tolerance %} ± {{ q.numeric_tolerance.normalize }}{% endif %}{% else %}{% for c in q.choices.all %}{{ c.text }}{% if not forloop.last %}; {% endif %}{% endfor %}{% endif %}</div>
+{% elif q.kind == "order" %}
+<div class="review-split">
+  <div><div class="small muted">{% translate "Порядок студента" %}</div><ol class="small">{% for c in r.student_order %}<li>{{ c.text }}</li>{% empty %}<li class="muted">—</li>{% endfor %}</ol></div>
+  <div><div class="small muted">{% translate "Верный порядок" %}</div><ol class="small">{% for c in q.choices.all %}<li>{{ c.text }}</li>{% endfor %}</ol></div>
+</div>
+{% elif q.kind == "match" %}
+<ul class="small review-pairs">{% for left, picked in r.student_pairs %}<li class="{% if picked and picked.id == left.id %}ok-text{% else %}bad-text{% endif %}">{{ left.text }} → {% if picked %}{{ picked.match }}{% else %}—{% endif %}{% if not picked or picked.id != left.id %} <span class="muted">({% translate "верно" %}: {{ left.match }})</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}
+{% for c in r.choices %}
+<div class="review-choice {% if c.is_correct %}correct{% endif %} {% if c.id in r.item.picked_ids %}picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">{{ c.text }}</div>
+{% endfor %}
+{% endif %}{% endwith %}

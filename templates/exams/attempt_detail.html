@@ -15,11 +15,9 @@
     <div class="score-big"><b>{{ attempt.score }}</b><span>{% blocktranslate trimmed with max_score=attempt.max_score percent=attempt.percent get_status_display=attempt.get_status_display %}из {{ max_score }}, {{ percent }}%. {{ get_status_display }}{% endblocktranslate %}</span></div>
     {% for r in items %}
     <div class="review-item">
-      <div class="small muted">{% blocktranslate trimmed with position=r.item.position %}Вопрос {{ position }}{% endblocktranslate %}{% if not r.item.selected %}{% translate ", без ответа" %}{% endif %}</div>
+      <div class="small muted">{% blocktranslate trimmed with position=r.item.position %}Вопрос {{ position }}{% endblocktranslate %}{% if not r.item.answered_at %}{% translate ", без ответа" %}{% endif %}</div>
       <div class="q-text">{{ r.item.question.text }}</div>
-      {% for c in r.choices %}
-      <div class="review-choice {% if c.is_correct %}correct{% endif %} {% if c.id in r.item.picked_ids %}picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">{{ c.text }}</div>
-      {% endfor %}
+      {% include "exams/_review_answer.html" %}
       {% if r.tutor and r.tutor.messages %}
       <details class="ai-how" style="margin-top:10px">
         <summary>{% translate "Разбор с ИИ-наставником" %}: {% if r.tutor.solved %}{% translate "студент разобрался" %}{% else %}{% translate "не завершён" %}{% endif %}</summary>
@@ -34,9 +32,12 @@
       <h3>{% translate "Нарушения" %}: {{ attempt.violation_count }}</h3>{% if attempt.guard_version %}<p class="small"><span class="tag ok">Адал Guard {{ attempt.guard_version }}</span></p>{% endif %}
       {% for v in violations %}
       <div class="small" style="padding:6px 0;border-bottom:1px solid var(--rule)"><span class="num muted">{{ v.created_at|date:"H:i:s" }}</span> <span class="{% if v.decision == 'dismissed' %}viol-dismissed{% endif %}">{{ v.get_kind_display }}{% if v.detail %}: <span class="muted">{{ v.detail }}</span>{% endif %}</span>{% if not v.counted %} <span class="tag">{% translate "заметка" %}</span>{% endif %}
-        {% if v.counted %}
+        {% if v.counted and attempt.exam.author_id == user.id or v.counted and user.is_admin %}
         {% if v.decision == "confirmed" %}<span class="tag bad">{% translate "подтверждено" %}</span>{% elif v.decision == "dismissed" %}<span class="tag ok">{% translate "снято" %}</span>{% endif %}
+        {% if v.decision_note %}<div class="small muted">{% translate "Комментарий" %}: {{ v.decision_note }}</div>{% endif %}
         <form method="post" action="{% url 'exams:attempt_manage' attempt.pk %}" class="viol-actions">{% csrf_token %}<input type="hidden" name="violation" value="{{ v.pk }}">
+          <label class="visually-hidden" for="note-{{ v.pk }}">{% translate "Комментарий к решению" %}</label>
+          <input id="note-{{ v.pk }}" name="note" maxlength="250" placeholder="{% translate 'Комментарий к решению' %}" value="{{ v.decision_note }}">
           {% if v.decision != "confirmed" %}<button class="btn" name="action" value="confirm_violation" type="submit">{% translate "Подтвердить" %}</button>{% endif %}
           {% if v.decision != "dismissed" %}<button class="btn" name="action" value="dismiss_violation" type="submit">{% translate "Снять" %}</button>{% endif %}
         </form>
@@ -45,9 +46,22 @@
       {% empty %}<p class="muted small">{% translate "Нарушений не зафиксировано." %}</p>{% endfor %}
       {% if violations %}<p class="small muted" style="margin-top:10px">{% translate "Снятое нарушение не учитывается в счётчике. Если тест был остановлен за нарушения, после снятия можно разрешить студенту продолжить или назначить пересдачу." %}</p>{% endif %}
     </section>
-    {% if attempt.status == "active" %}
+    {% if rhythm %}
+    <section class="sheet">
+      <h3>{% translate "Ритм ответов" %}</h3>
+      {% for f in rhythm %}<p class="small"><span class="tag bad">!</span> {{ f }}</p>{% endfor %}
+      <p class="small muted">{% translate "Это повод присмотреться, а не доказательство." %}</p>
+    </section>
+    {% endif %}
+    {% if attempt.status == "active" and attempt.exam.author_id == user.id or attempt.status == "active" and user.is_admin %}
     <section class="sheet">
       <h3>{% translate "Управление" %}</h3>
+      {% if attempt.paused_at %}
+      <div class="note warning">{% blocktranslate trimmed with t=attempt.paused_at|time:"H:i" %}Тест на паузе с {{ t }}: нарушений столько, сколько допускает лимит. Время студента стоит. Разберите нарушения выше и решите: продолжить или остановить.{% endblocktranslate %}</div>
+      <form method="post" action="{% url 'exams:attempt_manage' attempt.pk %}" style="margin:10px 0">{% csrf_token %}
+        <button class="btn btn-primary btn-block" name="action" value="unpause">{% translate "Разрешить продолжить" %}</button>
+      </form>
+      {% endif %}
       <p class="small muted">{% translate "Если компьютер студента завис, разрешите ему продолжить: он войдёт заново, ответы сохранятся." %}</p>
       <form method="post" action="{% url 'exams:attempt_manage' attempt.pk %}">{% csrf_token %}
         <button class="btn btn-block" name="action" value="resume">{% translate "Разрешить продолжить в другом браузере" %}</button>

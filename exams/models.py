@@ -5,6 +5,25 @@ from django.db import models
 from django.utils import timezone
 
 
+def parse_number(text):
+    """«3,14», «−2», «1 000» → Decimal; если это не число, None."""
+    from decimal import Decimal, InvalidOperation
+    raw = str(text or "").strip().replace("−", "-").replace(" ", "").replace(" ", "").replace(",", ".")
+    if not raw:
+        return None
+    try:
+        value = Decimal(raw)
+    except InvalidOperation:
+        return None
+    return value if value.is_finite() else None
+
+
+def normalize_text(text) -> str:
+    """Текстовый ответ без учёта регистра, лишних пробелов, точки в конце и «ё»."""
+    value = " ".join(str(text or "").split()).lower().replace("ё", "е")
+    return value.rstrip(".")
+
+
 class Subject(models.Model):
     name = models.CharField(_("Название"), max_length=150, unique=True)
 
@@ -30,6 +49,13 @@ class Question(models.Model):
     class Kind(models.TextChoices):
         SINGLE = "single", _("Один верный ответ")
         MULTIPLE = "multiple", _("Несколько верных ответов")
+        NUMBER = "number", _("Числовой ответ")
+        TEXT = "text", _("Короткий текстовый ответ")
+        ORDER = "order", _("Порядок")
+        MATCH = "match", _("Соответствие")
+
+    # Типы, где студент выбирает из вариантов (у остальных свой способ ответа).
+    CHOICE_KINDS = ("single", "multiple")
 
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="questions",
                                 verbose_name=_("Дисциплина"))
@@ -37,6 +63,9 @@ class Question(models.Model):
                                related_name="questions", verbose_name=_("Автор"))
     topic = models.CharField(_("Тема"), max_length=150, blank=True)
     kind = models.CharField(_("Тип вопроса"), max_length=10, choices=Kind.choices, default=Kind.SINGLE)
+    numeric_answer = models.DecimalField(_("Числовой ответ"), max_digits=20, decimal_places=6, null=True, blank=True)
+    numeric_tolerance = models.DecimalField(_("Допуск"), max_digits=20, decimal_places=6, default=0,
+                                            help_text=_("Насколько ответ может отличаться, например 0,01"))
     text = models.TextField(_("Текст вопроса"))
     image = models.ImageField(_("Рисунок"), upload_to="questions/", blank=True)
     difficulty = models.PositiveSmallIntegerField(_("Сложность"), choices=Difficulty.choices,
@@ -57,9 +86,12 @@ class Choice(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="choices")
     text = models.CharField(_("Вариант ответа"), max_length=1000)
     is_correct = models.BooleanField(_("Правильный"), default=False)
+    # Для «Соответствия»: правая часть пары. Для «Порядка»: место элемента в верной последовательности.
+    match = models.CharField(_("Пара"), max_length=1000, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ["id"]
+        ordering = ["position", "id"]
 
     def __str__(self):
         return self.text[:60]
@@ -87,13 +119,24 @@ class Exam(models.Model):
     allowed_ip_prefix = models.CharField(
         _("Разрешённая сеть"), max_length=60, blank=True,
         help_text=_("Начало IP-адресов компьютерного класса, например 10.12.5. Если оставить пустым, тест откроется из любой сети"))
+    class OnLimit(models.TextChoices):
+        PAUSE = "pause", _("Поставить тест на паузу, решает преподаватель")
+        TERMINATE = "terminate", _("Завершить тест автоматически")
+
     max_violations = models.PositiveSmallIntegerField(
         _("Нарушений до завершения"), default=3,
         help_text=_("Уход со страницы, выход из полноэкранного режима и т. п."))
+    on_violation_limit = models.CharField(
+        _("Когда нарушений столько, сколько в лимите"), max_length=10, choices=OnLimit.choices,
+        default=OnLimit.TERMINATE,
+        help_text=_("Пауза безопаснее по закону о персональных данных: автоматическое решение, которое влечёт последствия, принимает человек"))
     show_review = models.BooleanField(_("Показать студенту разбор после теста"), default=False)
     require_guard = models.BooleanField(
         _("Только с расширением Адал Guard"), default=False,
         help_text=_("Пока идёт тест, браузер открывает только Адал, а ИИ-сервисы и новые вкладки заблокированы"))
+    seb_config_key = models.CharField(
+        _("Ключ конфигурации Safe Exam Browser"), max_length=128, blank=True,
+        help_text=_("Если заполнить, тест откроется только в Safe Exam Browser с этой конфигурацией: на компьютере класса не запустить другие программы и сайты. Ключ показывает SEB Config Tool (Config Key)"))
     ai_tutor = models.BooleanField(
         _("ИИ-наставник после закрытия теста"), default=True,
         help_text=_("Наставник разбирает со студентом его ошибки наводящими вопросами и не называет правильный ответ"))
@@ -147,6 +190,8 @@ class Attempt(models.Model):
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
     violation_count = models.PositiveSmallIntegerField(default=0)
+    # Тест на паузе после лимита нарушений: время стоит, решает преподаватель.
+    paused_at = models.DateTimeField(null=True, blank=True)
     guard_version = models.CharField(max_length=20, blank=True)
     # Попытка, которую заменила пересдача. Остаётся в истории, но не в результатах.
     archived = models.BooleanField(default=False)
@@ -181,6 +226,7 @@ class AttemptItem(models.Model):
     # Для вопроса с несколькими верными ответами: все отмеченные варианты.
     # В selected тогда лежит первый из них, чтобы «отвечен» считался одинаково.
     selected_ids = models.JSONField(default=list, blank=True)
+    text_answer = models.CharField(max_length=300, blank=True)
     answered_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -197,9 +243,25 @@ class AttemptItem(models.Model):
 
     @property
     def is_correct(self) -> bool:
-        if self.question.kind == Question.Kind.MULTIPLE:
+        kind = self.question.kind
+        if kind == Question.Kind.MULTIPLE:
             correct = {c.id for c in self.question.choices.all() if c.is_correct}
             return bool(correct) and set(self.picked_ids) == correct
+        if kind == Question.Kind.NUMBER:
+            value = parse_number(self.text_answer)
+            if value is None or self.question.numeric_answer is None:
+                return False
+            return abs(value - self.question.numeric_answer) <= (self.question.numeric_tolerance or 0)
+        if kind == Question.Kind.TEXT:
+            given = normalize_text(self.text_answer)
+            return bool(given) and given in {normalize_text(c.text) for c in self.question.choices.all()}
+        if kind == Question.Kind.ORDER:
+            right = [c.id for c in sorted(self.question.choices.all(), key=lambda c: (c.position, c.id))]
+            return bool(right) and list(self.selected_ids or []) == right
+        if kind == Question.Kind.MATCH:
+            # selected_ids[i] — какую правую часть студент поставил к i-й левой (в порядке choice_order).
+            picked = list(self.selected_ids or [])
+            return bool(self.choice_order) and picked == list(self.choice_order)
         return bool(self.selected and self.selected.is_correct)
 
 
@@ -234,6 +296,7 @@ class Violation(models.Model):
     decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
                                    blank=True, related_name="+")
     decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(_("Комментарий преподавателя"), max_length=250, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -326,3 +389,27 @@ class PilotRequest(models.Model):
 
     def __str__(self):
         return f"{self.organization}: {self.name}"
+
+
+class Appeal(models.Model):
+    """Апелляция студента на вопрос после теста. Отвечает преподаватель; если ключ
+    неверный, он исправляет его с пересчётом оценок всей группы."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Ждёт ответа")
+        ACCEPTED = "accepted", _("Принята")
+        REJECTED = "rejected", _("Отклонена")
+
+    item = models.OneToOneField(AttemptItem, on_delete=models.CASCADE, related_name="appeal")
+    text = models.TextField(_("Почему вы не согласны"), max_length=1500)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    response = models.TextField(_("Ответ преподавателя"), max_length=1500, blank=True)
+    answered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+                                    blank=True, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+    answered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "-created_at"]
+        verbose_name = _("апелляция")
+        verbose_name_plural = _("апелляции")

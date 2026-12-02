@@ -334,3 +334,30 @@ class StudentRecord(models.Model):
 
     def __str__(self):
         return str(self.student)
+
+
+class Department(models.Model):
+    """Кафедра: заведующий видит результаты и анализ тестов своих преподавателей (только просмотр)."""
+
+    name = models.CharField(_("Название"), max_length=200, unique=True)
+    faculty = models.ForeignKey(Faculty, on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="departments", verbose_name=_("Факультет"))
+    head = models.ForeignKey(USER, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="headed_departments", verbose_name=_("Заведующий кафедрой"))
+    teachers = models.ManyToManyField(USER, blank=True, related_name="departments",
+                                      verbose_name=_("Преподаватели"))
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = _("кафедра")
+        verbose_name_plural = _("кафедры")
+
+    def __str__(self):
+        return self.name
+
+
+def heads_department_of(user, teacher) -> bool:
+    """Заведует ли user кафедрой, где работает teacher."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    return Department.objects.filter(head=user, teachers=teacher).exists()

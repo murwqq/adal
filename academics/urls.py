@@ -30,4 +30,6 @@ urlpatterns = [
     path("dean/setup/programs/<int:pk>/", setup_views.program, name="setup_program"),
     path("dean/setup/groups/", setup_views.groups, name="setup_groups"),
     path("dean/setup/groups/<int:pk>/", setup_views.group, name="setup_group"),
+    path("dean/setup/departments/", setup_views.departments, name="setup_departments"),
+    path("dean/setup/departments/<int:pk>/", setup_views.departments, name="setup_department"),
 ]

@@ -1,17 +1,46 @@
 {% load i18n %}{% get_current_language as LANG %}<div class="q-number" data-position="{{ item.position }}">{% blocktranslate trimmed with position=item.position %}Вопрос {{ position }} из {{ total }}{% endblocktranslate %}</div>
 <div class="q-body">{{ item.question.text }}{% if item.question.image %}<img src="{{ item.question.image.url }}" alt="{% translate 'Рисунок к вопросу' %}" draggable="false">{% endif %}</div>
+{% if item.question.kind == "number" or item.question.kind == "text" %}
+<div class="free-answer">
+  <label for="free-{{ item.pk }}">{% if item.question.kind == "number" %}{% translate "Введите число" %}{% else %}{% translate "Введите ответ" %}{% endif %}</label>
+  <input id="free-{{ item.pk }}" name="answer-text" value="{{ item.text_answer }}" maxlength="300" autocomplete="off" spellcheck="false" {% if item.question.kind == "number" %}inputmode="decimal"{% endif %}>
+  {% if item.question.kind == "number" %}<p class="small muted">{% translate "Дробную часть можно писать через точку или запятую." %}</p>{% endif %}
+</div>
+{% elif item.question.kind == "order" %}
+<p class="q-kind">{% translate "Расставьте в верном порядке: кнопками ↑ и ↓" %}</p>
+<ol class="order-list" data-order>
+  {% for c in choices %}
+  <li data-n="{{ c.n }}"><span class="order-text">{{ c.text }}</span>
+    <span class="order-btns"><button type="button" class="btn btn-quiet" data-move="-1" aria-label="{% translate 'Выше' %}: {{ c.text|striptags|truncatechars:40 }}">↑</button><button type="button" class="btn btn-quiet" data-move="1" aria-label="{% translate 'Ниже' %}: {{ c.text|striptags|truncatechars:40 }}">↓</button></span></li>
+  {% endfor %}
+</ol>
+{% elif item.question.kind == "match" %}
+<p class="q-kind">{% translate "Сопоставьте: к каждому элементу слева выберите пару" %}</p>
+<div class="match-list">
+  {% for c, picked in pairs %}
+  <div class="match-row">
+    <label for="m-{{ item.pk }}-{{ forloop.counter0 }}">{{ c.text }}</label>
+    <select id="m-{{ item.pk }}-{{ forloop.counter0 }}" data-match>
+      <option value="">—</option>
+      {% for r in rights %}<option value="{{ r.n }}" {% if picked == r.n %}selected{% endif %}>{{ r.match }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
 {% if item.question.kind == "multiple" %}<p class="q-kind">{% translate "Выберите все верные ответы" %}</p>{% endif %}
 <fieldset class="answers{% if item.question.kind == "multiple" %} many{% endif %}">
   <legend class="visually-hidden">{% translate "Варианты ответа" %}</legend>
   {% for c in choices %}
   <label class="answer">
-    {% if item.question.kind == "multiple" %}<input type="checkbox" name="answer" value="{{ c.id }}" {% if c.id in item.picked_ids %}checked{% endif %}>{% else %}<input type="radio" name="answer" value="{{ c.id }}" {% if item.selected_id == c.id %}checked{% endif %}>{% endif %}
+    {% if item.question.kind == "multiple" %}<input type="checkbox" name="answer" value="{{ c.n }}" {% if c.checked %}checked{% endif %}>{% else %}<input type="radio" name="answer" value="{{ c.n }}" {% if c.checked %}checked{% endif %}>{% endif %}
     <span class="bubble" aria-hidden="true">{% if LANG == "en" %}{% cycle "A" "B" "C" "D" "E" "F" %}{% else %}{% cycle "А" "Б" "В" "Г" "Д" "Е" %}{% endif %}</span>
     <span>{{ c.text }}</span>
   </label>
   {% endfor %}
 </fieldset>
-<div class="saved-state" id="saved-state" aria-live="polite">{% if item.selected_id %}{% translate "Ответ сохранён" %}{% endif %}</div>
+{% endif %}
+<div class="saved-state" id="saved-state" aria-live="polite">{% if item.answered_at %}{% translate "Ответ сохранён" %}{% endif %}</div>
 <div class="q-nav">
   <button class="btn" type="button" data-go="{{ item.position|add:-1 }}" {% if item.position == 1 %}disabled{% endif %}>{% translate "Предыдущий вопрос" %}</button>
   {% if item.position < total %}

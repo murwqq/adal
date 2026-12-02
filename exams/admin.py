@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attempt, Choice, Exam, KeyCorrection, PilotRequest, Question, Subject, Violation
+from .models import Appeal, Attempt, Choice, Exam, KeyCorrection, PilotRequest, Question, Subject, Violation
 
 
 class ChoiceInline(admin.TabularInline):
@@ -46,3 +46,9 @@ class PilotRequestAdmin(admin.ModelAdmin):
     list_filter = ["handled"]
     list_editable = ["handled"]
     search_fields = ["organization", "name", "email"]
+
+
+@admin.register(Appeal)
+class AppealAdmin(admin.ModelAdmin):
+    list_display = ["item", "status", "created_at", "answered_at"]
+    list_filter = ["status"]

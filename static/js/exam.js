@@ -115,6 +115,7 @@
     }
     post(E.urls.event, {kind: kind, detail: detail || ""}).then(function (r) {
       if (r.terminated) { goResult(); return; }
+      if (r.paused) { finishing = true; window.location.reload(); return; }
       if (typeof r.violations === "number") {
         updateStrikes(r.violations);
         var left = r.limit - r.violations;
@@ -188,29 +189,98 @@
     if (e.target.closest("[data-finish]")) askFinish();
   });
 
-  document.addEventListener("change", function (e) {
-    if (e.target.name !== "answer") return;
+  // Ответ отправляется как место варианта на экране студента (idx), а не номер из базы.
+  function payloadFor(target) {
+    var q = $("question");
+    if (target.name === "answer-text") return {text: target.value};
+    if (target.hasAttribute && target.hasAttribute("data-match")) {
+      return {idx: [].map.call(q.querySelectorAll("select[data-match]"), function (s) { return s.value === "" ? null : +s.value; })};
+    }
+    if (target.closest && target.closest("[data-order]")) {
+      return {idx: [].map.call(q.querySelectorAll("[data-order] li"), function (li) { return +li.dataset.n; })};
+    }
+    if (target.type === "checkbox") {
+      // Несколько верных ответов: отправляем все отмеченные варианты.
+      return {idx: [].map.call(q.querySelectorAll("input[name=answer]:checked"), function (el) { return +el.value; })};
+    }
+    return {idx: +target.value};
+  }
+  function isEmpty(payload) {
+    if ("text" in payload) return !payload.text.trim();
+    if (Array.isArray(payload.idx)) return !payload.idx.some(function (v) { return v !== null; });
+    return payload.idx === null;
+  }
+  function answerChanged(target) {
     var state = $("saved-state");
     state.textContent = E.t.saving;
     var pos = current;
-    var choice = +e.target.value;
-    if (e.target.type === "checkbox") {
-      // Несколько верных ответов: отправляем все отмеченные варианты.
-      choice = [].map.call(document.querySelectorAll('#question input[name=answer]:checked'),
-        function (el) { return +el.value; });
-    }
-    post(E.urls.answer, {position: pos, choice: choice}).then(function (r) {
+    var payload = payloadFor(target);
+    markDone(pos, isEmpty(payload));
+    sendAnswer(pos, payload).then(function (r) {
       if (!r.ok) {
         if (r.status && r.status !== "active") { goResult(); return; }
         state.textContent = r.error || E.t.notSaved;
         return;
       }
       state.textContent = E.t.saved;
-      var btn = $("palette").querySelector('[data-go="' + pos + '"]');
-      if (btn) btn.classList.toggle("done", !(Array.isArray(choice) && !choice.length));
-      $("answered-count").textContent = answeredCount();
     }).catch(function () { state.textContent = E.t.offline; });
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.name === "answer" || t.name === "answer-text" || (t.hasAttribute && t.hasAttribute("data-match"))) answerChanged(t);
   });
+  // Порядок: кнопки ↑ и ↓ переставляют элемент, ответ сохраняется сразу.
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-move]");
+    if (!b) return;
+    var li = b.closest("li"), list = li.parentNode;
+    if (+b.dataset.move < 0 && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+    else if (+b.dataset.move > 0 && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+    b.focus();
+    answerChanged(li);
+  });
+  // Числовой и текстовый ответ: сохраняем и пока студент печатает, с паузой.
+  var typingTimer = null;
+  document.addEventListener("input", function (e) {
+    if (e.target.name !== "answer-text") return;
+    clearTimeout(typingTimer);
+    var t = e.target;
+    typingTimer = setTimeout(function () { answerChanged(t); }, 800);
+  });
+
+  function markDone(pos, empty) {
+    var btn = $("palette").querySelector('[data-go="' + pos + '"]');
+    if (btn) btn.classList.toggle("done", !empty);
+    $("answered-count").textContent = answeredCount();
+  }
+
+  // ---------- Ответы при обрыве связи ----------
+  // Если сеть пропала, ответ сохраняется в браузере и досылается, когда связь вернётся.
+  // Что засчитать, по-прежнему решает сервер: он проверит время и сам ответ.
+  var PENDING = "adal-pending-" + E.attempt;
+  function pending() { try { return JSON.parse(localStorage.getItem(PENDING) || "{}"); } catch (e) { return {}; } }
+  function setPending(p) { try { localStorage.setItem(PENDING, JSON.stringify(p)); } catch (e) {} }
+  function sendAnswer(pos, payload) {
+    var p = pending(); p[pos] = payload; setPending(p);
+    var body = {position: pos};
+    for (var k in payload) body[k] = payload[k];
+    return post(E.urls.answer, body).then(function (r) {
+      var q = pending();
+      if (JSON.stringify(q[pos]) === JSON.stringify(payload)) { delete q[pos]; setPending(q); }
+      return r;
+    });
+  }
+  function flushPending() {
+    var p = pending(), keys = Object.keys(p);
+    if (!keys.length) return Promise.resolve();
+    $("saved-state").textContent = E.t.saving;
+    return keys.reduce(function (chain, pos) {
+      return chain.then(function () { return sendAnswer(+pos, p[pos]); });
+    }, Promise.resolve()).then(function () { $("saved-state").textContent = E.t.saved; })
+      .catch(function () { $("saved-state").textContent = E.t.offline; });
+  }
+  window.addEventListener("online", flushPending);
+  flushPending();
 
   // ---------- Завершение ----------
   function askFinish() {
@@ -226,7 +296,8 @@
   function finish() {
     finishing = true;
     toGuard({type: "exam-end"});
-    post(E.urls.finish, {}).then(function (r) {
+    flushPending().then(function () { return post(E.urls.finish, {}); }).then(function (r) {
+      try { localStorage.removeItem(PENDING); } catch (e) {}
       if (document.exitFullscreen && isFullscreen()) document.exitFullscreen().catch(function () {});
       window.location.href = r.redirect || E.urls.result;
     }).catch(goResult);
@@ -235,8 +306,9 @@
   // ---------- Связь с сервером ----------
   setInterval(function () {
     if (finishing) return;
+    if (Object.keys(pending()).length) flushPending();
     post(E.urls.ping, {guard: guard.version || ""}).then(function (r) {
-      if (r.status === "other_session") { finishing = true; window.location.reload(); return; }
+      if (r.status === "other_session" || r.status === "paused") { finishing = true; window.location.reload(); return; }
       if (r.status !== "active") { goResult(); return; }
       deadline = Date.now() + r.seconds_left * 1000;
       updateStrikes(r.violations);

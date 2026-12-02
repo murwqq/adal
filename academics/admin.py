@@ -69,3 +69,9 @@ class StudentRecordAdmin(admin.ModelAdmin):
 
 admin.site.register(models.Enrollment)
 admin.site.register(models.GradeChange)
+
+
+@admin.register(models.Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    list_display = ["name", "faculty", "head"]
+    filter_horizontal = ["teachers"]

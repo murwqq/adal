@@ -8,9 +8,9 @@ from django.utils.translation import gettext as _
 from accounts.models import User
 
 from . import services
-from .forms import (AddStudentsForm, FacultyForm, GroupForm, OfferingForm, PlanItemForm, ProgramForm,
-                    SlotForm, TermForm, teachers)
-from .models import Grade, Offering, PlanItem, Program, ScheduleSlot, StudyGroup, Term
+from .forms import (AddStudentsForm, DepartmentForm, FacultyForm, GroupForm, OfferingForm, PlanItemForm,
+                    ProgramForm, SlotForm, TermForm, teachers)
+from .models import Department, Grade, Offering, PlanItem, Program, ScheduleSlot, StudyGroup, Term
 from .views import admin_required
 
 
@@ -248,3 +248,21 @@ def _slots(o):
 def _url(name, *args):
     from django.urls import reverse
     return reverse(name, args=args)
+
+
+# ---------- Кафедры ----------
+
+@admin_required
+def departments(request, pk=None):
+    dept = get_object_or_404(Department, pk=pk) if pk else None
+    if request.method == "POST" and request.POST.get("action") == "delete" and dept:
+        dept.delete()
+        messages.success(request, _("Кафедра удалена"))
+        return redirect("academics:setup_departments")
+    form = DepartmentForm(request.POST or None, instance=dept)
+    if request.method == "POST" and form.is_valid():
+        saved = form.save()
+        messages.success(request, _("Кафедра «%(d)s» сохранена") % {"d": saved})
+        return redirect("academics:setup_departments")
+    items = Department.objects.select_related("faculty", "head").annotate(n=Count("teachers"))
+    return _render(request, "departments.html", {"form": form, "dept": dept, "departments": items}, "departments")

@@ -87,7 +87,9 @@ def analyze_items(questions: dict[int, dict], answers: list[tuple[int, dict[int,
                 continue
             cid = chosen[qid]
             stat.answered += 1
-            if isinstance(cid, list):  # несколько верных ответов: верно, только если совпал весь набор
+            if isinstance(cid, dict):  # числовой, текстовый, порядок, соответствие
+                ok = bool(cid.get("ok"))
+            elif isinstance(cid, list):  # несколько верных ответов: верно, только если совпал весь набор
                 ok = bool(cid) and set(cid) == correct_ids
                 for one in cid:
                     if one in picks:
@@ -202,3 +204,37 @@ def similar_pairs(answers: dict[int, dict[int, object]], correct: dict[int, set]
                 result.append({"a": a, "b": b, "same": len(same), "share": round(share, 2),
                                "questions": sorted(same)})
     return sorted(result, key=lambda r: (-r["same"], -r["share"]))
+
+
+# ---------- Ритм ответов ----------
+
+RHYTHM_RETURN_SECONDS = 20     # ответ сразу после возвращения на вкладку
+RHYTHM_PAUSE_SECONDS = 180     # долгая пауза без ответов
+RHYTHM_BURST_SECONDS = 60      # и потом серия ответов за минуту
+RHYTHM_BURST_SIZE = 3
+
+
+def answer_rhythm(answers: list[tuple], leaves: list) -> list[str]:
+    """Подсказки о странном ритме ответов. Не доказательство: повод присмотреться.
+
+    answers: [(время ответа, верно ли)], leaves: [время ухода со страницы].
+    Так бывает, когда подсказывает телефон: студент уходит, возвращается и сразу
+    отвечает верно, или долго молчит, а потом быстро отвечает верно на несколько вопросов."""
+    flags = []
+    timed = sorted((t, ok) for t, ok in answers if t is not None)
+    after_leave = 0
+    for t, ok in timed:
+        if ok and any(0 <= (t - leave).total_seconds() <= RHYTHM_RETURN_SECONDS for leave in leaves):
+            after_leave += 1
+    if after_leave >= 2:
+        flags.append(_("Верных ответов сразу после ухода со страницы: %(n)s") % {"n": after_leave})
+    for i in range(1, len(timed)):
+        gap = (timed[i][0] - timed[i - 1][0]).total_seconds()
+        if gap < RHYTHM_PAUSE_SECONDS:
+            continue
+        burst = [ok for t, ok in timed[i:] if (t - timed[i][0]).total_seconds() <= RHYTHM_BURST_SECONDS]
+        if len(burst) >= RHYTHM_BURST_SIZE and all(burst):
+            flags.append(_("После паузы %(m)s мин — %(n)s верных ответов меньше чем за минуту") % {
+                "m": int(gap // 60), "n": len(burst)})
+            break
+    return flags

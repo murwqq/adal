@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Апелляции" %}: {{ exam.title }}{% endblock %}
+{% block math %}{% include "_math.html" %}{% endblock %}
+{% block content %}
+{% include "exams/_exam_head.html" with tab="appeals" %}
+<section class="sheet">
+  <p class="small muted">{% translate "Студент подаёт апелляцию на вопрос после теста, если разбор открыт. Если студент прав и ключ неверный, исправьте ключ в анализе вопросов: оценки всей группы пересчитаются сами." %}</p>
+  {% for a in appeals %}
+  <article class="appeal-card">
+    <div class="sheet-title">
+      <h3>{{ a.item.attempt.student.full_name }} <span class="small muted">{{ a.item.attempt.student.group }}</span></h3>
+      {% if a.status == "open" %}<span class="tag warn">{{ a.get_status_display }}</span>{% elif a.status == "accepted" %}<span class="tag ok">{{ a.get_status_display }}</span>{% else %}<span class="tag">{{ a.get_status_display }}</span>{% endif %}
+    </div>
+    <div class="q-text">{{ a.item.question.text }}</div>
+    <ul class="small">
+      {% for c in a.item.question.choices.all %}<li>{{ c.text }}{% if c.is_correct %} <span class="tag ok">{% translate "верный по ключу" %}</span>{% endif %}{% if c.id in a.item.picked_ids %} <span class="tag">{% translate "выбрал студент" %}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    <p><b>{% translate "Студент пишет" %}:</b> {{ a.text }}</p>
+    {% if a.status == "open" %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="appeal" value="{{ a.pk }}">
+      <label for="resp-{{ a.pk }}">{% translate "Ответ студенту" %}</label>
+      <textarea id="resp-{{ a.pk }}" name="response" rows="3" maxlength="1500" required></textarea>
+      <div class="journal-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-primary" name="status" value="accepted">{% translate "Принять" %}</button>
+        <button class="btn" name="status" value="rejected">{% translate "Отклонить" %}</button>
+        <a class="btn btn-quiet" href="{% url 'exams:exam_analysis' exam.pk %}#q{{ a.item.question_id }}">{% translate "Исправить ключ в анализе" %}</a>
+      </div>
+    </form>
+    {% else %}
+    <p class="small"><b>{% translate "Ответ" %}:</b> {{ a.response }} <span class="muted">· {{ a.answered_by.short_name }}, {{ a.answered_at|date:"d.m.Y H:i" }}</span></p>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="muted">{% translate "Апелляций нет." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

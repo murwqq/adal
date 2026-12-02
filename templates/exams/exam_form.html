@@ -53,6 +53,8 @@
       <h3>{% translate "Защита от списывания" %}</h3>
       {% include "_field.html" with field=form.access_code %}
       {% include "_field.html" with field=form.max_violations %}
+      {% include "_field.html" with field=form.on_violation_limit %}
+      {% include "_field.html" with field=form.seb_config_key %}
       {% include "_field.html" with field=form.allowed_ip_prefix %}
       {% include "_field.html" with field=form.require_guard %}
       {% include "_field.html" with field=form.show_review %}

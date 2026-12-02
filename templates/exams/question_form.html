@@ -47,13 +47,18 @@
       <label><input type="radio" name="kind" value="{{ value }}" {% if form.kind.value == value %}checked{% endif %}><span>{{ label }}</span></label>
       {% endfor %}
     </div>
-    <p class="small muted kind-hint" data-single="{% translate 'Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой.' %}" data-multiple="{% translate 'Отметьте все верные ответы. Студент получает балл, только если выбрал их все и ни одного лишнего.' %}">{% if form.is_multiple %}{% translate "Отметьте все верные ответы. Студент получает балл, только если выбрал их все и ни одного лишнего." %}{% else %}{% translate "Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой." %}{% endif %}</p>
+    <p class="small muted kind-hint" data-single="{% translate 'Отметьте кружок у правильного ответа. Порядок вариантов у каждого студента будет свой.' %}" data-multiple="{% translate 'Отметьте все верные ответы. Студент получает балл, только если выбрал их все и ни одного лишнего.' %}" data-number="{% translate 'Студент вводит число. Укажите верный ответ и допуск: например, ответ 3,14 с допуском 0,01 засчитает всё от 3,13 до 3,15.' %}" data-text="{% translate 'Студент вводит ответ словами. Впишите все варианты, которые нужно засчитать: регистр, лишние пробелы, точка в конце и буква ё не важны.' %}" data-order="{% translate 'Впишите элементы в верном порядке. Студенту они придут перемешанными.' %}" data-match="{% translate 'Слева элемент, справа его пара. Студенту правые части придут перемешанными.' %}"></p>
+    <div class="numeric-block" data-kinds="number">
+      {% include "_field.html" with field=form.numeric_answer %}
+      {% include "_field.html" with field=form.numeric_tolerance %}
+    </div>
     {% for e in form.correct.errors %}<p class="error">{{ e }}</p>{% endfor %}
     {% for e in form.correct_many.errors %}<p class="error">{{ e }}</p>{% endfor %}
-    {% for i, field in form.choice_rows %}
-    <div class="choice-row">
+    {% for i, field, match in form.choice_rows %}
+    <div class="choice-row" data-kinds="single multiple text order match">
       <span class="bubble-pick"><input class="pick-one" type="radio" name="correct" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if form.correct.value|stringformat:"s" == i|stringformat:"s" %}checked{% endif %}{% if form.is_multiple %} hidden{% endif %}><input class="pick-many" type="checkbox" name="correct_many" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if i in form.correct_many.value or i|stringformat:"s" in form.correct_many.value %}checked{% endif %}{% if not form.is_multiple %} hidden{% endif %}></span>
       <div>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      <div class="match-cell" data-kinds="match"><label class="visually-hidden" for="{{ match.id_for_label }}">{{ match.label }}</label>{{ match }}{% for e in match.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
     </div>
     {% endfor %}
   </div>
@@ -74,15 +79,21 @@
 {% block scripts %}
 <script>
   (function () {
-    // Тип вопроса: один верный ответ (кружки) или несколько (галочки).
+    // Тип вопроса: показываем только нужные поля и подсказку.
     var hint = document.querySelector(".kind-hint");
     function applyKind() {
-      var many = (document.querySelector("input[name=kind]:checked") || {}).value === "multiple";
-      document.querySelectorAll(".pick-one").forEach(function (el) { el.hidden = many; });
+      var kind = (document.querySelector("input[name=kind]:checked") || {}).value || "single";
+      var many = kind === "multiple", choice = kind === "single" || kind === "multiple";
+      document.querySelectorAll(".pick-one").forEach(function (el) { el.hidden = many || !choice; });
       document.querySelectorAll(".pick-many").forEach(function (el) { el.hidden = !many; });
-      if (hint) hint.textContent = many ? hint.dataset.multiple : hint.dataset.single;
+      document.querySelectorAll("[data-kinds]").forEach(function (el) {
+        el.hidden = el.dataset.kinds.split(" ").indexOf(kind) < 0;
+      });
+      document.querySelector("form").classList.toggle("is-match", kind === "match");
+      if (hint) hint.textContent = hint.dataset[kind] || hint.dataset.single;
     }
     document.querySelectorAll("input[name=kind]").forEach(function (el) { el.addEventListener("change", applyKind); });
+    applyKind();
   })();
   (function () {
     var text = document.getElementById("{{ form.text.id_for_label }}");

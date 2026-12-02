@@ -13,11 +13,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=18">
-  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=15">
+  <script>
+    /* Крупный шрифт и высокий контраст: выбор хранится в этом браузере и включается до отрисовки. */
+    (function () { try { var a = JSON.parse(localStorage.getItem("adal-a11y") || "{}");
+      if (a.large) document.documentElement.classList.add("a11y-large");
+      if (a.contrast) document.documentElement.classList.add("a11y-contrast"); } catch (e) {} })();
+  </script>
   {% block math %}{% endblock %}
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">{% translate "Перейти к содержанию" %}</a>
 {% block chrome %}
 <header class="topbar">
   <div class="topbar-in">
@@ -60,7 +67,7 @@
   </div>
 </header>
 {% endblock %}
-<main class="{% block main_class %}page{% endblock %}">
+<main id="main" tabindex="-1" class="{% block main_class %}page{% endblock %}">
   {% if messages %}
   <div class="notes" role="status">
     {% for m in messages %}<div class="note {{ m.tags }}">{{ m }}</div>{% endfor %}
@@ -68,8 +75,26 @@
   {% endif %}
   {% block content %}{% endblock %}
 </main>
-{% block footer %}<footer class="footer">{% translate "© 2026 Адал. Кызылординский университет имени Коркыт Ата" %}</footer>{% endblock %}
+{% block footer %}<footer class="footer">{% include "_a11y.html" %}{% translate "© 2026 Адал. Кызылординский университет имени Коркыт Ата" %}</footer>{% endblock %}
 <script>
+/* Удобство чтения: кнопки «A+» и «◐» в подвале и на экране теста. */
+(function () {
+  function load() { try { return JSON.parse(localStorage.getItem("adal-a11y") || "{}"); } catch (e) { return {}; } }
+  function sync() {
+    var a = load();
+    document.querySelectorAll("[data-a11y]").forEach(function (b) { b.setAttribute("aria-pressed", a[b.dataset.a11y] ? "true" : "false"); });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a11y]");
+    if (!b) return;
+    var a = load(), key = b.dataset.a11y;
+    a[key] = !a[key];
+    try { localStorage.setItem("adal-a11y", JSON.stringify(a)); } catch (err) {}
+    document.documentElement.classList.toggle("a11y-" + key, !!a[key]);
+    sync();
+  });
+  sync();
+})();
 /* Подтверждение опасных действий: текст лежит в data-confirm у формы. */
 document.addEventListener("submit", function (e) {
   var text = e.target.getAttribute && e.target.getAttribute("data-confirm");

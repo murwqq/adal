@@ -9,7 +9,13 @@
     <span class="muted small">{% translate "Обновлено в" %} <span id="updated" class="num">—</span>{% translate ", каждые 5 секунд" %}</span>
   </div>
   <p class="small muted">{% translate "Студенты с нарушениями показаны сверху. «Нет связи» значит, что страница теста закрыта или компьютер отключён от сети больше 45 секунд." %}</p>
-  <div class="table-wrap"><table>
+  <div class="segmented view-switch" role="radiogroup" aria-label="{% translate 'Вид' %}">
+    <label><input type="radio" name="view" value="table" checked><span>{% translate "Таблица" %}</span></label>
+    <label><input type="radio" name="view" value="map"><span>{% translate "Карта аудитории" %}</span></label>
+  </div>
+  <div id="room" class="room-map" hidden aria-live="off"></div>
+  <p id="room-legend" class="small muted room-legend" hidden><span class="seat-dot ok"></span>{% translate "пишет" %} <span class="seat-dot warn"></span>{% translate "нарушения или пауза" %} <span class="seat-dot bad"></span>{% translate "нет связи или остановлен" %} <span class="seat-dot done"></span>{% translate "сдал" %} · {% translate "Места упорядочены по адресам компьютеров класса." %}</p>
+  <div class="table-wrap" id="table-view"><table>
     <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "Ответил" %}</th><th>{% translate "Осталось" %}</th><th>{% translate "Нарушения" %}</th><th>{% translate "Состояние" %}</th><th></th></tr></thead>
     <tbody id="rows"><tr><td colspan="6" class="muted">{% translate "Загрузка…" %}</td></tr></tbody>
   </table></div>
@@ -31,6 +37,7 @@
     data.rows.forEach(function (r) {
       var tr = el("tr", r.violations ? "flag-row" : "");
       var who = el("td"); who.appendChild(document.createTextNode(r.name));
+      if (r.extra) { who.appendChild(document.createTextNode(" ")); who.appendChild(el("span", "tag", "+" + r.extra + "%")); }
       who.appendChild(el("div", "small muted", (r.group || "{% translate 'без группы' %}") + (r.ip ? ", " + r.ip : ""))); tr.appendChild(who);
       var prog = el("td", "num"); var bar = el("span", "bar-mini"); var fill = el("i");
       fill.style.width = (r.total ? Math.round(100 * r.answered / r.total) : 0) + "%"; bar.appendChild(fill);
@@ -40,14 +47,42 @@
       var st = el("td");
       if (guardRequired || r.guard) st.appendChild(el("span", r.guard ? "tag ok" : "tag bad", r.guard ? "Guard " + r.guard : "{% translate 'Без Guard' %}"));
       st.appendChild(document.createTextNode(" "));
-      if (r.status === "active") st.appendChild(el("span", r.stale ? "tag bad" : "tag ok", r.stale ? "{% translate 'Нет связи' %}" : "{% translate 'Пишет' %}"));
+      if (r.status === "active" && r.paused) st.appendChild(el("span", "tag warn", "{% translate 'На паузе, ждёт решения' %}"));
+      else if (r.status === "active") st.appendChild(el("span", r.stale ? "tag bad" : "tag ok", r.stale ? "{% translate 'Нет связи' %}" : "{% translate 'Пишет' %}"));
       else st.appendChild(el("span", r.status === "terminated" ? "tag bad" : "tag", r.status_label + (r.status !== "active" ? ", " + r.percent + "%" : "")));
       tr.appendChild(st);
       var a = el("td", "right"); var link = el("a", "", "{% translate 'Подробнее' %}"); link.href = detail.replace("/0/", "/" + r.id + "/"); a.appendChild(link); tr.appendChild(a);
       tbody.appendChild(tr);
     });
   }
-  function tick() { fetch(url, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(render).catch(function () {}); }
+  // Карта аудитории: плитка на каждый компьютер, по порядку IP-адресов (место в классе).
+  var room = document.getElementById("room");
+  function ipKey(ip) { return (ip || "999.999.999.999").split(".").map(function (n) { return ("000" + n).slice(-3); }).join("."); }
+  function renderMap(data) {
+    room.innerHTML = "";
+    data.rows.slice().sort(function (a, b) { return ipKey(a.ip) < ipKey(b.ip) ? -1 : 1; }).forEach(function (r) {
+      var state = r.status !== "active" ? (r.status === "terminated" ? "bad" : "done")
+        : r.stale ? "bad" : (r.paused || r.violations) ? "warn" : "ok";
+      var tile = el("a", "seat seat-" + state);
+      tile.href = detail.replace("/0/", "/" + r.id + "/");
+      tile.appendChild(el("b", "", r.name.split(" ").slice(0, 2).join(" ")));
+      tile.appendChild(el("span", "small", r.answered + "/" + r.total + (r.violations ? " · ⚠ " + r.violations : "")));
+      tile.appendChild(el("span", "small muted", r.ip ? r.ip.split(".").slice(-1)[0] : "—"));
+      tile.title = r.name + (r.ip ? ", " + r.ip : "");
+      room.appendChild(tile);
+    });
+    if (!data.rows.length) room.appendChild(el("p", "muted", "{% translate 'Никто ещё не начал тест' %}"));
+  }
+  var last = null;
+  function show(data) { last = data; render(data); renderMap(data); }
+  document.querySelectorAll("input[name=view]").forEach(function (r) {
+    r.addEventListener("change", function () {
+      var map = document.querySelector("input[name=view]:checked").value === "map";
+      room.hidden = !map; document.getElementById("room-legend").hidden = !map;
+      document.getElementById("table-view").hidden = map;
+    });
+  });
+  function tick() { fetch(url, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(show).catch(function () {}); }
   tick(); setInterval(tick, 5000);
 })();
 </script>

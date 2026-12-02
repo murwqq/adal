@@ -34,4 +34,22 @@
   <div class="empty"><p>{% translate "Тестов пока нет." %}</p><a class="btn btn-primary" href="{% url 'exams:exam_new' %}">{% translate "Создать тест" %}</a></div>
   {% endif %}
 </section>
+{% if headed %}
+<section class="sheet" style="margin-top:20px">
+  <h2>{% translate "Тесты кафедры" %}: {% for d in headed %}{{ d }}{% if not forloop.last %}, {% endif %}{% endfor %}</h2>
+  <p class="small muted">{% translate "Вы заведуете кафедрой: видны результаты, анализ вопросов и наблюдение по тестам её преподавателей. Изменить тест может только автор." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Тест" %}</th><th>{% translate "Преподаватель" %}</th><th>{% translate "Открывается" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for e in dept_exams %}
+    <tr><td><a href="{% url 'exams:exam_results' e.pk %}">{{ e.title }}</a><div class="small muted">{{ e.subject }}</div></td>
+      <td class="small">{{ e.author.short_name }}</td><td class="small num">{{ e.opens_at|date:"d.m.Y H:i" }}</td>
+      <td class="right"><a href="{% url 'exams:exam_analysis' e.pk %}">{% translate "Анализ" %}</a></td></tr>
+    {% empty %}
+    <tr><td colspan="4" class="muted">{% translate "У преподавателей кафедры пока нет тестов." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
 {% endblock %}

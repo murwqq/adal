@@ -17,11 +17,24 @@
     <h2 style="margin-top:32px">{% translate "Разбор ответов" %}</h2>
     {% for r in review %}
     <div class="review-item">
-      <div class="small muted">{% blocktranslate trimmed with position=r.item.position %}Вопрос {{ position }}{% endblocktranslate %}{% if not r.item.selected %}{% translate ", без ответа" %}{% endif %}</div>
+      <div class="small muted">{% blocktranslate trimmed with position=r.item.position %}Вопрос {{ position }}{% endblocktranslate %}{% if not r.item.answered_at %}{% translate ", без ответа" %}{% endif %}</div>
       <div class="q-text">{{ r.item.question.text }}</div>
-      {% for c in r.choices %}
-      <div class="review-choice {% if c.is_correct %}correct{% endif %} {% if c.id in r.item.picked_ids %}picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">{{ c.text }}</div>
-      {% endfor %}
+      {% include "exams/_review_answer.html" %}
+      {% if r.appeal %}
+      <div class="appeal-box">
+        <div class="small"><b>{% translate "Ваша апелляция" %}</b> · {% if r.appeal.status == "open" %}<span class="tag warn">{{ r.appeal.get_status_display }}</span>{% elif r.appeal.status == "accepted" %}<span class="tag ok">{{ r.appeal.get_status_display }}</span>{% else %}<span class="tag">{{ r.appeal.get_status_display }}</span>{% endif %}</div>
+        <p class="small">{{ r.appeal.text }}</p>
+        {% if r.appeal.response %}<p class="small"><b>{% translate "Ответ преподавателя" %}:</b> {{ r.appeal.response }}</p>{% endif %}
+      </div>
+      {% elif can_appeal %}
+      <details class="appeal-box"><summary class="small">{% translate "Не согласен с ключом: подать апелляцию" %}</summary>
+        <form method="post" action="{% url 'exams:attempt_appeal' attempt.pk %}">{% csrf_token %}<input type="hidden" name="item" value="{{ r.item.pk }}">
+          <label class="visually-hidden" for="ap-{{ r.item.pk }}">{% translate "Почему вы не согласны" %}</label>
+          <textarea id="ap-{{ r.item.pk }}" name="text" rows="3" maxlength="1500" required minlength="10" placeholder="{% translate 'Почему вы считаете, что верный ответ другой' %}"></textarea>
+          <button class="btn" type="submit" style="margin-top:8px">{% translate "Отправить апелляцию" %}</button>
+        </form>
+      </details>
+      {% endif %}
     </div>
     {% endfor %}
     {% else %}

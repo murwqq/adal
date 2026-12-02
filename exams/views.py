@@ -231,10 +231,12 @@ def question_edit(request, pk=None):
         if image:
             image, _image_warnings = normalize_image(image)
         try:
+            numeric, tolerance = form.numeric_data()
             saved, warnings = services.save_question(
                 subject=d["subject"], author=request.user, text=d["text"],
                 choices=form.choices_data(), topic=d["topic"], difficulty=d["difficulty"], kind=d["kind"],
-                image=image, question=question, exam=exam)
+                image=image, question=question, exam=exam, numeric_answer=numeric,
+                numeric_tolerance=tolerance, matches=form.matches_data())
         except ExamError as exc:
             form.add_error(None, str(exc))
         else:
@@ -271,7 +273,9 @@ def question_import(request):
     exam = _exam_from_request(request)
     form = ImportForm(request.POST or None, request.FILES or None, exam=exam)
     report = None
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid() and form.cleaned_data["file"].name.lower().endswith(".xml"):
+        report = _import_moodle(request, form, exam)
+    elif request.method == "POST" and form.is_valid():
         upload = form.cleaned_data["file"]
         try:
             items, errors = import_file(upload.name, upload.read())
@@ -289,6 +293,46 @@ def question_import(request):
                       "with_warnings": sum(1 for i in items if i.warnings)}
     return render(request, "exams/question_import.html",
                   {"form": form, "report": report, "exam": exam})
+
+
+def _import_moodle(request, form, exam):
+    """Вопросы из Moodle XML: все поддерживаемые типы, тема берётся из категории."""
+    from types import SimpleNamespace
+    from .moodle_xml import MoodleError, parse
+    try:
+        parsed = parse(form.cleaned_data["file"].read())
+    except MoodleError as exc:
+        form.add_error("file", _("Не удалось прочитать Moodle XML: %(e)s") % {"e": exc})
+        return None
+    items, errors, saved = [], [], 0
+    dry = form.cleaned_data["dry_run"]
+    for n, q in enumerate(parsed, start=1):
+        shown = q["choices"] if q["kind"] != "match" else [
+            (f"{t} → {m}", True) for (t, _ok), m in zip(q["choices"], q["matches"])]
+        if q["kind"] == "number":
+            shown = [(format(q["numeric"].normalize(), "f") + (f" ± {q['tolerance'].normalize()}" if q["tolerance"] else ""), True)]
+        items.append(SimpleNamespace(text=q["text"], topic=q["topic"], choices=shown, image=None, warnings=[]))
+        if dry:
+            continue
+        try:
+            services.save_question(
+                subject=form.cleaned_data["subject"], author=request.user, text=q["text"], choices=q["choices"],
+                topic=q["topic"], difficulty=form.cleaned_data["difficulty"], kind=q["kind"], exam=exam,
+                numeric_answer=q["numeric"], numeric_tolerance=q["tolerance"], matches=q["matches"])
+            saved += 1
+        except ExamError as exc:
+            errors.append(_("Вопрос %(n)s: %(error)s") % {"n": n, "error": exc})
+    return {"items": items, "errors": errors, "saved": saved, "dry_run": dry, "with_warnings": 0}
+
+
+@teacher_required
+def exam_moodle_export(request, pk):
+    exam = _own_exam(request, pk)
+    from .moodle_xml import export_questions
+    questions = exam.questions.select_related("subject").prefetch_related("choices").order_by("topic", "pk")
+    response = HttpResponse(export_questions(questions), content_type="application/xml; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="adal_exam_{exam.pk}_moodle.xml"'
+    return response
 
 
 @teacher_required
@@ -380,7 +424,12 @@ def exam_list(request):
              .annotate(n_attempts=Count("attempts", filter=Q(attempts__archived=False), distinct=True),
                        n_questions=Count("questions", distinct=True)))
     services.expire_overdue(Attempt.objects.filter(exam__author=request.user))
-    return render(request, "exams/exam_list.html", {"exams": exams, "now": timezone.now()})
+    from academics.models import Department
+    dept_exams = (Exam.objects.filter(author__departments__head=request.user).exclude(author=request.user)
+                  .select_related("subject", "author").distinct().order_by("-opens_at")[:50])
+    return render(request, "exams/exam_list.html", {"exams": exams, "now": timezone.now(),
+                                                    "dept_exams": dept_exams,
+                                                    "headed": Department.objects.filter(head=request.user)})
 
 
 @teacher_required
@@ -461,9 +510,18 @@ def _own_exam(request, pk) -> Exam:
     return exam
 
 
+def _viewable_exam(request, pk) -> Exam:
+    """Только просмотр: автор, администратор или заведующий кафедрой автора."""
+    from academics.models import heads_department_of
+    exam = get_object_or_404(Exam.objects.select_related("subject", "author"), pk=pk)
+    if exam.author_id != request.user.id and not request.user.is_admin             and not heads_department_of(request.user, exam.author):
+        raise PermissionDenied
+    return exam
+
+
 @teacher_required
 def exam_results(request, pk):
-    exam = _own_exam(request, pk)
+    exam = _viewable_exam(request, pk)
     services.expire_overdue(exam.attempts.all())
     params = request.GET
     qs = services.search_results(
@@ -472,6 +530,8 @@ def exam_results(request, pk):
         flagged=bool(params.get("flagged")), sort=params.get("sort", "score_desc"))
     if params.get("export") == "csv":
         return _results_csv(exam, qs)
+    if params.get("export") == "xlsx":
+        return _results_xlsx(exam, qs)
     groups = (exam.attempts.exclude(student__group="").order_by("student__group")
               .values_list("student__group", flat=True).distinct())
     report = services.exam_report(exam)
@@ -484,6 +544,19 @@ def exam_results(request, pk):
         "summary": report["summary"], "buckets": buckets,
         "pool": services.question_pool(exam).count(),
     })
+
+
+def _results_xlsx(exam, qs):
+    from .xlsx import workbook_response
+    rows = [[a.student.full_name, a.student.group, a.score, a.max_score, a.percent, a.get_status_display(),
+             a.violation_count, timezone.localtime(a.started_at).strftime("%d.%m.%Y %H:%M")] for a in qs]
+    return workbook_response(
+        f"results_{exam.pk}.xlsx", str(_("Результаты теста")),
+        [(str(_("Тест")), exam.title), (str(_("Дисциплина")), str(exam.subject)),
+         (str(_("Сформировано")), timezone.localtime().strftime("%d.%m.%Y %H:%M"))],
+        [str(_("ФИО")), str(_("Группа")), str(_("Баллы")), str(_("Из")), "%", str(_("Статус")),
+         str(_("Нарушения")), str(_("Начал"))], rows,
+        [str(_("Преподаватель")) + " ____________________ " + exam.author.short_name])
 
 
 def _results_csv(exam, qs):
@@ -501,15 +574,19 @@ def _results_csv(exam, qs):
 
 @teacher_required
 def exam_analysis(request, pk):
-    exam = _own_exam(request, pk)
+    exam = _viewable_exam(request, pk)
     report = services.exam_report(exam)
     kinds = dict(Question.objects.filter(id__in=[s.question_id for s in report["items"]])
                  .values_list("id", "kind"))
+    labels = dict(Question.Kind.choices)
     for stat in report["items"]:
         stat.kind = kinds.get(stat.question_id, Question.Kind.SINGLE)
+        stat.kind_label = labels.get(stat.kind, "")
     return render(request, "exams/exam_analysis.html", {
         "exam": exam, **report,
         "pairs": services.exam_similarity(exam),
+        "rhythm": [(a, flags) for a in exam.attempts.filter(status__in=services.FINISHED_STATUSES)
+                   .select_related("student") for flags in [services.rhythm_flags(a)] if flags],
         "corrections": KeyCorrection.objects.filter(exam=exam).select_related("question", "author")[:10],
     })
 
@@ -554,25 +631,26 @@ def exam_question_ai(request, pk, qid):
 
 @teacher_required
 def exam_monitor(request, pk):
-    exam = _own_exam(request, pk)
+    exam = _viewable_exam(request, pk)
     return render(request, "exams/exam_monitor.html", {"exam": exam})
 
 
 @teacher_required
 @never_cache
 def exam_monitor_data(request, pk):
-    exam = _own_exam(request, pk)
+    exam = _viewable_exam(request, pk)
     now = timezone.now()
     rows = []
     attempts = (exam.attempts.select_related("student")
-                .annotate(answered=Count("items", filter=Q(items__selected__isnull=False)))
+                .annotate(answered=Count("items", filter=Q(items__answered_at__isnull=False)))
                 .order_by("-violation_count", "student__last_name"))
     for a in attempts:
-        if a.status == Attempt.Status.ACTIVE and now > a.deadline:
+        if a.status == Attempt.Status.ACTIVE and a.paused_at is None and now > a.deadline:
             services.finish_attempt(a, status=Attempt.Status.EXPIRED, now=now)
         last = a.violations.first()
         rows.append({
             "id": a.id, "name": a.student.full_name, "group": a.student.group,
+            "extra": a.student.extra_time_percent,
             "status": a.status, "status_label": a.get_status_display(),
             "answered": a.answered, "total": a.max_score, "violations": a.violation_count,
             "last_violation": (f"{last.get_kind_display()}: {last.detail}" if last and last.detail
@@ -580,7 +658,7 @@ def exam_monitor_data(request, pk):
             "notes": a.violations.filter(counted=False).count(),
             "guard": a.guard_version,
             "stale": services.is_stale(a, now), "left": services.seconds_left(a, now),
-            "percent": a.percent, "ip": a.ip_address or "",
+            "percent": a.percent, "ip": a.ip_address or "", "paused": a.paused_at is not None,
         })
     return JsonResponse({"rows": rows, "time": timezone.localtime(now).strftime("%H:%M:%S")})
 
@@ -588,7 +666,7 @@ def exam_monitor_data(request, pk):
 @teacher_required
 def attempt_detail(request, pk):
     attempt = get_object_or_404(Attempt.all_objects.select_related("exam", "student"), pk=pk)
-    _own_exam(request, attempt.exam_id)
+    _viewable_exam(request, attempt.exam_id)
     history = (Attempt.all_objects.filter(exam=attempt.exam, student=attempt.student)
                .exclude(pk=attempt.pk).order_by("-started_at"))
     default_until = timezone.localtime() + timezone.timedelta(days=1)
@@ -599,6 +677,7 @@ def attempt_detail(request, pk):
     return render(request, "exams/attempt_detail.html", {
         "attempt": attempt, "items": items,
         "violations": attempt.violations.all(), "history": history,
+        "rhythm": services.rhythm_flags(attempt),
         "retake": services.active_retake(attempt.exam, attempt.student),
         "retake_default": default_until.replace(second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M"),
     })
@@ -629,6 +708,10 @@ def attempt_manage(request, pk):
         elif action == "resume":
             services.allow_resume(attempt)
             messages.success(request, _("%(name)s может войти заново и продолжить тест") % {"name": attempt.student.short_name})
+        elif action == "unpause":
+            services.unpause(attempt)
+            messages.success(request, _("%(name)s может продолжить тест, время паузы возвращено") % {
+                "name": attempt.student.short_name})
         elif action == "stop":
             services.finish_attempt(attempt, status=Attempt.Status.TERMINATED)
             messages.success(request, _("Попытка %(name)s остановлена") % {"name": attempt.student.short_name})
@@ -636,7 +719,8 @@ def attempt_manage(request, pk):
             violation = get_object_or_404(Violation, pk=request.POST.get("violation"), attempt=attempt)
             decision = (Violation.Decision.CONFIRMED if action == "confirm_violation"
                         else Violation.Decision.DISMISSED)
-            services.decide_violation(violation, decision, by=request.user)
+            services.decide_violation(violation, decision, by=request.user,
+                                      note=request.POST.get("note", ""))
             messages.success(request, _("Нарушение подтверждено") if action == "confirm_violation"
                              else _("Нарушение снято, оно больше не учитывается"))
     except ExamError as exc:
@@ -651,15 +735,31 @@ def _review_items(attempt):
     for item in items:
         choices = {c.id: c for c in item.question.choices.all()}
         ordered = [choices[cid] for cid in item.choice_order if cid in choices]
-        result.append({"item": item, "choices": ordered})
+        row = {"item": item, "choices": ordered}
+        if item.question.kind == Question.Kind.ORDER:
+            row["student_order"] = [choices[c] for c in (item.selected_ids or []) if c in choices]
+        elif item.question.kind == Question.Kind.MATCH:
+            sel = list(item.selected_ids or [])
+            row["student_pairs"] = [(left, choices.get(sel[i]) if i < len(sel) and sel[i] is not None else None)
+                                    for i, left in enumerate(ordered)]
+        result.append(row)
     return result
 
 
 # ---------- Прохождение теста (студент) ----------
 
+def _need_seb(request, exam):
+    return render(request, "exams/attempt_blocked.html", {
+        "attempt": None, "seb": True,
+        "reason": _("Этот тест открывается только в Safe Exam Browser на компьютере класса. Откройте его через ярлык или файл настроек, который выдал преподаватель."),
+    }, status=403)
+
+
 @login_required
 def exam_start(request, pk):
     exam = get_object_or_404(Exam.objects.select_related("subject"), pk=pk)
+    if not services.seb_allowed(exam, request):
+        return _need_seb(request, exam)
     existing = Attempt.objects.filter(exam=exam, student=request.user).first()
     retake = services.active_retake(exam, request.user)
     if existing and (retake is None or existing.status == Attempt.Status.ACTIVE):
@@ -688,17 +788,36 @@ def _student_attempt(request, pk) -> Attempt:
 def _question_context(attempt, position):
     item = get_object_or_404(attempt.items.select_related("question"), position=position)
     choices = {c.id: c for c in item.question.choices.all()}
-    return {
-        "attempt": attempt, "item": item,
-        "choices": [choices[cid] for cid in item.choice_order if cid in choices],
-        "total": attempt.max_score,
-    }
+    # В браузер уходит не номер варианта из базы, а его место в варианте студента (n):
+    # по номерам из базы можно было бы угадать верный ответ, он часто создан первым.
+    index = {cid: n for n, cid in enumerate(item.choice_order)}
+    picked = set(item.picked_ids)
+    ordered = []
+    for cid in item.choice_order:
+        if cid in choices:
+            c = choices[cid]
+            c.n, c.checked = index[cid], cid in picked
+            ordered.append(c)
+    ctx = {"attempt": attempt, "item": item, "choices": ordered, "total": attempt.max_score}
+    kind = item.question.kind
+    if kind == Question.Kind.ORDER:
+        current = [cid for cid in (item.selected_ids or []) if cid in choices]
+        if sorted(current) == sorted(item.choice_order):
+            ctx["choices"] = [choices[cid] for cid in current]
+    elif kind == Question.Kind.MATCH:
+        sel = list(item.selected_ids or [])
+        ctx["pairs"] = [(c, index.get(sel[i]) if i < len(sel) and sel[i] is not None else None)
+                        for i, c in enumerate(ordered)]
+        ctx["rights"] = sorted(ordered, key=lambda c: c.match.lower())
+    return ctx
 
 
 @login_required
 @never_cache
 def attempt_take(request, pk):
     attempt = _student_attempt(request, pk)
+    if not services.seb_allowed(attempt.exam, request):
+        return _need_seb(request, attempt.exam)
     try:
         services.ensure_active(attempt)
         services.ensure_same_session(attempt, session_key(request))
@@ -709,7 +828,7 @@ def attempt_take(request, pk):
         return redirect("exams:attempt_result", pk=attempt.pk)
     ctx = _question_context(attempt, 1)
     ctx.update({
-        "answered": list(attempt.items.filter(selected__isnull=False)
+        "answered": list(attempt.items.filter(answered_at__isnull=False)
                          .values_list("position", flat=True)),
         "positions": range(1, attempt.max_score + 1),
         "seconds_left": services.seconds_left(attempt),
@@ -724,6 +843,8 @@ def attempt_question(request, pk, position):
     """HTML-фрагмент одного вопроса: страница не перезагружается,
     поэтому полноэкранный режим не сбрасывается."""
     attempt = _student_attempt(request, pk)
+    if not services.seb_allowed(attempt.exam, request):
+        return JsonResponse({"error": "seb", "status": attempt.status}, status=403)
     try:
         services.ensure_active(attempt)
         services.ensure_same_session(attempt, session_key(request))
@@ -747,11 +868,25 @@ def attempt_answer(request, pk):
     try:
         services.ensure_same_session(attempt, session_key(request))
         choice = data.get("choice")
-        if isinstance(choice, list):
-            choice = [int(c) for c in choice]
+        if "idx" in data:
+            # Номера мест в варианте студента переводим в варианты из базы.
+            order = list(services.attempt_item_order(attempt, int(data.get("position", 0))))
+            def pick(n):
+                if n in (None, ""):
+                    return None
+                n = int(n)
+                if not 0 <= n < len(order):
+                    raise ExamError(_("Такого варианта ответа нет у этого вопроса"))
+                return order[n]
+            raw = data.get("idx")
+            choice = [pick(n) for n in raw] if isinstance(raw, list) else pick(raw)
+        elif isinstance(choice, list):
+            choice = [None if c in (None, "") else int(c) for c in choice]
         elif choice is not None:
             choice = int(choice)
-        services.save_answer(attempt, int(data.get("position", 0)), choice)
+        text = data.get("text")
+        services.save_answer(attempt, int(data.get("position", 0)), choice,
+                             text=str(text) if text is not None else None)
     except (ExamError, TypeError, ValueError) as exc:
         return JsonResponse({"ok": False, "error": str(exc), "status": attempt.status},
                             status=409)
@@ -768,7 +903,7 @@ def attempt_event(request, pk):
         terminated = services.register_violation(attempt, kind, detail=body.get("detail", ""))
     except ExamError as exc:
         return JsonResponse({"ok": False, "error": str(exc)}, status=400)
-    return JsonResponse({"ok": True, "terminated": terminated,
+    return JsonResponse({"ok": True, "terminated": terminated, "paused": attempt.paused_at is not None,
                          "violations": attempt.violation_count,
                          "limit": attempt.exam.max_violations})
 
@@ -780,7 +915,8 @@ def attempt_ping(request, pk):
     try:
         services.ensure_active(attempt)
     except ExamError:
-        return JsonResponse({"status": attempt.status, "seconds_left": 0})
+        status = "paused" if attempt.status == Attempt.Status.ACTIVE and attempt.paused_at else attempt.status
+        return JsonResponse({"status": status, "seconds_left": services.seconds_left(attempt)})
     if attempt.session_key != session_key(request):
         return JsonResponse({"status": "other_session", "seconds_left": 0}, status=409)
     services.heartbeat(attempt)
@@ -814,6 +950,11 @@ def attempt_result(request, pk):
     else:
         return redirect("exams:attempt_take", pk=attempt.pk)
     review = _review_items(attempt) if attempt.exam.show_review else None
+    if review:
+        from .models import Appeal
+        appeals = {a.item_id: a for a in Appeal.objects.filter(item__attempt=attempt)}
+        for r in review:
+            r["appeal"] = appeals.get(r["item"].pk)
     state = tutor_state(attempt)
     return render(request, "exams/attempt_result.html", {
         "attempt": attempt, "review": review,
@@ -822,7 +963,42 @@ def attempt_result(request, pk):
         "tutor_state": state,
         "mistakes": _mistakes(attempt) if state != "off" else [],
         "tutor_max": ai.MAX_STUDENT_TURNS,
+        "can_appeal": services.can_appeal(attempt),
     })
+
+
+@login_required
+@require_POST
+def attempt_appeal(request, pk):
+    attempt = _student_attempt(request, pk)
+    try:
+        services.file_appeal(attempt, int(request.POST.get("item", 0)), request.POST.get("text", ""))
+    except (ExamError, ValueError) as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, _("Апелляция отправлена преподавателю. Ответ появится здесь же."))
+    return redirect("exams:attempt_result", pk=attempt.pk)
+
+
+@teacher_required
+def exam_appeals(request, pk):
+    """Апелляции студентов по тесту: ответить и при необходимости исправить ключ."""
+    from .models import Appeal
+    exam = _own_exam(request, pk)
+    if request.method == "POST":
+        appeal = get_object_or_404(Appeal, pk=request.POST.get("appeal"), item__attempt__exam=exam)
+        try:
+            services.answer_appeal(appeal, request.POST.get("status", ""), request.POST.get("response", ""),
+                                   by=request.user)
+        except ExamError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, _("Ответ отправлен студенту"))
+        return redirect("exams:exam_appeals", pk=exam.pk)
+    appeals = (Appeal.objects.filter(item__attempt__exam=exam)
+               .select_related("item__question", "item__attempt__student", "item__selected", "answered_by")
+               .prefetch_related("item__question__choices"))
+    return render(request, "exams/exam_appeals.html", {"exam": exam, "appeals": appeals, "tab": "appeals"})
 
 
 # ---------- ИИ-наставник ----------

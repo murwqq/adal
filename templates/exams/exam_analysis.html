@@ -26,6 +26,16 @@
 </section>
 {% endif %}
 
+{% if rhythm %}
+<section class="sheet" style="margin-bottom:20px">
+  <h2>{% translate "Подозрительный ритм ответов" %}</h2>
+  <p class="small muted">{% translate "Верные ответы сразу после ухода со страницы или серия быстрых верных ответов после долгой паузы. Так бывает, когда подсказывает телефон. Это повод присмотреться, а не доказательство." %}</p>
+  {% for a, flags in rhythm %}
+  <p class="small"><a href="{% url 'exams:attempt_detail' a.pk %}"><b>{{ a.student.full_name }}</b></a>: {{ flags|join:"; " }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
 {% if corrections %}
 <section class="sheet" style="margin-bottom:20px">
   <h3>{% translate "Исправления ключа" %}</h3>
@@ -47,15 +57,15 @@
     <a class="small" href="{% url 'exams:question_edit' s.question_id %}">{% translate "Изменить вопрос" %}</a>
   </div>
   <div class="q-text" style="font-family:var(--font-read);font-size:1.15rem;margin-bottom:14px">{{ s.text }}</div>
-  {% for c in s.choices %}
+  {% if s.kind == "single" or s.kind == "multiple" %}{% for c in s.choices %}
   <div class="share {% if c.is_correct %}correct{% endif %}">
     <span class="label-text">{{ c.text }}{% if c.is_correct %} <span class="tag ok">{% translate "верный" %}</span>{% endif %}</span>
     <span class="track"><span class="fill" style="display:block;width:{% widthratio c.share 1 100 %}%"></span></span>
     <span class="num right small">{% widthratio c.share 1 100 %}%</span>
   </div>
-  {% endfor %}
+  {% endfor %}{% else %}<p class="small muted">{{ s.kind_label }}: {% translate "верно ответили" %} {% widthratio s.p 1 100 %}%</p>{% endif %}
   {% for f in s.flags %}<div class="note warning small" style="margin-top:10px">{{ f }}</div>{% endfor %}
-  <details class="key-fix">
+  {% if s.kind == "single" or s.kind == "multiple" %}{% if exam.author_id == user.id or user.is_admin %}<details class="key-fix">
     <summary>{% translate "Исправить ключ" %}</summary>
     <form method="post" action="{% url 'exams:exam_key_fix' exam.pk s.question_id %}" data-confirm="{% translate 'Изменить верный ответ и пересчитать оценки всех студентов, которые отвечали на этот вопрос?' %}">
       {% csrf_token %}
@@ -65,7 +75,7 @@
       {% endfor %}
       <button class="btn btn-primary" type="submit">{% translate "Исправить и пересчитать" %}</button>
     </form>
-  </details>
+  </details>{% endif %}{% endif %}
   <div class="ai-review-box">
     <button type="button" class="btn btn-quiet ai-review" data-url="{% url 'exams:exam_question_ai' exam.pk s.question_id %}" data-think="{% translate 'ИИ разбирает вопрос…' %}" data-model-label="{% translate 'Ответ модели' %}">{% translate "Спросить ИИ, что не так с вопросом" %}</button>
     <div class="ai-out" hidden></div>

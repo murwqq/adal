@@ -11,6 +11,7 @@
     <div class="strikes" id="strikes" title="{% translate 'Нарушения' %}" aria-label="{% translate 'Нарушения' %}">
       {% for i in "x"|rjust:attempt.exam.max_violations %}<i {% if forloop.counter <= attempt.violation_count %}class="on"{% endif %}></i>{% endfor %}
     </div>
+    {% include "_a11y.html" %}
     <div class="timer" id="timer" role="timer" aria-live="off"><span>{% translate "Осталось" %}</span><b id="timer-value" class="num">--:--</b></div>
   </div>
 </header>
@@ -91,12 +92,12 @@
       saving: "{% filter escapejs %}{% translate "Сохраняем…" %}{% endfilter %}",
       saved: "{% filter escapejs %}{% translate "Ответ сохранён" %}{% endfilter %}",
       notSaved: "{% filter escapejs %}{% translate "Ответ не сохранился, выберите его ещё раз" %}{% endfilter %}",
-      offline: "{% filter escapejs %}{% translate "Нет связи с сервером. Выберите ответ ещё раз" %}{% endfilter %}",
+      offline: "{% filter escapejs %}{% translate "Нет связи. Ответ сохранён на этом компьютере и отправится, когда связь вернётся" %}{% endfilter %}",
       unanswered: "{% filter escapejs %}{% translate "Без ответа осталось вопросов:" %}{% endfilter %}",
       allAnswered: "{% filter escapejs %}{% translate "Вы ответили на все вопросы." %}{% endfilter %}",
       noChanges: "{% filter escapejs %}{% translate "После завершения изменить ответы нельзя." %}{% endfilter %}"
     }
   };
 </script>
-<script src="{% static 'js/exam.js' %}?v=6"></script>
+<script src="{% static 'js/exam.js' %}?v=8"></script>
 {% endblock %}

@@ -133,10 +133,35 @@ def grade_sheet(request, pk):
     offering = get_object_or_404(Offering.objects.select_related("subject", "teacher", "term"), pk=pk)
     if not (services.can_edit(request.user, offering)):
         raise PermissionDenied
+    rows = services.journal(offering)
+    if request.GET.get("format") == "xlsx":
+        return _sheet_xlsx(offering, rows)
     return render(request, "academics/grade_sheet.html", {
-        "offering": offering, "rows": services.journal(offering),
+        "offering": offering, "rows": rows,
         "groups": ", ".join(offering.groups.values_list("name", flat=True)),
         "control": services.control_label(offering), "now": timezone.now()})
+
+
+def _sheet_xlsx(offering, rows):
+    from exams.xlsx import workbook_response
+    data = []
+    for i, r in enumerate(rows, start=1):
+        mark = r.mark
+        exam = _("н/д") if r.admission[0] is False else r.exam
+        data.append([i, r.student.full_name, r.student.group, r.rk1, r.rk2, r.rd, exam, r.total,
+                     mark[0] if mark else "", float(mark[1]) if mark and mark[1] is not None else None,
+                     str(mark[2]) if mark else "", r.attendance_pct])
+    return workbook_response(
+        f"vedomost_{offering.pk}.xlsx", str(_("Экзаменационная ведомость")),
+        [(str(_("Дисциплина")), str(offering.subject)), (str(_("Академический период")), str(offering.term)),
+         (str(_("Группы")), ", ".join(offering.groups.values_list("name", flat=True))),
+         (str(_("Кредиты ECTS")), offering.credits), (str(_("Форма контроля")), services.control_label(offering)),
+         (str(_("Преподаватель")), offering.teacher.full_name),
+         (str(_("Ведомость")), str(_("закрыта")) if offering.is_closed else str(_("ведомость не закрыта, итоги предварительные")))],
+        ["№", str(_("ФИО студента")), str(_("Группа")), str(_("РК1")), str(_("РК2")), str(_("РД")),
+         str(_("Экзамен")), str(_("Итог")), str(_("Буква")), str(_("Баллы")), str(_("Оценка")), str(_("Посещаемость")) + ", %"],
+        data, [str(_("Преподаватель")) + " ____________________ " + offering.teacher.short_name,
+               str(_("Декан")) + " ____________________"])
 
 
 # ---------- Занятия и посещаемость ----------

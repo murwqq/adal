@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Кафедры" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=4">{% endblock %}
+{% block content %}
+{% include "academics/setup/_head.html" %}
+<div class="cols">
+  <section class="sheet">
+    <h2>{% translate "Кафедры" %}</h2>
+    <p class="small muted">{% translate "Заведующий кафедрой видит результаты, анализ вопросов и наблюдение по тестам преподавателей своей кафедры. Изменить тест может только автор." %}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{% translate "Кафедра" %}</th><th>{% translate "Факультет" %}</th><th>{% translate "Заведующий кафедрой" %}</th><th class="right">{% translate "Преподаватели" %}</th></tr></thead>
+      <tbody>
+      {% for d in departments %}
+      <tr><td><a href="{% url 'academics:setup_department' d.pk %}"><b>{{ d }}</b></a></td><td class="small">{{ d.faculty|default:"—" }}</td>
+        <td class="small">{{ d.head.short_name|default:"—" }}</td><td class="right num">{{ d.n }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">{% translate "Кафедр ещё нет." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <aside class="sheet">
+    <h3>{% if dept %}{{ dept }}{% else %}{% translate "Новая кафедра" %}{% endif %}</h3>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}{% include "_field.html" with field=f %}{% endfor %}
+      <button class="btn btn-primary" type="submit">{% translate "Сохранить" %}</button>
+      {% if dept %}<a class="btn" href="{% url 'academics:setup_departments' %}">{% translate "Отмена" %}</a>{% endif %}
+    </form>
+    {% if dept %}
+    <form method="post" style="margin-top:14px" data-confirm="{% translate 'Удалить кафедру?' %}">{% csrf_token %}
+      <button class="btn btn-quiet" name="action" value="delete">{% translate "Удалить кафедру" %}</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
