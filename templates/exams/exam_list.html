@@ -12,7 +12,7 @@
 <section class="sheet">
   {% if exams %}
   <div class="table-wrap"><table>
-    <thead><tr><th>{% translate "Название" %}</th><th>{% translate "Когда" %}</th><th class="right">{% translate "Вопросов" %}</th><th class="right">{% translate "Минут" %}</th><th class="right">{% translate "Прошли" %}</th><th>{% translate "Код" %}</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Название" %}</th><th>{% translate "Когда" %}</th><th class="right">{% translate "Вопросов" %}</th><th class="right">{% translate "Минут" %}</th><th class="right">{% translate "Прошли" %}</th><th>{% translate "Код" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
     <tbody>
     {% for e in exams %}
     <tr>
@@ -39,7 +39,7 @@
   <h2>{% translate "Тесты кафедры" %}: {% for d in headed %}{{ d }}{% if not forloop.last %}, {% endif %}{% endfor %}</h2>
   <p class="small muted">{% translate "Вы заведуете кафедрой: видны результаты, анализ вопросов и наблюдение по тестам её преподавателей. Изменить тест может только автор." %}</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>{% translate "Тест" %}</th><th>{% translate "Преподаватель" %}</th><th>{% translate "Открывается" %}</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Тест" %}</th><th>{% translate "Преподаватель" %}</th><th>{% translate "Открывается" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
     <tbody>
     {% for e in dept_exams %}
     <tr><td><a href="{% url 'exams:exam_results' e.pk %}">{{ e.title }}</a><div class="small muted">{{ e.subject }}</div></td>

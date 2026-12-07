@@ -9,7 +9,7 @@
   <h3 style="margin-top:24px">{% translate "Перед началом" %}</h3>
   <ol class="rules">
     <li>{% translate "Тест откроется во весь экран. Не выходите из полноэкранного режима, не переключайтесь на другие вкладки и программы, не открывайте ИИ-помощников в браузере." %}</li>
-    <li>{% blocktranslate trimmed with max_violations=exam.max_violations %}Каждое такое действие фиксируется и видно преподавателю. После {{ max_violations }}-го нарушения тест завершится сам, и баллы посчитаются по уже данным ответам.{% endblocktranslate %}</li>
+    <li>{% if exam.on_violation_limit == "pause" %}{% blocktranslate trimmed with max_violations=exam.max_violations %}Каждое такое действие фиксируется и видно преподавателю. После {{ max_violations }}-го нарушения тест встанет на паузу, а продолжить его можно будет только с разрешения преподавателя.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with max_violations=exam.max_violations %}Каждое такое действие фиксируется и видно преподавателю. После {{ max_violations }}-го нарушения тест завершится сам, и баллы посчитаются по уже данным ответам.{% endblocktranslate %}{% endif %}</li>
     <li>{% translate "Таймер идёт на сервере: закрыть страницу, чтобы «остановить время», не получится. Ответ сохраняется сразу, как только вы его выбрали." %}</li>
     <li>{% translate "Начать тест можно только один раз." %}</li>
   </ol>

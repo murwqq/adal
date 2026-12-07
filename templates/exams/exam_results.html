@@ -40,7 +40,7 @@
       <label class="check small" style="grid-column:1/-1"><input type="checkbox" name="flagged" value="1" {% if params.flagged %}checked{% endif %}> {% translate "Только с нарушениями" %}</label>
     </form>
     <div class="table-wrap"><table>
-      <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "Группа" %}</th><th class="right">{% translate "Баллы" %}</th><th>{% translate "Статус" %}</th><th class="right">{% translate "Нарушения" %}</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "Группа" %}</th><th class="right">{% translate "Баллы" %}</th><th>{% translate "Статус" %}</th><th class="right">{% translate "Нарушения" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
       <tbody>
       {% for a in attempts %}
       <tr {% if a.violation_count %}class="flag-row"{% endif %}>

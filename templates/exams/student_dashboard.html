@@ -39,7 +39,7 @@
   <h2>{% translate "Пройденные" %}</h2>
   {% if attempts %}
   <div class="table-wrap"><table>
-    <thead><tr><th>{% translate "Тест" %}</th><th>{% translate "Дата" %}</th><th>{% translate "Статус" %}</th><th class="right">{% translate "Результат" %}</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Тест" %}</th><th>{% translate "Дата" %}</th><th>{% translate "Статус" %}</th><th class="right">{% translate "Результат" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
     <tbody>
     {% for a in attempts %}
     <tr>

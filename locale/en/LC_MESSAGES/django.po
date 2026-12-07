@@ -874,6 +874,9 @@ msgstr "Date of birth:"
 msgid "Действие заблокировано"
 msgstr "Action blocked"
 
+msgid "Действия"
+msgstr "Actions"
+
 msgid "Декан"
 msgstr "Dean"
 
@@ -955,6 +958,15 @@ msgstr "No IIN exists for this prefix"
 
 msgid "До автоматического завершения теста осталось нарушений:"
 msgstr "Violations left before automatic stop:"
+
+msgid "До конца теста осталась 1 минута"
+msgstr "1 minute left in the test"
+
+msgid "До конца теста осталось 5 минут"
+msgstr "5 minutes left in the test"
+
+msgid "До паузы теста осталось нарушений:"
+msgstr "Violations left before the test is paused:"
 
 msgid "Добавить"
 msgstr "Add"
@@ -1441,6 +1453,15 @@ msgstr ""
 
 msgid ""
 "Каждое такое действие фиксируется и видно преподавателю. После "
+"%(max_violations)s-го нарушения тест встанет на паузу, а продолжить его "
+"можно будет только с разрешения преподавателя."
+msgstr ""
+"Every such action is recorded and visible to the teacher. After violation "
+"%(max_violations)s the test is paused, and you can continue only with the "
+"teacher's permission."
+
+msgid ""
+"Каждое такое действие фиксируется и видно преподавателю. После "
 "%(max_violations)s-го нарушения тест завершится сам, и баллы посчитаются по "
 "уже данным ответам."
 msgstr ""
@@ -1793,6 +1814,9 @@ msgstr "No violations."
 msgid "Нарушения"
 msgstr "Violations"
 
+msgid "Нарушения: %(n)s из %(m)s"
+msgstr "Violations: %(n)s of %(m)s"
+
 msgid "Насколько ответ может отличаться, например 0,01"
 msgstr "How far the answer may differ, for example 0.01"
 
@@ -1922,11 +1946,16 @@ msgstr "Could not read the Word file"
 msgid "Не удалось сохранить"
 msgstr "Could not save"
 
-msgid "Неверно. Верный ответ отмечен зелёным."
-msgstr "Incorrect. The correct answer is marked in green."
+msgid "Неверно. Верный вариант подписан «верный ответ»."
+msgstr "Incorrect. The right option is labelled “correct answer”."
 
-msgid "Неверный ИИН или пароль"
-msgstr "Wrong IIN or password"
+msgid ""
+"Неверный ИИН или пароль. Проверьте, что в ИИН 12 цифр и раскладка клавиатуры"
+" та, что нужна. Если пароль забыт, его сбросит офис регистратора."
+msgstr ""
+"Wrong IIN or password. Check that the IIN has 12 digits and the keyboard "
+"layout is right. If you forgot the password, the registrar's office will "
+"reset it."
 
 msgid "Неверный код доступа. Его называет преподаватель в аудитории"
 msgstr "Wrong access code. The teacher announces it in the classroom"
@@ -2502,6 +2531,13 @@ msgid ""
 msgstr ""
 "While the test is running, don't leave full screen or switch windows. "
 "Violations before automatic stop: %(max_violations)s."
+
+msgid ""
+"Пока идёт тест, не выходите из полноэкранного режима и не переключайтесь на "
+"другие окна. Нарушений до паузы теста: %(max_violations)s."
+msgstr ""
+"While the test is running, do not leave full screen or switch to other "
+"windows. Violations before the test is paused: %(max_violations)s."
 
 msgid "Пока нет ни одной дисциплины"
 msgstr "No subjects yet"
@@ -3973,6 +4009,9 @@ msgstr "answered correctly"
 
 msgid "верный"
 msgstr "correct"
+
+msgid "верный ответ"
+msgstr "correct answer"
 
 msgid "верный по ключу"
 msgstr "correct per key"

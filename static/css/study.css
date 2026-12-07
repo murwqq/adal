@@ -1,7 +1,8 @@
 /* Учебный процесс: журнал, расписание, посещаемость, транскрипт, деканат. */
 
 .term-picker { display: flex; align-items: center; gap: 8px; margin: 0; }
-.term-picker select { width: auto; min-width: 200px; }
+.term-picker select { width: auto; min-width: 200px; max-width: 100%; }
+.term-picker { min-width: 0; max-width: 100%; }
 .sched-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .study-tabs { margin: -6px 0 18px; }
 .bad-text { color: var(--danger); }
@@ -98,6 +99,12 @@ table.journal td, table.journal th { vertical-align: middle; }
   .paper { padding: 22px 16px; }
   .paper-table { font-size: 13px; }
   .term-picker select { min-width: 0; }
+  .paper-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* Официальная таблица на телефоне листается вбок внутри листа, страница остаётся на месте. */
+  .paper-table { display: block; overflow-x: auto; }
+  .term-picker { flex-wrap: wrap; }
+  .term-picker select { flex: 1 1 160px; }
+  .paper-facts dd { margin-bottom: 8px; }
 }
 @media print {
   .topbar, .footer, .no-print, .study-tabs, .notes { display: none !important; }

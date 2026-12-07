@@ -30,12 +30,17 @@
     var mm = (h ? (m < 10 ? "0" : "") : "") + m;
     return (h ? h + ":" : "") + mm + ":" + (r < 10 ? "0" : "") + r;
   }
+  // На 5 и 1 минуте время объявляется вслух: цвет таймера видят не все.
+  var announced = {};
   function tick() {
     var left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
     $("timer-value").textContent = fmt(left);
     var t = $("timer");
     t.classList.toggle("low", left <= 300 && left > 60);
     t.classList.toggle("critical", left <= 60);
+    [[300, E.t.fiveMin], [60, E.t.oneMin]].forEach(function (p) {
+      if (left <= p[0] && left > p[0] - 30 && !announced[p[0]]) { announced[p[0]] = true; $("timer-status").textContent = p[1]; }
+    });
     if (left === 0 && !finishing) finish();
   }
   setInterval(tick, 250); tick();
@@ -53,7 +58,38 @@
     return Promise.race([request, timeout]);
   }
   function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function unlock() { body.classList.remove("locked"); $("guard-start").classList.remove("show"); $("guard-back").classList.remove("show"); }
+  function unlock() { body.classList.remove("locked"); closeGuard("guard-start"); closeGuard("guard-back"); }
+
+  // ---------- Окна поверх теста ----------
+  // Пока окно открыто, всё под ним недоступно (inert), фокус внутри окна;
+  // после закрытия фокус возвращается туда, где был.
+  var BEHIND = [".skip-link", ".exam-bar", ".palette-box", "#sheet"], opener = null;
+  function behind(off) {
+    BEHIND.forEach(function (s) { var el = document.querySelector(s); if (el) el.inert = off; });
+  }
+  function shownGuard() { return document.querySelector(".guard.show"); }
+  // В окне с необратимым действием фокус встаёт на безопасную кнопку (data-autofocus).
+  function focusGuard(g) { var f = g.querySelector("[data-autofocus]") || g.querySelector("button, a[href]"); if (f) f.focus(); }
+  function openGuard(id) {
+    var g = $(id);
+    if (!shownGuard()) opener = document.activeElement;
+    g.classList.add("show");
+    behind(true);
+    focusGuard(g);
+  }
+  function closeGuard(id) {
+    var g = $(id);
+    if (!g.classList.contains("show")) return;
+    g.classList.remove("show");
+    var other = shownGuard();
+    if (other) { focusGuard(other); return; }
+    behind(false);
+    var back = opener && opener !== document.body && document.contains(opener) ? opener
+      : $("question").querySelector("input, select, button");
+    if (back) back.focus({preventScroll: true});
+    opener = null;
+  }
+  if (shownGuard()) { behind(true); focusGuard(shownGuard()); }
 
   $("btn-enter").addEventListener("click", function () {
     if (E.requireGuard && !guard.version) { showGuardNeed(); return; }
@@ -64,13 +100,13 @@
   // Расширение блокирует ИИ-сервисы и новые вкладки и сообщает о попытках сюда.
   var guard = {version: document.documentElement.getAttribute("data-adal-guard"), last: Date.now(), lost: false};
   function toGuard(msg) { msg.source = "adal-page"; window.postMessage(msg, window.location.origin); }
-  function showGuardNeed() { body.classList.add("locked"); $("guard-need").classList.add("show"); }
+  function showGuardNeed() { body.classList.add("locked"); openGuard("guard-need"); }
   window.addEventListener("message", function (e) {
     if (e.source !== window || !e.data || e.data.source !== "adal-guard") return;
     var d = e.data;
     if (d.type === "hello" || d.type === "pong") {
       guard.version = d.version; guard.last = Date.now();
-      if ($("guard-need").classList.contains("show")) { $("guard-need").classList.remove("show"); toGuard({type: "exam-start", attempt: E.attempt, seconds: Math.round((deadline - Date.now()) / 1000)}); }
+      if ($("guard-need").classList.contains("show")) { closeGuard("guard-need"); toGuard({type: "exam-start", attempt: E.attempt, seconds: Math.round((deadline - Date.now()) / 1000)}); }
     } else if (d.type === "violation") {
       report(d.kind, d.kind === "ai_site", d.detail);
     }
@@ -96,8 +132,10 @@
 
   // ---------- Нарушения ----------
   function updateStrikes(n) {
-    var dots = $("strikes").querySelectorAll("i");
+    var s = $("strikes"), dots = s.querySelectorAll("i");
     for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i < n);
+    s.setAttribute("aria-label", E.t.strikes.replace("NN", n));
+    s.title = s.getAttribute("aria-label");
   }
   function report(kind, showGuard, detail) {
     if (finishing) return;
@@ -105,7 +143,7 @@
     if (!started && kind.indexOf("guard") < 0 && kind !== "ai_extension" && kind !== "new_tab" && kind !== "ai_site") return;
     if (showGuard) {
       body.classList.add("locked");
-      $("guard-back").classList.add("show");
+      openGuard("guard-back");
     }
     var now = Date.now();
     var noted = kind === "new_tab" || kind === "ai_extension" || kind === "guard_missing";
@@ -171,7 +209,11 @@
   // ---------- Вопросы и ответы ----------
   function markPalette() {
     var buttons = $("palette").querySelectorAll("button");
-    for (var i = 0; i < buttons.length; i++) buttons[i].classList.toggle("current", +buttons[i].dataset.go === current);
+    for (var i = 0; i < buttons.length; i++) {
+      var on = +buttons[i].dataset.go === current;
+      buttons[i].classList.toggle("current", on);
+      if (on) buttons[i].setAttribute("aria-current", "step"); else buttons[i].removeAttribute("aria-current");
+    }
   }
   function answeredCount() { return $("palette").querySelectorAll("button.done").length; }
 
@@ -260,7 +302,10 @@
 
   function markDone(pos, empty) {
     var btn = $("palette").querySelector('[data-go="' + pos + '"]');
-    if (btn) btn.classList.toggle("done", !empty);
+    if (btn) {
+      btn.classList.toggle("done", !empty);
+      btn.setAttribute("aria-label", E.t.question + " " + pos + (empty ? "" : ", " + E.t.answered));
+    }
     $("answered-count").textContent = answeredCount();
   }
 
@@ -298,9 +343,9 @@
     $("gf-text").textContent = left
       ? E.t.unanswered + " " + left + ". " + E.t.noChanges
       : E.t.allAnswered + " " + E.t.noChanges;
-    $("guard-finish").classList.add("show");
+    openGuard("guard-finish");
   }
-  $("btn-finish-no").addEventListener("click", function () { $("guard-finish").classList.remove("show"); });
+  $("btn-finish-no").addEventListener("click", function () { closeGuard("guard-finish"); });
   $("btn-finish-yes").addEventListener("click", finish);
 
   function finish() {

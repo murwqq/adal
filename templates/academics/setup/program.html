@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{{ program.code }} {{ program.name }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=4">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=6">{% endblock %}
 {% block content %}
 {% include "academics/setup/_head.html" %}
 <div class="cols">
@@ -10,7 +10,7 @@
     {% for sem, items, credits in plan %}
     <h3 class="plan-sem">{% blocktranslate trimmed with n=sem %}{{ n }} семестр{% endblocktranslate %} <span class="small muted">· {% blocktranslate trimmed with n=credits %}{{ n }} кредитов{% endblocktranslate %}</span></h3>
     <div class="table-wrap"><table class="plan-table">
-      <thead><tr><th>{% translate "Дисциплина" %}</th><th>{% translate "Компонент" %}</th><th class="right">{% translate "Кредиты" %}</th><th>{% translate "Контроль" %}</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Дисциплина" %}</th><th>{% translate "Компонент" %}</th><th class="right">{% translate "Кредиты" %}</th><th>{% translate "Контроль" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
       <tbody>
       {% for i in items %}
       <tr><td>{{ i.subject }}</td><td class="small">{{ i.get_component_display }}</td><td class="right num">{{ i.credits }}</td><td class="small">{{ i.get_control_display }}</td>

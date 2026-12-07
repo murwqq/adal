@@ -57,7 +57,7 @@
     {% for i, field, match in form.choice_rows %}
     <div class="choice-row" data-kinds="single multiple text order match">
       <span class="bubble-pick"><input class="pick-one" type="radio" name="correct" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if form.correct.value|stringformat:"s" == i|stringformat:"s" %}checked{% endif %}{% if form.is_multiple %} hidden{% endif %}><input class="pick-many" type="checkbox" name="correct_many" value="{{ i }}" aria-label="{% translate "Правильный вариант" %} {{ i|add:1 }}" {% if i in form.correct_many.value or i|stringformat:"s" in form.correct_many.value %}checked{% endif %}{% if not form.is_multiple %} hidden{% endif %}></span>
-      <div>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+      <div><label class="visually-hidden" for="{{ field.id_for_label }}">{% blocktranslate trimmed with n=i|add:1 %}Вариант {{ n }}{% endblocktranslate %}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
       <div class="match-cell" data-kinds="match"><label class="visually-hidden" for="{{ match.id_for_label }}">{{ match.label }}</label>{{ match }}{% for e in match.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
     </div>
     {% endfor %}

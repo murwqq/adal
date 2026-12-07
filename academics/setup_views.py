@@ -54,7 +54,9 @@ def term_edit(request, pk):
 
 @admin_required
 def programs(request):
-    faculty_form = FacultyForm(request.POST if request.POST.get("action") == "faculty" else None)
+    # Свой auto_id: у факультета и программы есть поле name, а id на странице должны быть разными.
+    faculty_form = FacultyForm(request.POST if request.POST.get("action") == "faculty" else None,
+                               auto_id="faculty_%s")
     program_form = ProgramForm(request.POST if request.POST.get("action") == "program" else None)
     if request.method == "POST":
         form = faculty_form if request.POST.get("action") == "faculty" else program_form

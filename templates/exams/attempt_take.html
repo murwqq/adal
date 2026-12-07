@@ -8,11 +8,13 @@
   <div class="exam-bar-in">
     <span class="mark" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i></span>
     <div class="title">{{ attempt.exam.title }}<span>{{ user.short_name }}</span></div>
-    <div class="strikes" id="strikes" title="{% translate 'Нарушения' %}" aria-label="{% translate 'Нарушения' %}">
+    {% blocktranslate trimmed asvar strikes_label with n=attempt.violation_count m=attempt.exam.max_violations %}Нарушения: {{ n }} из {{ m }}{% endblocktranslate %}
+    <div class="strikes" id="strikes" role="img" title="{{ strikes_label }}" aria-label="{{ strikes_label }}">
       {% for i in "x"|rjust:attempt.exam.max_violations %}<i {% if forloop.counter <= attempt.violation_count %}class="on"{% endif %}></i>{% endfor %}
     </div>
     {% include "_a11y.html" %}
     <div class="timer" id="timer" role="timer" aria-live="off"><span>{% translate "Осталось" %}</span><b id="timer-value" class="num">--:--</b></div>
+    <div class="visually-hidden" id="timer-status" role="status"></div>
   </div>
 </header>
 {% endblock %}
@@ -23,7 +25,7 @@
   <h2>{% translate "Вопросы" %}</h2>
   <div class="progress">{% translate "Отвечено" %} <b id="answered-count" class="num">{{ answered|length }}</b> {% blocktranslate trimmed %}из {{ total }}{% endblocktranslate %}</div>
   <div class="palette" id="palette">
-    {% for n in positions %}<button type="button" data-go="{{ n }}" class="{% if n in answered %}done{% endif %}{% if n == 1 %} current{% endif %}" aria-label="{% translate "Вопрос" %} {{ n }}">{{ n }}</button>{% endfor %}
+    {% for n in positions %}<button type="button" data-go="{{ n }}" class="{% if n in answered %}done{% endif %}{% if n == 1 %} current{% endif %}"{% if n == 1 %} aria-current="step"{% endif %} aria-label="{% translate "Вопрос" %} {{ n }}{% if n in answered %}, {% translate "отвечен" %}{% endif %}">{{ n }}</button>{% endfor %}
   </div>
   <div class="palette-legend"><span>{% translate "без ответа" %}</span><span class="done">{% translate "отвечен" %}</span></div>
   <div class="finish-box">
@@ -39,7 +41,7 @@
 <div class="guard show" id="guard-start" role="dialog" aria-modal="true" aria-labelledby="gs-title">
   <div class="guard-box">
     <h2 id="gs-title">{% translate "Тест откроется во весь экран" %}</h2>
-    <p>{% blocktranslate trimmed with max_violations=attempt.exam.max_violations %}Пока идёт тест, не выходите из полноэкранного режима и не переключайтесь на другие окна. Нарушений до автоматического завершения: {{ max_violations }}.{% endblocktranslate %}</p>
+    <p>{% if attempt.exam.on_violation_limit == "pause" %}{% blocktranslate trimmed with max_violations=attempt.exam.max_violations %}Пока идёт тест, не выходите из полноэкранного режима и не переключайтесь на другие окна. Нарушений до паузы теста: {{ max_violations }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with max_violations=attempt.exam.max_violations %}Пока идёт тест, не выходите из полноэкранного режима и не переключайтесь на другие окна. Нарушений до автоматического завершения: {{ max_violations }}.{% endblocktranslate %}{% endif %}</p>
     <button class="btn btn-primary btn-lg" type="button" id="btn-enter">{% translate "Начать" %}</button>
   </div>
 </div>
@@ -63,7 +65,7 @@
     <p id="gf-text"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" type="button" id="btn-finish-yes">{% translate "Завершить и узнать результат" %}</button>
-      <button class="btn" type="button" id="btn-finish-no">{% translate "Вернуться к вопросам" %}</button>
+      <button class="btn" type="button" id="btn-finish-no" data-autofocus>{% translate "Вернуться к вопросам" %}</button>
     </div>
   </div>
 </div>
@@ -88,7 +90,12 @@
     csrf: "{{ csrf_token }}",
     t: {
       recorded: "{% filter escapejs %}{% translate "Нарушение записано и видно преподавателю." %}{% endfilter %}",
-      leftBeforeStop: "{% filter escapejs %}{% translate "До автоматического завершения теста осталось нарушений:" %}{% endfilter %}",
+      leftBeforeStop: "{% filter escapejs %}{% if attempt.exam.on_violation_limit == "pause" %}{% translate "До паузы теста осталось нарушений:" %}{% else %}{% translate "До автоматического завершения теста осталось нарушений:" %}{% endif %}{% endfilter %}",
+      strikes: "{% filter escapejs %}{% blocktranslate trimmed with n="NN" m=attempt.exam.max_violations %}Нарушения: {{ n }} из {{ m }}{% endblocktranslate %}{% endfilter %}",
+      question: "{% filter escapejs %}{% translate "Вопрос" %}{% endfilter %}",
+      answered: "{% filter escapejs %}{% translate "отвечен" %}{% endfilter %}",
+      fiveMin: "{% filter escapejs %}{% translate "До конца теста осталось 5 минут" %}{% endfilter %}",
+      oneMin: "{% filter escapejs %}{% translate "До конца теста осталась 1 минута" %}{% endfilter %}",
       saving: "{% filter escapejs %}{% translate "Сохраняем…" %}{% endfilter %}",
       saved: "{% filter escapejs %}{% translate "Ответ сохранён" %}{% endfilter %}",
       notSaved: "{% filter escapejs %}{% translate "Ответ не сохранился, выберите его ещё раз" %}{% endfilter %}",
@@ -99,5 +106,5 @@
     }
   };
 </script>
-<script src="{% static 'js/exam.js' %}?v=9"></script>
+<script src="{% static 'js/exam.js' %}?v=11"></script>
 {% endblock %}

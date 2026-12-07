@@ -47,7 +47,7 @@ def login_view(request):
             if user is None:
                 cache.set(_fail_key(iin), failures + 1, LOCKOUT_SECONDS)
                 cache.set(_ip_key(request), ip_failures + 1, LOCKOUT_SECONDS)
-                form.add_error(None, _("Неверный ИИН или пароль"))
+                form.add_error(None, _("Неверный ИИН или пароль. Проверьте, что в ИИН 12 цифр и раскладка клавиатуры та, что нужна. Если пароль забыт, его сбросит офис регистратора."))
             else:
                 cache.delete(_fail_key(iin))
                 login(request, user)
@@ -55,6 +55,10 @@ def login_view(request):
                 if not url_has_allowed_host_and_scheme(target, {request.get_host()}):
                     target = "dashboard"
                 return redirect(target or "dashboard")
+    if form.non_field_errors():
+        # Экранный диктор озвучивает ошибку вместе с полями, к которым она относится.
+        for name in ("iin", "password"):
+            form.fields[name].widget.attrs.update({"aria-invalid": "true", "aria-describedby": "login-error"})
     return render(request, "accounts/login.html", {"form": form})
 
 

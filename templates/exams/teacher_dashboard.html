@@ -44,10 +44,10 @@
   <aside>
     <section class="sheet">
       <h3>{% translate "Дисциплины" %}</h3>
-      <table>
+      <table class="subject-table">
         {% for s in subjects %}
-        <tr><td><a href="{% url 'exams:question_list' %}?subject={{ s.pk }}">{{ s.name }}</a></td>
-            <td class="right num muted">{{ s.n }}</td>
+        <tr><td><a href="{% url 'exams:question_list' %}?subject={{ s.pk }}">{{ s.name }}</a>
+              <div class="small muted">{% blocktranslate trimmed with question_count=s.n %}Вопросов: {{ question_count }}{% endblocktranslate %}</div></td>
             <td class="right subject-del">
               {% if user.is_admin or not s.n_foreign %}<form method="post" action="{% url 'exams:subject_delete' s.pk %}"
                     data-confirm="{% blocktranslate trimmed with name=s.name n=s.n %}Удалить дисциплину «{{ name }}» вместе с её вопросами ({{ n }})? Это нельзя отменить.{% endblocktranslate %}">

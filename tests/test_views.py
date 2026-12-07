@@ -23,7 +23,7 @@ def post_json(client, url, data=None):
 def test_login_by_iin_and_lockout(client, student):
     url = reverse("accounts:login")
     r = client.post(url, {"iin": student.iin, "password": "wrong"})
-    assert "Неверный ИИН или пароль" in r.content.decode()
+    assert "Неверный ИИН или пароль." in r.content.decode()
     for _ in range(5):
         client.post(url, {"iin": student.iin, "password": "wrong"})
     r = client.post(url, {"iin": student.iin, "password": PASSWORD})

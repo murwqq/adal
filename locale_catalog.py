@@ -1539,4 +1539,16 @@ TRANSLATIONS = {
     'действия на тесте': ('тесттегі әрекеттер', 'test activities'),
     'неверно': ('қате', 'incorrect'),
     'пары %(p)s': ('жұптар %(p)s', 'pairs %(p)s'),
+
+    # ---------- Проверка интерфейса ----------
+    'Нарушения: %(n)s из %(m)s': ('Бұзушылықтар: %(m)s ішінен %(n)s', 'Violations: %(n)s of %(m)s'),
+    'До паузы теста осталось нарушений:': ('Тест кідіртілгенге дейін қалған бұзушылықтар:', 'Violations left before the test is paused:'),
+    'До конца теста осталось 5 минут': ('Тест аяқталуына 5 минут қалды', '5 minutes left in the test'),
+    'До конца теста осталась 1 минута': ('Тест аяқталуына 1 минут қалды', '1 minute left in the test'),
+    'Пока идёт тест, не выходите из полноэкранного режима и не переключайтесь на другие окна. Нарушений до паузы теста: %(max_violations)s.': ('Тест жүріп жатқанда толық экран режимінен шықпаңыз және басқа терезелерге ауыспаңыз. Тест кідіртілгенге дейінгі бұзушылықтар: %(max_violations)s.', 'While the test is running, do not leave full screen or switch to other windows. Violations before the test is paused: %(max_violations)s.'),
+    'Каждое такое действие фиксируется и видно преподавателю. После %(max_violations)s-го нарушения тест встанет на паузу, а продолжить его можно будет только с разрешения преподавателя.': ('Әрбір осындай әрекет тіркеледі және оқытушыға көрінеді. %(max_violations)s-бұзушылықтан кейін тест кідіртіледі, оны тек оқытушының рұқсатымен жалғастыруға болады.', "Every such action is recorded and visible to the teacher. After violation %(max_violations)s the test is paused, and you can continue only with the teacher's permission."),
+    'верный ответ': ('дұрыс жауап', 'correct answer'),
+    'Неверно. Верный вариант подписан «верный ответ».': ('Қате. Дұрыс нұсқа «дұрыс жауап» деп белгіленген.', 'Incorrect. The right option is labelled “correct answer”.'),
+    'Действия': ('Әрекеттер', 'Actions'),
+    'Неверный ИИН или пароль. Проверьте, что в ИИН 12 цифр и раскладка клавиатуры та, что нужна. Если пароль забыт, его сбросит офис регистратора.': ('ЖСН немесе құпиясөз қате. ЖСН-де 12 цифр екенін және пернетақта тілі дұрыс екенін тексеріңіз. Құпиясөзді ұмытсаңыз, оны тіркеу кеңсесі қалпына келтіреді.', "Wrong IIN or password. Check that the IIN has 12 digits and the keyboard layout is right. If you forgot the password, the registrar's office will reset it."),
 }

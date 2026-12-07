@@ -23,13 +23,13 @@
     <label class="answer{% if checked %}{% if c.is_correct %} is-right{% elif c.id in checked.picked %} is-wrong{% endif %}{% endif %}">
       <input type="{% if question.kind == 'multiple' %}checkbox{% else %}radio{% endif %}" name="answer" value="{{ c.id }}" {% if checked and c.id in checked.picked %}checked{% endif %} {% if checked %}disabled{% endif %}>
       <span class="bubble" aria-hidden="true">{{ letters|slice:forloop.counter|last }}</span>
-      <span>{{ c.text }}</span>
+      <span>{{ c.text }}{% if checked %}{% if c.id in checked.picked %} <span class="rc-tag{% if not c.is_correct %} bad{% endif %}">{% translate "ваш ответ" %}</span>{% endif %}{% if c.is_correct %} <span class="rc-tag ok">{% translate "верный ответ" %}</span>{% endif %}{% endif %}</span>
     </label>
     {% endfor %}
   </fieldset>
 
   {% if checked %}
-  <div class="note {% if checked.correct %}{% else %}warning{% endif %}" style="margin-top:18px">{% if checked.correct %}{% translate "Верно." %}{% else %}{% translate "Неверно. Верный ответ отмечен зелёным." %}{% endif %}</div>
+  <div class="note {% if checked.correct %}{% else %}warning{% endif %}" style="margin-top:18px">{% if checked.correct %}{% translate "Верно." %}{% else %}{% translate "Неверно. Верный вариант подписан «верный ответ»." %}{% endif %}</div>
   {% if not checked.correct and question.kind == "single" %}
   <div class="practice-hint" data-url="{% url 'exams:practice_hint' subject.pk question.pk %}" data-think="{% translate 'Наставник отвечает…' %}">
     <button type="button" class="btn btn-quiet">{% translate "Почему так? Спросить наставника" %}</button>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "Группа" %} {{ group }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=4">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/study.css' %}?v=6">{% endblock %}
 {% block content %}
 {% include "academics/setup/_head.html" %}
 <div class="cols">
@@ -10,7 +10,7 @@
       <div class="sheet-title"><h2>{% translate "Группа" %} {{ group }}</h2><span class="small muted">{{ group.program }}</span></div>
       <h3>{% blocktranslate trimmed with n=students.count %}Студенты: {{ n }}{% endblocktranslate %}</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "ИИН" %}</th><th></th></tr></thead>
+        <thead><tr><th>{% translate "Студент" %}</th><th>{% translate "ИИН" %}</th><th><span class="visually-hidden">{% translate "Действия" %}</span></th></tr></thead>
         <tbody>
         {% for s in students %}
         <tr><td>{{ s.full_name }}</td><td class="num">{{ s.masked_iin }}</td>
