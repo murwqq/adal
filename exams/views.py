@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 from . import ai, services
 from .forms import ExamForm, ImportForm, QuestionForm, StartExamForm, SubjectForm, SyllabusForm
 from .importer import ImportError_, import_file, normalize_image
-from .models import (Attempt, AttemptItem, Exam, KeyCorrection, PilotRequest, PracticeAnswer, Question, Retake,
+from .models import (Attempt, AttemptEvent, AttemptItem, Exam, KeyCorrection, PilotRequest, PracticeAnswer, Question, Retake,
                      Subject, TutorSession, Violation)
 from .services import ExamError
 from .syllabus import SyllabusError, extract_text
@@ -664,6 +664,21 @@ def exam_monitor_data(request, pk):
 
 
 @teacher_required
+@never_cache
+def exam_monitor_feed(request, pk):
+    """Лента действий студентов в реальном времени: страница наблюдения опрашивает её раз в 3 секунды."""
+    exam = _viewable_exam(request, pk)
+    since = parse_datetime(request.GET.get("since", "") or "")
+    attempt_id = request.GET.get("attempt")
+    attempt_id = int(attempt_id) if attempt_id and attempt_id.isdigit() else None
+    rows = services.activity_feed(exam, attempt_id=attempt_id, since=since)
+    return JsonResponse({"rows": [
+        {"key": r["key"], "at": r["at"].isoformat(), "time": timezone.localtime(r["at"]).strftime("%H:%M:%S"),
+         "attempt": r["attempt"], "student": r["student"], "text": r["text"], "level": r["level"]}
+        for r in rows]})
+
+
+@teacher_required
 def attempt_detail(request, pk):
     attempt = get_object_or_404(Attempt.all_objects.select_related("exam", "student"), pk=pk)
     _viewable_exam(request, attempt.exam_id)
@@ -678,6 +693,7 @@ def attempt_detail(request, pk):
         "attempt": attempt, "items": items,
         "violations": attempt.violations.all(), "history": history,
         "rhythm": services.rhythm_flags(attempt),
+        "timeline": list(reversed(services.activity_feed(attempt.exam, attempt_id=attempt.pk, limit=1000))),
         "retake": services.active_retake(attempt.exam, attempt.student),
         "retake_default": default_until.replace(second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M"),
     })
@@ -850,7 +866,9 @@ def attempt_question(request, pk, position):
         services.ensure_same_session(attempt, session_key(request))
     except ExamError as exc:
         return JsonResponse({"error": str(exc), "status": attempt.status}, status=409)
-    return render(request, "exams/_question.html", _question_context(attempt, position))
+    ctx = _question_context(attempt, position)
+    services.log_open(attempt, position)
+    return render(request, "exams/_question.html", ctx)
 
 
 def _json_body(request) -> dict:
@@ -899,6 +917,15 @@ def attempt_event(request, pk):
     attempt = _student_attempt(request, pk)
     body = _json_body(request)
     kind = body.get("kind", "")
+    if kind == "returned":
+        # Студент вернулся на страницу теста: сколько секунд его не было.
+        if attempt.status == Attempt.Status.ACTIVE:
+            try:
+                away = max(0, min(int(body.get("detail") or 0), 24 * 3600))
+            except (TypeError, ValueError):
+                away = 0
+            services.log_event(attempt, AttemptEvent.Kind.RETURN, detail=str(away))
+        return JsonResponse({"ok": True})
     try:
         terminated = services.register_violation(attempt, kind, detail=body.get("detail", ""))
     except ExamError as exc:

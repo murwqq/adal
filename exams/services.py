@@ -15,8 +15,8 @@ from django.utils import timezone
 from .analysis import analyze_items, lint_question, score_summary, similar_pairs
 from .dbfuncs import ULower
 from .importer import clean_text
-from .models import (Attempt, AttemptItem, Choice, Exam, KeyCorrection, PracticeAnswer, Question,
-                     Retake, Subject, Violation)
+from .models import (Attempt, AttemptEvent, AttemptItem, Choice, Exam, KeyCorrection, PracticeAnswer,
+                     Question, Retake, Subject, Violation)
 
 GRACE_SECONDS = 5            # запас на сетевую задержку при последнем ответе
 VIOLATION_DEBOUNCE_SECONDS = 3
@@ -31,6 +31,12 @@ COUNTED_VIOLATIONS = {
 # расширение уже заблокировало действие, а само событие ещё не доказывает списывание.
 NOTED_EVENTS = {
     Violation.Kind.NEW_TAB, Violation.Kind.AI_EXTENSION, Violation.Kind.GUARD_MISSING,
+    Violation.Kind.SITE_BLOCKED,
+}
+# Заблокированные действия: нарушением не считаются, но видны преподавателю в ленте.
+SILENT_BLOCKS = {
+    Violation.Kind.COPY, Violation.Kind.PASTE, Violation.Kind.CONTEXT_MENU,
+    Violation.Kind.DEVTOOLS, Violation.Kind.PRINT_SCREEN,
 }
 NOTE_DEBOUNCE_SECONDS = 10
 HEARTBEAT_STALE_SECONDS = 45
@@ -351,7 +357,34 @@ def start_attempt(exam: Exam, student, *, session_key: str, ip: str | None,
     )
     if retake:
         Retake.objects.filter(pk=retake.pk).update(used_at=now)
+    log_event(attempt, AttemptEvent.Kind.START, now=now)
     return attempt
+
+
+def log_event(attempt, kind, *, position=None, detail="", correct=None, now=None):
+    return AttemptEvent.objects.create(attempt=attempt, kind=kind, position=position,
+                                       detail=str(detail or "")[:200], correct=correct,
+                                       created_at=now or timezone.now())
+
+
+def answer_summary(item) -> str:
+    """Ответ в виде, понятном преподавателю: номера вариантов так, как их видел студент."""
+    kind = item.question.kind
+    if kind in (Question.Kind.NUMBER, Question.Kind.TEXT):
+        return item.text_answer
+    place = {cid: n for n, cid in enumerate(item.choice_order, start=1)}
+    if kind == Question.Kind.MATCH:
+        return ", ".join(f"{i}→{place.get(c, '—')}" for i, c in enumerate(item.selected_ids or [], start=1)
+                         if c is not None)
+    return ",".join(str(place[c]) for c in item.picked_ids if c in place)
+
+
+def log_open(attempt, position: int, now=None) -> None:
+    """«Открыл вопрос N»; повторное открытие того же вопроса подряд не пишем."""
+    last = attempt.events.order_by("-created_at", "-id").first()
+    if last and last.kind == AttemptEvent.Kind.OPEN and last.position == position:
+        return
+    log_event(attempt, AttemptEvent.Kind.OPEN, position=position, now=now)
 
 
 # ---------- Ход тестирования ----------
@@ -396,11 +429,15 @@ def save_answer(attempt: Attempt, position: int, choice_id, now=None, text: str 
     except AttemptItem.DoesNotExist as exc:
         raise ExamError(_("Такого вопроса нет в вашем варианте")) from exc
     kind = item.question.kind
+    had_answer = item.answered_at is not None
     if kind in (Question.Kind.NUMBER, Question.Kind.TEXT):
         value = " ".join(str(text or "").split())[:300]
+        if value == item.text_answer:
+            return item
         item.text_answer = value
         item.answered_at = now if value else None
         item.save(update_fields=["text_answer", "answered_at"])
+        _log_answer(attempt, item, had_answer, now)
         return item
     if kind in (Question.Kind.ORDER, Question.Kind.MATCH):
         ids = choice_id if isinstance(choice_id, list) else []
@@ -414,6 +451,7 @@ def save_answer(attempt: Attempt, position: int, choice_id, now=None, text: str 
         item.selected_id = next((i for i in ids if i is not None), None)
         item.answered_at = now if item.selected_id else None
         item.save(update_fields=["selected", "selected_ids", "answered_at"])
+        _log_answer(attempt, item, had_answer, now)
         return item
     ids = choice_id if isinstance(choice_id, list) else ([] if choice_id is None else [choice_id])
     ids = [int(i) for i in ids]
@@ -429,7 +467,22 @@ def save_answer(attempt: Attempt, position: int, choice_id, now=None, text: str 
     item.selected_id = ids[0] if ids else None
     item.answered_at = now if ids else None
     item.save(update_fields=["selected", "selected_ids", "answered_at"])
+    _log_answer(attempt, item, had_answer, now)
     return item
+
+
+def _log_answer(attempt, item, had_answer: bool, now) -> None:
+    if item.answered_at is None:
+        log_event(attempt, AttemptEvent.Kind.CLEAR, position=item.position, now=now)
+        return
+    detail = answer_summary(item)
+    if had_answer:
+        last = (attempt.events.filter(position=item.position, kind__in=(AttemptEvent.Kind.ANSWER, AttemptEvent.Kind.CHANGE))
+                .order_by("-created_at", "-id").first())
+        if last and last.detail == detail:
+            return  # тот же ответ выбран ещё раз
+    kind = AttemptEvent.Kind.CHANGE if had_answer else AttemptEvent.Kind.ANSWER
+    log_event(attempt, kind, position=item.position, detail=detail, correct=item.is_correct, now=now)
 
 
 def attempt_item_order(attempt: Attempt, position: int) -> list[int]:
@@ -453,6 +506,7 @@ def finish_attempt(attempt: Attempt, *, status=Attempt.Status.FINISHED, now=None
     attempt.status = status
     attempt.finished_at = now or timezone.now()
     attempt.save(update_fields=["score", "max_score", "status", "finished_at"])
+    log_event(attempt, AttemptEvent.Kind.FINISH, detail=status, now=attempt.finished_at)
     return attempt
 
 
@@ -491,6 +545,9 @@ def register_violation(attempt: Attempt, kind: str, now=None, detail: str = "") 
             Violation.objects.create(attempt=attempt, kind=kind, detail=detail, counted=False,
                                      created_at=now)
         return False
+    if kind in SILENT_BLOCKS:
+        log_event(attempt, AttemptEvent.Kind.BLOCKED, detail=kind, now=now)
+        return False
     if kind not in COUNTED_VIOLATIONS:
         return False
     recent = attempt.violations.filter(
@@ -505,6 +562,7 @@ def register_violation(attempt: Attempt, kind: str, now=None, detail: str = "") 
             if attempt.paused_at is None:
                 attempt.paused_at = now
                 attempt.save(update_fields=["paused_at"])
+                log_event(attempt, AttemptEvent.Kind.PAUSE, now=now)
             return False
         finish_attempt(attempt, status=Attempt.Status.TERMINATED, now=now)
         return True
@@ -520,6 +578,7 @@ def unpause(attempt: Attempt, now=None) -> None:
     attempt.deadline += now - attempt.paused_at
     attempt.paused_at = None
     attempt.save(update_fields=["deadline", "paused_at"])
+    log_event(attempt, AttemptEvent.Kind.RESUME, now=now)
 
 
 def allow_resume(attempt: Attempt) -> None:
@@ -847,3 +906,73 @@ def rhythm_flags(attempt: Attempt) -> list[str]:
     leaves = list(attempt.violations.filter(kind__in=("tab_hidden", "window_blur", "ai_site"))
                   .values_list("created_at", flat=True))
     return answer_rhythm(answers, leaves)
+
+
+# ---------- Лента действий для преподавателя ----------
+
+FEED_LIMIT = 80
+
+
+def _event_text(e) -> tuple[str, str]:
+    """Текст строки ленты и её уровень: info, ok, warn, bad."""
+    K = AttemptEvent.Kind
+    n = e.position
+    if e.kind == K.OPEN:
+        return _("Открыл вопрос %(n)s") % {"n": n}, "info"
+    if e.kind in (K.ANSWER, K.CHANGE):
+        what = _answer_words(e)
+        base = (_("Ответил на вопрос %(n)s: %(a)s") if e.kind == K.ANSWER
+                else _("Изменил ответ на вопрос %(n)s: %(a)s")) % {"n": n, "a": what}
+        if e.correct is not None:
+            base += " · " + (str(_("верно")) if e.correct else str(_("неверно")))
+        return base, "ok" if e.kind == K.ANSWER else "warn"
+    if e.kind == K.CLEAR:
+        return _("Снял ответ на вопрос %(n)s") % {"n": n}, "info"
+    if e.kind == K.RETURN:
+        return _("Вернулся на страницу теста через %(s)s с") % {"s": e.detail or "?"}, "warn"
+    if e.kind == K.BLOCKED:
+        label = dict(Violation.Kind.choices).get(e.detail, e.detail)
+        return _("Заблокировано: %(what)s") % {"what": label}, "warn"
+    if e.kind == K.FINISH:
+        label = dict(Attempt.Status.choices).get(e.detail, "")
+        return _("Тест закончен: %(status)s") % {"status": label}, "info"
+    if e.kind == K.PAUSE:
+        return str(K.PAUSE.label), "bad"
+    return str(K(e.kind).label), "info"
+
+
+def _answer_words(e) -> str:
+    detail = e.detail or "—"
+    if "→" in detail:
+        return _("пары %(p)s") % {"p": detail}
+    if detail.replace(",", "").isdigit():
+        parts = detail.split(",")
+        return (_("вариант %(v)s") if len(parts) == 1 else _("варианты %(v)s")) % {"v": ", ".join(parts)}
+    return "«" + detail + "»"
+
+
+def activity_feed(exam, *, attempt_id=None, since=None, limit=FEED_LIMIT) -> list[dict]:
+    """Действия студентов и нарушения одной лентой, новые сверху.
+    since — время последней показанной записи: возвращаются только более новые."""
+    events = AttemptEvent.objects.filter(attempt__exam=exam, attempt__archived=False).select_related(
+        "attempt__student", "attempt__exam")
+    violations = Violation.objects.filter(attempt__exam=exam, attempt__archived=False).select_related(
+        "attempt__student")
+    if attempt_id:
+        events = events.filter(attempt_id=attempt_id)
+        violations = violations.filter(attempt_id=attempt_id)
+    if since is not None:
+        events = events.filter(created_at__gt=since)
+        violations = violations.filter(created_at__gt=since)
+    rows = []
+    for e in events.order_by("-created_at", "-id")[:limit]:
+        text, level = _event_text(e)
+        rows.append({"key": f"e{e.pk}", "at": e.created_at, "attempt": e.attempt_id,
+                     "student": e.attempt.student.short_name, "text": str(text), "level": level})
+    for v in violations.order_by("-created_at", "-id")[:limit]:
+        text = v.get_kind_display() + (f": {v.detail}" if v.detail else "")
+        level = "bad" if v.counted and v.decision != Violation.Decision.DISMISSED else "warn"
+        rows.append({"key": f"v{v.pk}", "at": v.created_at, "attempt": v.attempt_id,
+                     "student": v.attempt.student.short_name, "text": text, "level": level})
+    rows.sort(key=lambda r: r["at"], reverse=True)
+    return rows[:limit]

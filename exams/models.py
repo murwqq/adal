@@ -282,6 +282,7 @@ class Violation(models.Model):
         AI_EXTENSION = "ai_extension", _("В браузере включены ИИ-расширения")
         GUARD_MISSING = "guard_missing", _("Начал тест без расширения Адал Guard")
         GUARD_LOST = "guard_lost", _("Отключил расширение Адал Guard во время теста")
+        SITE_BLOCKED = "site_blocked", _("Пытался открыть другой сайт")
 
     class Decision(models.TextChoices):
         PENDING = "pending", _("Не рассмотрено")
@@ -413,3 +414,33 @@ class Appeal(models.Model):
         ordering = ["status", "-created_at"]
         verbose_name = _("апелляция")
         verbose_name_plural = _("апелляции")
+
+
+class AttemptEvent(models.Model):
+    """Что студент делал во время теста: лента для преподавателя в реальном времени
+    и хронология попытки после теста. Нарушения хранятся отдельно, в Violation;
+    в ленте они показываются вместе с этими событиями."""
+
+    class Kind(models.TextChoices):
+        START = "start", _("Начал тест")
+        OPEN = "open", _("Открыл вопрос")
+        ANSWER = "answer", _("Ответил")
+        CHANGE = "change", _("Изменил ответ")
+        CLEAR = "clear", _("Снял ответ")
+        RETURN = "return", _("Вернулся на страницу теста")
+        BLOCKED = "blocked", _("Действие заблокировано")
+        PAUSE = "pause", _("Тест поставлен на паузу")
+        RESUME = "resume", _("Преподаватель разрешил продолжить")
+        FINISH = "finish", _("Завершил тест")
+
+    attempt = models.ForeignKey(Attempt, on_delete=models.CASCADE, related_name="events")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    position = models.PositiveSmallIntegerField(null=True, blank=True)
+    detail = models.CharField(max_length=200, blank=True)
+    correct = models.BooleanField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        verbose_name = _("действие на тесте")
+        verbose_name_plural = _("действия на тесте")

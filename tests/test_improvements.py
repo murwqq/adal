@@ -390,3 +390,48 @@ def test_monitor_has_room_map(client, exam, teacher):
     login(client, teacher)
     page = client.get(reverse("exams:exam_monitor", args=[exam.pk])).content.decode()
     assert 'id="room"' in page and "renderMap" in page
+
+
+# ---------- Лента действий в реальном времени ----------
+
+def test_activity_feed_shows_what_student_does(client, exam, student, teacher):
+    from exams.models import AttemptEvent
+    attempt = start(exam, student, client)
+    client.get(reverse("exams:attempt_question", args=[attempt.pk, 2]))
+    client.get(reverse("exams:attempt_question", args=[attempt.pk, 2]))      # повтор не пишется
+    post = lambda url, data: client.post(url, data=json.dumps(data), content_type="application/json")
+    post(reverse("exams:attempt_answer", args=[attempt.pk]), {"position": 2, "idx": 0})
+    post(reverse("exams:attempt_answer", args=[attempt.pk]), {"position": 2, "idx": 0})  # тот же ответ
+    post(reverse("exams:attempt_answer", args=[attempt.pk]), {"position": 2, "idx": 1})
+    post(reverse("exams:attempt_event", args=[attempt.pk]), {"kind": "tab_hidden"})
+    post(reverse("exams:attempt_event", args=[attempt.pk]), {"kind": "returned", "detail": "14"})
+    post(reverse("exams:attempt_event", args=[attempt.pk]), {"kind": "site_blocked", "detail": "google.com"})
+    post(reverse("exams:attempt_event", args=[attempt.pk]), {"kind": "copy"})
+    kinds = list(attempt.events.values_list("kind", flat=True))
+    assert kinds == ["start", "open", "answer", "change", "return", "blocked"]
+    login(client, teacher)
+    rows = client.get(reverse("exams:exam_monitor_feed", args=[exam.pk])).json()["rows"]
+    texts = " | ".join(r["text"] for r in rows)
+    for piece in ("Открыл вопрос 2", "Ответил на вопрос 2: вариант 1", "Изменил ответ на вопрос 2: вариант 2",
+                  "через 14 с", "google.com", "Заблокировано"):
+        assert piece in texts, piece
+    # Только новое после последней записи.
+    newest = rows[0]["at"]
+    again = client.get(reverse("exams:exam_monitor_feed", args=[exam.pk]), {"since": newest}).json()["rows"]
+    assert again == []
+    # Хронология на странице попытки.
+    assert "Изменил ответ на вопрос 2" in client.get(reverse("exams:attempt_detail", args=[attempt.pk])).content.decode()
+
+
+def test_feed_is_for_exam_staff_only(client, exam, student):
+    login(client, student)
+    assert client.get(reverse("exams:exam_monitor_feed", args=[exam.pk])).status_code in (302, 403)
+
+
+def test_feed_filter_by_student(client, exam, student, other_student, teacher):
+    a = start(exam, student)
+    b = start(exam, other_student)
+    services.save_answer(b, 1, b.items.get(position=1).choice_order[0])
+    login(client, teacher)
+    rows = client.get(reverse("exams:exam_monitor_feed", args=[exam.pk]), {"attempt": a.pk}).json()["rows"]
+    assert rows and all(r["attempt"] == a.pk for r in rows)

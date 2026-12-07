@@ -46,6 +46,14 @@
       {% empty %}<p class="muted small">{% translate "Нарушений не зафиксировано." %}</p>{% endfor %}
       {% if violations %}<p class="small muted" style="margin-top:10px">{% translate "Снятое нарушение не учитывается в счётчике. Если тест был остановлен за нарушения, после снятия можно разрешить студенту продолжить или назначить пересдачу." %}</p>{% endif %}
     </section>
+    {% if timeline %}
+    <section class="sheet">
+      <h3>{% translate "Хронология" %}</h3>
+      <ol class="feed-list feed-compact">
+        {% for r in timeline %}<li class="feed-{{ r.level }}"><span class="feed-time num">{{ r.at|time:"H:i:s" }}</span><span class="feed-text">{{ r.text }}</span></li>{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
     {% if rhythm %}
     <section class="sheet">
       <h3>{% translate "Ритм ответов" %}</h3>

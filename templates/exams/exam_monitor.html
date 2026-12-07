@@ -20,6 +20,14 @@
     <tbody id="rows"><tr><td colspan="6" class="muted">{% translate "Загрузка…" %}</td></tr></tbody>
   </table></div>
 </section>
+<section class="sheet live-feed" aria-labelledby="feed-title">
+  <div class="sheet-title">
+    <h2 id="feed-title"><span class="live-dot" aria-hidden="true"></span>{% translate "Что делают студенты" %}</h2>
+    <span class="small"><span id="feed-who">{% translate "Все студенты" %}</span> <button type="button" class="btn btn-quiet" id="feed-all" hidden>{% translate "Показать всех" %}</button></span>
+  </div>
+  <p class="small muted">{% translate "Обновляется каждые 3 секунды. Нажмите на имя студента в таблице или на карте, чтобы смотреть только его. Видны открытые вопросы, ответы и их изменения, уходы со страницы и попытки открыть другие сайты (только адрес сайта). Экран, камера и нажатия клавиш не записываются." %}</p>
+  <ol id="feed" class="feed-list" aria-live="polite"><li class="muted">{% translate "Пока ничего не происходит." %}</li></ol>
+</section>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -36,7 +44,8 @@
     if (!data.rows.length) { var tr = el("tr"); var td = el("td", "muted", "{% translate 'Никто ещё не начал тест' %}"); td.colSpan = 6; tr.appendChild(td); tbody.appendChild(tr); return; }
     data.rows.forEach(function (r) {
       var tr = el("tr", r.violations ? "flag-row" : "");
-      var who = el("td"); who.appendChild(document.createTextNode(r.name));
+      var who = el("td"); var pick = el("button", "linklike", r.name); pick.type = "button";
+      pick.addEventListener("click", function () { follow(r.id, r.name); }); who.appendChild(pick);
       if (r.extra) { who.appendChild(document.createTextNode(" ")); who.appendChild(el("span", "tag", "+" + r.extra + "%")); }
       who.appendChild(el("div", "small muted", (r.group || "{% translate 'без группы' %}") + (r.ip ? ", " + r.ip : ""))); tr.appendChild(who);
       var prog = el("td", "num"); var bar = el("span", "bar-mini"); var fill = el("i");
@@ -69,6 +78,7 @@
       tile.appendChild(el("span", "small", r.answered + "/" + r.total + (r.violations ? " · ⚠ " + r.violations : "")));
       tile.appendChild(el("span", "small muted", r.ip ? r.ip.split(".").slice(-1)[0] : "—"));
       tile.title = r.name + (r.ip ? ", " + r.ip : "");
+      tile.addEventListener("click", function (ev) { if (!ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); follow(r.id, r.name); } });
       room.appendChild(tile);
     });
     if (!data.rows.length) room.appendChild(el("p", "muted", "{% translate 'Никто ещё не начал тест' %}"));
@@ -84,6 +94,42 @@
   });
   function tick() { fetch(url, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(show).catch(function () {}); }
   tick(); setInterval(tick, 5000);
+
+  // ---------- Лента действий ----------
+  var feedUrl = "{% url 'exams:exam_monitor_feed' exam.pk %}";
+  var feed = document.getElementById("feed"), since = "", only = null, seen = {};
+  var MAX_ROWS = 200;
+  function follow(id, name) {
+    only = id; since = ""; seen = {}; feed.innerHTML = "";
+    document.getElementById("feed-who").textContent = name;
+    document.getElementById("feed-all").hidden = false;
+    document.querySelector(".live-feed").scrollIntoView({behavior: "smooth", block: "start"});
+    pull();
+  }
+  document.getElementById("feed-all").addEventListener("click", function () {
+    only = null; since = ""; seen = {}; feed.innerHTML = "";
+    document.getElementById("feed-who").textContent = "{% translate 'Все студенты' %}";
+    this.hidden = true; pull();
+  });
+  function pull() {
+    var q = "?" + (since ? "since=" + encodeURIComponent(since) + "&" : "") + (only ? "attempt=" + only : "");
+    fetch(feedUrl + q, {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (data) {
+      var fresh = data.rows.filter(function (r) { return !seen[r.key]; });
+      if (!fresh.length) { if (!feed.children.length) feed.appendChild(el("li", "muted", "{% translate 'Пока ничего не происходит.' %}")); return; }
+      var empty = feed.querySelector("li.muted"); if (empty) empty.remove();
+      fresh.slice().reverse().forEach(function (r) {
+        seen[r.key] = true;
+        var li = el("li", "feed-" + r.level);
+        li.appendChild(el("span", "feed-time num", r.time));
+        if (!only) li.appendChild(el("b", "feed-who", r.student));
+        li.appendChild(el("span", "feed-text", r.text));
+        feed.insertBefore(li, feed.firstChild);
+      });
+      while (feed.children.length > MAX_ROWS) feed.removeChild(feed.lastChild);
+      since = data.rows[0].at;
+    }).catch(function () {});
+  }
+  pull(); setInterval(pull, 3000);
 })();
 </script>
 {% endblock %}

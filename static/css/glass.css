@@ -414,3 +414,20 @@ html.a11y-contrast :focus-visible { outline: 4px solid #000 !important; outline-
 .room-legend .seat-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; }
 .seat-dot.ok { background: var(--form); } .seat-dot.warn { background: var(--amber); }
 .seat-dot.bad { background: var(--danger); } .seat-dot.done { background: var(--rule-strong); }
+
+/* Лента действий студентов */
+.live-feed { margin-top: 20px; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left;
+  text-decoration: underline; text-decoration-color: rgba(15, 107, 88, .35); text-underline-offset: 4px; }
+.linklike:hover { color: var(--form-deep); }
+.feed-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 480px; overflow-y: auto; }
+.feed-list li { display: grid; grid-template-columns: 72px auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline;
+  padding: 7px 8px 7px 10px; border-bottom: 1px solid var(--rule); border-left: 3px solid transparent; font-size: .92rem; }
+.feed-compact li, .feed-list li:has(> .feed-time + .feed-text) { grid-template-columns: 72px minmax(0, 1fr); }
+.feed-time { color: var(--ink-3); font-size: .85rem; }
+.feed-who { white-space: nowrap; }
+.feed-ok { border-left-color: var(--form) !important; }
+.feed-warn { border-left-color: var(--amber) !important; }
+.feed-bad { border-left-color: var(--danger) !important; background: var(--danger-soft); }
+.feed-compact { max-height: 420px; }
+@media (max-width: 720px) { .feed-list li { grid-template-columns: 64px minmax(0, 1fr); } .feed-who { grid-column: 2; } }

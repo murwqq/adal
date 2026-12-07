@@ -125,10 +125,20 @@
     }).catch(function () {});
   }
 
+  // Когда студент возвращается на страницу, преподаватель видит, сколько его не было.
+  var leftAt = 0;
+  function left() { if (started && !finishing && !leftAt) leftAt = Date.now(); }
+  function back() {
+    if (!leftAt) return;
+    var away = Math.round((Date.now() - leftAt) / 1000);
+    leftAt = 0;
+    if (away >= 1) post(E.urls.event, {kind: "returned", detail: String(away)}).catch(function () {});
+  }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) report("tab_hidden", true);
+    if (document.hidden) { left(); report("tab_hidden", true); } else back();
   });
-  window.addEventListener("blur", function () { report("window_blur", true); });
+  window.addEventListener("blur", function () { left(); report("window_blur", true); });
+  window.addEventListener("focus", back);
   document.addEventListener("fullscreenchange", function () {
     if (!isFullscreen()) report("fullscreen_exit", true);
   });

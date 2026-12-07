@@ -459,6 +459,12 @@ msgstr "Correct"
 msgid "Верно."
 msgstr "Correct."
 
+msgid "Вернулся на страницу теста"
+msgstr "Returned to the test page"
+
+msgid "Вернулся на страницу теста через %(s)s с"
+msgstr "Returned to the test page after %(s)s s"
+
 msgid "Вернуться в банк"
 msgstr "Back to the bank"
 
@@ -682,6 +688,9 @@ msgstr "All classes"
 msgid "Все результаты"
 msgstr "All results"
 
+msgid "Все студенты"
+msgstr "All students"
+
 msgid ""
 "Все студенты сначала отмечены присутствующими: останется отметить только "
 "отсутствующих."
@@ -861,6 +870,9 @@ msgstr "Date of birth"
 
 msgid "Дата рождения:"
 msgstr "Date of birth:"
+
+msgid "Действие заблокировано"
+msgstr "Action blocked"
 
 msgid "Декан"
 msgstr "Dean"
@@ -1048,6 +1060,13 @@ msgstr ""
 "teacher sees their names."
 
 msgid ""
+"Если во время теста студент пытается открыть другой сайт, преподаватель "
+"видит только его адрес, например google.com."
+msgstr ""
+"If a student tries to open another site during the test, the teacher sees "
+"only its address, for example google.com."
+
+msgid ""
 "Если заполнить, тест откроется только в Safe Exam Browser с этой "
 "конфигурацией: на компьютере класса не запустить другие программы и сайты. "
 "Ключ показывает SEB Config Tool (Config Key)"
@@ -1097,6 +1116,9 @@ msgstr "Awaiting reply"
 msgid "Журнал"
 msgstr "Gradebook"
 
+msgid "Заблокировано: %(what)s"
+msgstr "Blocked: %(what)s"
+
 msgid "Забыли пароль?"
 msgstr "Forgot password?"
 
@@ -1112,6 +1134,9 @@ msgstr ""
 
 msgid "Завершена"
 msgstr "Finished"
+
+msgid "Завершил тест"
+msgstr "Finished the test"
 
 msgid "Завершить и узнать результат"
 msgstr "Finish and see the result"
@@ -1327,6 +1352,12 @@ msgstr "Grades copied from the test: %(n)s. Without an attempt: %(m)s."
 
 msgid "Изменений"
 msgstr "Changes"
+
+msgid "Изменил ответ"
+msgstr "Changed the answer"
+
+msgid "Изменил ответ на вопрос %(n)s: %(a)s"
+msgstr "Changed the answer to question %(n)s: %(a)s"
 
 msgid "Изменить"
 msgstr "Edit"
@@ -1810,6 +1841,9 @@ msgstr "Started"
 msgid "Начал в"
 msgstr "Started at"
 
+msgid "Начал тест"
+msgstr "Started the test"
+
 msgid "Начал тест без расширения Адал Guard"
 msgstr "Started the test without the Adal Guard extension"
 
@@ -2013,6 +2047,17 @@ msgstr "The Adal Guard extension is required"
 msgid "Обновлено в"
 msgstr "Updated at"
 
+msgid ""
+"Обновляется каждые 3 секунды. Нажмите на имя студента в таблице или на "
+"карте, чтобы смотреть только его. Видны открытые вопросы, ответы и их "
+"изменения, уходы со страницы и попытки открыть другие сайты (только адрес "
+"сайта). Экран, камера и нажатия клавиш не записываются."
+msgstr ""
+"Updates every 3 seconds. Click a student's name in the table or on the map "
+"to follow only them. You see opened questions, answers and changes, leaving "
+"the page and attempts to open other sites (address only). The screen, camera"
+" and key presses are not recorded."
+
 msgid "Обработана"
 msgstr "Handled"
 
@@ -2106,6 +2151,9 @@ msgstr "Reply to the student"
 msgid "Ответил"
 msgstr "Answered"
 
+msgid "Ответил на вопрос %(n)s: %(a)s"
+msgstr "Answered question %(n)s: %(a)s"
+
 msgid "Ответили"
 msgstr "Answered"
 
@@ -2143,6 +2191,12 @@ msgstr "Opens"
 
 msgid "Открывал контекстное меню (правая кнопка)"
 msgstr "Opened the context menu (right click)"
+
+msgid "Открыл вопрос"
+msgstr "Opened a question"
+
+msgid "Открыл вопрос %(n)s"
+msgstr "Opened question %(n)s"
 
 msgid "Открыл тест на другом компьютере или в другом браузере"
 msgstr "Opened the test on another computer or browser"
@@ -2455,8 +2509,14 @@ msgstr "No subjects yet"
 msgid "Пока никто не проходил тест"
 msgstr "Nobody has taken the test yet"
 
+msgid "Пока ничего не происходит."
+msgstr "Nothing is happening yet."
+
 msgid "Показать"
 msgstr "Show"
+
+msgid "Показать всех"
+msgstr "Show everyone"
 
 msgid "Показать другую картинку"
 msgstr "Show another image"
@@ -2611,6 +2671,9 @@ msgstr "Teachers"
 msgid "Преподаватель"
 msgstr "Teacher"
 
+msgid "Преподаватель разрешил продолжить"
+msgstr "The teacher allowed to continue"
+
 msgid "Применение"
 msgstr "Apply"
 
@@ -2681,6 +2744,9 @@ msgstr "Tried to paste text"
 
 msgid "Пытался открыть ИИ-сервис или сайт с ответами"
 msgstr "Tried to open an AI service or an answer site"
+
+msgid "Пытался открыть другой сайт"
+msgstr "Tried to open another site"
 
 msgid "Пытался открыть новую вкладку или окно"
 msgstr "Tried to open a new tab or window"
@@ -3033,6 +3099,12 @@ msgstr "Create a semester first."
 msgid "Сначала старые"
 msgstr "Oldest first"
 
+msgid "Снял ответ"
+msgstr "Cleared the answer"
+
+msgid "Снял ответ на вопрос %(n)s"
+msgstr "Cleared the answer to question %(n)s"
+
 msgid "Снято преподавателем"
 msgstr "Dismissed by the teacher"
 
@@ -3372,6 +3444,9 @@ msgstr ""
 "The test ended early: %(violation_count)s of %(max_violations)s allowed "
 "violations. The score counts the answers given before the stop."
 
+msgid "Тест закончен: %(status)s"
+msgstr "Test over: %(status)s"
+
 msgid "Тест можно проходить только с компьютеров учебной аудитории"
 msgstr "The test can only be taken on classroom computers"
 
@@ -3410,6 +3485,9 @@ msgstr "The test is open in another browser"
 
 msgid "Тест по другой дисциплине"
 msgstr "The test is for another subject"
+
+msgid "Тест поставлен на паузу"
+msgstr "The test was paused"
 
 msgid "Тест сейчас пишут. Удалить его можно, когда все закончат"
 msgstr ""
@@ -3701,6 +3779,9 @@ msgstr "Profile photo"
 msgid "Фото удалено"
 msgstr "Photo removed"
 
+msgid "Хронология"
+msgstr "Timeline"
+
 msgid "Хуже всего решают"
 msgstr "Least often solved"
 
@@ -3733,6 +3814,9 @@ msgstr "Numeric answer"
 
 msgid "Что делает во время теста"
 msgstr "What it does during a test"
+
+msgid "Что делают студенты"
+msgstr "What students are doing"
 
 msgid "Что исправится само:"
 msgstr "Fixed automatically:"
@@ -3857,6 +3941,12 @@ msgstr "no answer"
 msgid "в плане дисциплин: %(n)s"
 msgstr "subjects in plan: %(n)s"
 
+msgid "вариант %(v)s"
+msgstr "option %(v)s"
+
+msgid "варианты %(v)s"
+msgstr "options %(v)s"
+
 msgid "ваш ответ"
 msgstr "your answer"
 
@@ -3919,6 +4009,12 @@ msgstr "group"
 
 msgid "группы"
 msgstr "groups"
+
+msgid "действие на тесте"
+msgstr "test activity"
+
+msgid "действия на тесте"
+msgstr "test activities"
 
 msgid "дисциплин в семестре"
 msgstr "subjects this semester"
@@ -4077,6 +4173,9 @@ msgstr "not set"
 msgid "не назначен"
 msgstr "not assigned"
 
+msgid "неверно"
+msgstr "incorrect"
+
 msgid "необязательна."
 msgstr "line is optional."
 
@@ -4124,6 +4223,9 @@ msgstr "pp vs previous"
 
 msgid "пара"
 msgstr "period"
+
+msgid "пары %(p)s"
+msgstr "pairs %(p)s"
 
 msgid "первый результат"
 msgstr "first result"

@@ -127,7 +127,9 @@ chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
   if (!exam) return;
   const host = hostOf(details.url);
   if (!host || host === exam.host) return;
+  // Передаётся только адрес сайта (домен), без пути, запроса и содержимого страницы.
   if (isAiHost(host)) report("ai_site", host);
+  else report("site_blocked", host);
 });
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
