@@ -3093,6 +3093,9 @@ msgstr "Next question"
 msgid "Слишком лёгкий: почти все отвечают верно"
 msgstr "Too easy: almost everyone answers correctly"
 
+msgid "Слишком много запросов. Подождите минуту и попробуйте снова."
+msgstr "Too many requests. Wait a minute and try again."
+
 msgid "Слишком много неудачных попыток. Подождите 10 минут."
 msgstr "Too many failed attempts. Wait 10 minutes."
 

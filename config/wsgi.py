@@ -27,14 +27,16 @@ if os.environ.get("VERCEL") and USE_POSTGRES:
     # применяются при холодном старте. Блокировка не даёт двум экземплярам
     # делать это одновременно.
     from django.core.management import call_command
-    from django.db import connection
+    from django.conf import settings
+    from django.db import connections
 
+    connection = connections[settings.MIGRATION_DATABASE]
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_lock(20261120)")
         try:
-            call_command("migrate", interactive=False, verbosity=0)
+            call_command("migrate", interactive=False, verbosity=0, database=settings.MIGRATION_DATABASE)
             # Таблица общего кэша (счётчик неудачных входов); если она есть, команда ничего не делает.
-            call_command("createcachetable", verbosity=0)
+            call_command("createcachetable", verbosity=0, database=settings.MIGRATION_DATABASE)
             from accounts.models import User
             from exams.management.commands.seed_demo import secure_public_demo
             if not User.objects.exists():

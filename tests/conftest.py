@@ -17,6 +17,8 @@ def _isolation(settings, tmp_path):
     from django.core.cache import cache
     from django.utils import translation
     settings.MEDIA_ROOT = tmp_path / "media"
+    from accounts import ratelimit
+    ratelimit.reset()
     cache.clear()
     translation.activate("ru")
     yield

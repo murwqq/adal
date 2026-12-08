@@ -9,7 +9,7 @@
   var body = document.body;
   var started = false, finishing = false, lastReport = 0, current = 1;
   var deadline = Date.now() + JSON.parse($("seconds-left").textContent) * 1000;
-  var DEBOUNCE_MS = 2500, PING_MS = 10000;
+  var DEBOUNCE_MS = 2500, PING_MS = 15000;
 
   function post(url, data) {
     return fetch(url, {
@@ -359,7 +359,10 @@
   }
 
   // ---------- Связь с сервером ----------
-  setInterval(function () {
+  // Первый пинг уходит со случайной задержкой: сотни студентов, открывших тест одновременно,
+  // не стучатся на сервер в одну и ту же секунду. 15 секунд хватает: «нет связи»
+  // преподаватель видит после 45 секунд тишины, то есть после трёх пропущенных пингов.
+  function ping() {
     if (finishing) return;
     if (Object.keys(pending()).length) flushPending();
     post(E.urls.ping, {guard: guard.version || ""}).then(function (r) {
@@ -368,5 +371,6 @@
       deadline = Date.now() + r.seconds_left * 1000;
       updateStrikes(r.violations);
     }).catch(function () {});
-  }, PING_MS);
+  }
+  setTimeout(function () { ping(); setInterval(ping, PING_MS); }, Math.floor(Math.random() * PING_MS));
 })();

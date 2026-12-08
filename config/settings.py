@@ -41,6 +41,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.ratelimit.RateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
@@ -66,8 +67,25 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Запросов в минуту от одного клиента (см. accounts/ratelimit.py). Студенту на тесте нужно
+# около десяти, преподавателю на наблюдении — около тридцати. Анонимов считаем по IP,
+# а за одним IP может сидеть целый компьютерный класс, отсюда большой запас.
+RATE_LIMITS = {"user": 300, "anon": 1500}
+
+def _is_pooled(url: str) -> bool:
+    """Адрес пула соединений Neon (PgBouncer) содержит «-pooler» в имени хоста."""
+    from urllib.parse import urlsplit
+    return "-pooler" in (urlsplit(url).hostname or "")
+
+
 def _database_from_url(url: str) -> dict:
-    """postgres://user:password@host:5432/name?sslmode=require → настройки Django."""
+    """postgres://user:password@host:5432/name?sslmode=require → настройки Django.
+
+    Соединение живёт между запросами (CONN_MAX_AGE) и проверяется перед повторным
+    использованием (CONN_HEALTH_CHECKS): когда тест пишут сотни студентов, новое
+    TLS-подключение к базе на каждый запрос — главный тормоз и риск упереться в лимит
+    соединений Neon. Через пул PgBouncer в режиме транзакций серверные курсоры не работают,
+    поэтому для него они выключены."""
     from urllib.parse import parse_qsl, unquote, urlsplit
     parts = urlsplit(url)
     return {
@@ -78,22 +96,35 @@ def _database_from_url(url: str) -> dict:
         "HOST": parts.hostname or "",
         "PORT": str(parts.port or ""),
         "OPTIONS": dict(parse_qsl(parts.query)),
-        "CONN_MAX_AGE": 0 if ON_VERCEL else 60,
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": _is_pooled(url),
     }
 
 
 # С переменной DATABASE_URL (например, база Neon на Vercel) данные хранятся
 # в PostgreSQL и не пропадают. Без неё работает локальная SQLite.
-# Прямое подключение (UNPOOLED) важнее: через пул Neon (PgBouncer) блокировка
-# миграций при холодном старте может остаться висеть на чужом соединении.
-DATABASE_URL = (os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
-                or os.environ.get("POSTGRES_URL"))
+# Запросы сайта идут через пул соединений Neon, если он есть: он держит тысячи клиентов
+# на нескольких настоящих соединениях. Миграции при холодном старте идут через прямое
+# подключение (алиас «direct»): через пул блокировка миграций может остаться висеть
+# на чужом соединении.
+_DB_URLS = [os.environ.get(k) for k in ("DATABASE_URL", "POSTGRES_URL", "DATABASE_URL_UNPOOLED",
+                                         "POSTGRES_URL_NON_POOLING")]
+_DB_URLS = [u for u in _DB_URLS if u]
+POOLED_DATABASE_URL = next((u for u in _DB_URLS if _is_pooled(u)), None)
+DIRECT_DATABASE_URL = next((u for u in _DB_URLS if not _is_pooled(u)), None)
+DATABASE_URL = POOLED_DATABASE_URL or DIRECT_DATABASE_URL
 DATABASES = {
     "default": _database_from_url(DATABASE_URL) if DATABASE_URL else {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
     }
 }
+if POOLED_DATABASE_URL and DIRECT_DATABASE_URL:
+    DATABASES["direct"] = _database_from_url(DIRECT_DATABASE_URL)
+    DATABASES["direct"]["CONN_MAX_AGE"] = 0
+    DATABASES["direct"]["TEST"] = {"MIRROR": "default"}
+MIGRATION_DATABASE = "direct" if "direct" in DATABASES else "default"
 
 # Сессии хранятся на сервере, в базе: после «Выйти» украденная cookie больше не работает,
 # а ответ капчи не виден в браузере. Только в демо-режиме без базы (Vercel без DATABASE_URL)
@@ -141,6 +172,17 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 WHITENOISE_USE_FINDERS = True  # статика отдаётся прямо из static/ без collectstatic
+# Стили и скрипты подключаются с номером версии (?v=27), поэтому их можно кэшировать надолго.
+# Браузер держит файл сутки, а CDN Vercel — до следующего деплоя (деплой очищает его кэш):
+# в начале экзамена сотни студентов получают статику с CDN, не запуская Python.
+WHITENOISE_MAX_AGE = 24 * 60 * 60
+
+
+def _static_headers(headers, path, url):
+    headers["Cache-Control"] = f"public, max-age={WHITENOISE_MAX_AGE}, s-maxage=31536000"
+
+
+WHITENOISE_ADD_HEADERS_FUNCTION = _static_headers
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

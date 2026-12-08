@@ -9,7 +9,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -641,21 +642,31 @@ def exam_monitor_data(request, pk):
     exam = _viewable_exam(request, pk)
     now = timezone.now()
     rows = []
+    # Всё одним запросом: страницу опрашивают раз в 5 секунд, и при сотне студентов
+    # два лишних запроса на каждого давали бы сотни запросов к базе за опрос.
+    last_v = Violation.objects.filter(attempt=OuterRef("pk")).order_by("-created_at", "-id")
+    notes = (Violation.objects.filter(attempt=OuterRef("pk"), counted=False)
+             .values("attempt").annotate(c=Count("id")).values("c"))
+    answered = (AttemptItem.objects.filter(attempt=OuterRef("pk"), answered_at__isnull=False)
+                .values("attempt").annotate(c=Count("id")).values("c"))
     attempts = (exam.attempts.select_related("student")
-                .annotate(answered=Count("items", filter=Q(items__answered_at__isnull=False)))
+                .annotate(answered=Coalesce(Subquery(answered[:1]), 0),
+                          notes=Coalesce(Subquery(notes[:1]), 0),
+                          last_kind=Subquery(last_v.values("kind")[:1]),
+                          last_detail=Subquery(last_v.values("detail")[:1]))
                 .order_by("-violation_count", "student__last_name"))
+    kinds = dict(Violation.Kind.choices)
     for a in attempts:
         if a.status == Attempt.Status.ACTIVE and a.paused_at is None and now > a.deadline:
             services.finish_attempt(a, status=Attempt.Status.EXPIRED, now=now)
-        last = a.violations.first()
+        label = str(kinds.get(a.last_kind, a.last_kind or ""))
         rows.append({
             "id": a.id, "name": a.student.full_name, "group": a.student.group,
             "extra": a.student.extra_time_percent,
             "status": a.status, "status_label": a.get_status_display(),
             "answered": a.answered, "total": a.max_score, "violations": a.violation_count,
-            "last_violation": (f"{last.get_kind_display()}: {last.detail}" if last and last.detail
-                               else last.get_kind_display() if last else ""),
-            "notes": a.violations.filter(counted=False).count(),
+            "last_violation": f"{label}: {a.last_detail}" if a.last_detail else label,
+            "notes": a.notes,
             "guard": a.guard_version,
             "stale": services.is_stale(a, now), "left": services.seconds_left(a, now),
             "percent": a.percent, "ip": a.ip_address or "", "paused": a.paused_at is not None,
