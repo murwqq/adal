@@ -129,7 +129,7 @@ class Exam(models.Model):
     on_violation_limit = models.CharField(
         _("Когда нарушений столько, сколько в лимите"), max_length=10, choices=OnLimit.choices,
         default=OnLimit.TERMINATE,
-        help_text=_("Пауза безопаснее по закону о персональных данных: автоматическое решение, которое влечёт последствия, принимает человек"))
+        help_text=_("При паузе решение принимает преподаватель. Этого требует закон о персональных данных, когда решение влечёт последствия для студента"))
     show_review = models.BooleanField(_("Показать студенту разбор после теста"), default=False)
     require_guard = models.BooleanField(
         _("Только с расширением Адал Guard"), default=False,

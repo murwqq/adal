@@ -58,7 +58,7 @@
     <section class="sheet">
       <h3>{% translate "Ритм ответов" %}</h3>
       {% for f in rhythm %}<p class="small"><span class="tag bad">!</span> {{ f }}</p>{% endfor %}
-      <p class="small muted">{% translate "Это повод присмотреться, а не доказательство." %}</p>
+      <p class="small muted">{% translate "Проверьте сами, прежде чем делать выводы." %}</p>
     </section>
     {% endif %}
     {% if attempt.status == "active" and attempt.exam.author_id == user.id or attempt.status == "active" and user.is_admin %}

@@ -582,9 +582,9 @@ TRANSLATIONS = {
     "Формулы.": ("Формулалар.", "Formulas."),
     "Пишите между знаками доллара:": ("Доллар белгілерінің арасына жазыңыз:", "Write between dollar signs:"),
     ". Для формулы отдельной строкой ставьте двойные:": (". Жеке жолдағы формула үшін қос белгі қойыңыз:", ". For a formula on its own line, use double ones:"),
-    "Платформа сама предупредит, если правильный ответ заметно длиннее остальных или варианты повторяются.": (
-        "Дұрыс жауап басқаларынан әлдеқайда ұзын болса немесе нұсқалар қайталанса, платформа өзі ескертеді.",
-        "The platform warns you if the correct answer is much longer than the others or options repeat."),
+    "Адал предупредит, если правильный ответ заметно длиннее остальных или варианты повторяются.": (
+        "Дұрыс жауап басқаларынан әлдеқайда ұзын болса немесе нұсқалар қайталанса, Адал ескертеді.",
+        "Adal warns you if the correct answer is noticeably longer than the others or if options repeat."),
     "Начните вводить текст вопроса": ("Сұрақ мәтінін енгізе бастаңыз", "Start typing the question"),
 
     # Импорт
@@ -702,7 +702,9 @@ TRANSLATIONS = {
     "Группа не указана, поэтому часть тестов может быть не видна. Обратитесь в деканат.": (
         "Топ көрсетілмеген, сондықтан кейбір тесттер көрінбеуі мүмкін. Деканатқа хабарласыңыз.",
         "Your group isn't set, so some tests may be hidden. Contact the dean's office."),
-    "Доступны сейчас и скоро": ("Қазір және жақында қолжетімді", "Available now and soon"),
+    "Ближайшие тесты": (
+        "Жақын тесттер",
+        "Upcoming tests"),
     "%(duration_minutes)s мин": ("%(duration_minutes)s мин", "%(duration_minutes)s min"),
     "Откроется": ("Ашылады", "Opens"),
     "Открыт до": ("Ашық уақыты", "Open until"),
@@ -780,7 +782,9 @@ TRANSLATIONS = {
     "Разбор ответов": ("Жауаптарды талдау", "Answer review"),
     "Разбор ответов преподаватель покажет на занятии.": ("Жауаптарды талдауды оқытушы сабақта көрсетеді.", "Your teacher will review the answers in class."),
     "К моим тестам": ("Менің тесттеріме", "To my tests"),
-    "Нарушений нет. Спасибо за честную работу.": ("Бұзушылық жоқ. Адал жұмысыңызға рахмет.", "No violations. Thanks for working honestly."),
+    "Нарушений нет.": (
+        "Бұзушылық жоқ.",
+        "No violations."),
 
     # ---------- ИИ-наставник и ИИ-разбор ----------
     "ИИ-наставник": ("ЖИ-тәлімгер", "AI mentor"),
@@ -808,9 +812,9 @@ TRANSLATIONS = {
         "Тәлімгер дұрыс жауапты айтпайды. Ол ойыңыздың қай жерде қателескенін өзіңіз табуыңыз үшін сұрақ қояды. Талдаудан баға өзгермейді.",
         "The mentor won't tell you the correct answer. It asks questions so that you find the flaw in your reasoning yourself. The review doesn't change your grade."),
     "Как работает наставник": ("Тәлімгер қалай жұмыс істейді", "How the mentor works"),
-    "Это языковая модель, а не человек. Она может ошибаться, поэтому проверяйте выводы по конспекту.": (
-        "Бұл адам емес, тілдік модель. Ол қателесуі мүмкін, сондықтан қорытындыларды конспект бойынша тексеріңіз.",
-        "This is a language model, not a person. It can be wrong, so check its conclusions against your notes."),
+    "Наставник — языковая модель и может ошибаться. Сверяйтесь с конспектом.": (
+        "Тәлімгер — тілдік модель, ол қателесуі мүмкін. Конспектіңізбен салыстырыңыз.",
+        "The mentor is a language model and can be wrong. Check against your notes."),
     "В модель уходят только текст вопроса, варианты и ваш выбор. Ваши ФИО, ИИН и группа не передаются.": (
         "Модельге тек сұрақ мәтіні, нұсқалар және сіздің таңдауыңыз жіберіледі. Аты-жөніңіз, ЖСН және тобыңыз берілмейді.",
         "Only the question text, the options and your choice are sent to the model. Your name, IIN and group are not shared."),
@@ -821,7 +825,9 @@ TRANSLATIONS = {
         "Талдауды оқытушыңыз көреді, қай тақырыптар қиынырақ екенін түсіну үшін.",
         "Your teacher can see the review to understand which topics are harder."),
     "Наставник думает…": ("Тәлімгер ойланып жатыр…", "The mentor is thinking…"),
-    "Разобрались. Отличная работа!": ("Түсіндіңіз. Керемет жұмыс!", "Figured it out. Great work!"),
+    "Ошибка разобрана.": (
+        "Қате талданды.",
+        "Mistake worked through."),
     "Осталось реплик: %s": ("Қалған реплика: %s", "Replies left: %s"),
     "ваш ответ": ("сіздің жауабыңыз", "your answer"),
     "без ответа": ("жауапсыз", "no answer"),
@@ -830,9 +836,9 @@ TRANSLATIONS = {
     "Ответить": ("Жауап беру", "Reply"),
     "ИИ разбирает вопрос…": ("ЖИ сұрақты талдап жатыр…", "AI is reviewing the question…"),
     "Спросить ИИ, что не так с вопросом": ("ЖИ-ден сұрақтың несі дұрыс емес екенін сұрау", "Ask AI what's wrong with the question"),
-    "ИИ смотрит на текст вопроса и статистику ответов и предлагает правку. Имена студентов в запрос не попадают. Решение всегда за вами.": (
-        "ЖИ сұрақ мәтіні мен жауап статистикасын қарап, түзету ұсынады. Студенттердің аттары сұрауға кірмейді. Шешім әрқашан сізде.",
-        "AI looks at the question text and answer statistics and suggests a fix. Student names are not included in the request. The decision is always yours."),
+    "ИИ смотрит на текст вопроса и статистику ответов и предлагает правку. Имена студентов в запрос не попадают. Принимать правку или нет, решаете вы.": (
+        "ЖИ сұрақ мәтіні мен жауаптар статистикасын қарап, түзету ұсынады. Студенттердің аты сұранысқа кірмейді. Түзетуді қабылдау-қабылдамауды өзіңіз шешесіз.",
+        "The AI reads the question and the answer statistics and suggests an edit. Student names are not sent. Whether to apply it is up to you."),
     "Разбор с ИИ-наставником": ("ЖИ-тәлімгермен талдау", "Review with the AI mentor"),
     "студент разобрался": ("студент түсінді", "the student figured it out"),
     "не завершён": ("аяқталмаған", "not finished"),
@@ -858,7 +864,9 @@ TRANSLATIONS = {
     'Запоминание': ('Есте сақтау', 'Remember'),
     'ИИ не смог подготовить вопросы. Попробуйте ещё раз или уменьшите число вопросов': ('ЖИ сұрақтарды дайындай алмады. Қайталап көріңіз немесе сұрақ санын азайтыңыз', 'AI could not prepare the questions. Try again or ask for fewer questions'),
     'ИИ предложил вопросов: %(n)s. Дисциплина «%(subject)s». Проверьте каждый: исправьте текст, при необходимости отметьте другой верный ответ и снимите галочку с лишних.': ('ЖИ ұсынған сұрақтар: %(n)s. Пән: «%(subject)s». Әрқайсысын тексеріңіз: мәтінді түзетіңіз, қажет болса басқа дұрыс жауапты белгілеңіз және артығынан белгіні алыңыз.', 'AI suggested %(n)s questions. Subject: %(subject)s. Check each one: fix the text, mark a different correct answer if needed and untick the ones you do not want.'),
-    'ИИ составляет вопросы на понимание и применение, а не на запоминание дат и формулировок.': ('ЖИ даталар мен анықтамаларды жаттауға емес, түсіну мен қолдануға арналған сұрақтар құрайды.', 'AI writes questions on understanding and application, not on memorising dates and definitions.'),
+    "ИИ составляет вопросы на понимание и применение. Даты и определения наизусть он не спрашивает.": (
+        "ЖИ түсіну мен қолдануға арналған сұрақтар құрастырады. Күндер мен анықтамаларды жатқа сұрамайды.",
+        "The AI writes questions on understanding and applying the material. It does not ask for dates or definitions by heart."),
     'ИИ читает силлабус и предлагает черновики вопросов. Вы проверяете каждый, правите и сами решаете, что сохранить.': ('ЖИ силлабусты оқып, сұрақтардың жобаларын ұсынады. Сіз әрқайсысын тексеріп, түзетесіз және нені сақтау керегін өзіңіз шешесіз.', 'AI reads the syllabus and suggests draft questions. You check each one, edit it and decide what to keep.'),
     'ИИ читает силлабус и составляет вопросы. Это занимает до минуты…': ('ЖИ силлабусты оқып, сұрақтар құрастырып жатыр. Бұл бір минутқа дейін созылады…', 'AI is reading the syllabus and writing questions. This takes up to a minute…'),
     'Из силлабуса': ('Силлабустан', 'From the syllabus'),
@@ -877,7 +885,9 @@ TRANSLATIONS = {
     'Не удалось прочитать файл Word': ('Word файлы оқылмады', 'Could not read the Word file'),
     'Необязательно. Например: циклы, функции, работа с файлами': ('Міндетті емес. Мысалы: циклдер, функциялар, файлдармен жұмыс', 'Optional. For example: loops, functions, working with files'),
     'Никуда не отправляет данные: события передаются только странице теста на Адал.': ('Деректерді ешқайда жібермейді: оқиғалар тек Адалдағы тест бетіне беріледі.', 'It sends data nowhere: events go only to the test page on Adal.'),
-    'Ничего не сохраняется без вас. В модель уходит только текст силлабуса.': ('Сізсіз ештеңе сақталмайды. Модельге тек силлабус мәтіні жіберіледі.', 'Nothing is saved without you. Only the syllabus text is sent to the model.'),
+    "Без вашей проверки ничего не сохранится. В модель уходит только текст силлабуса.": (
+        "Сіз тексермейінше ештеңе сақталмайды. Модельге тек силлабус мәтіні жіберіледі.",
+        "Nothing is saved until you review it. Only the syllabus text is sent to the model."),
     'Новые вкладки и окна закрываются сразу, вкладки, открытые до теста, закрываются при его начале.': ('Жаңа қойындылар мен терезелер бірден жабылады, тестке дейін ашылған қойындылар тест басталғанда жабылады.', 'New tabs and windows close immediately; tabs opened before the test close when it starts.'),
     'Нужно расширение Адал Guard': ('Адал Guard кеңейтімі қажет', 'The Adal Guard extension is required'),
     'Отключил расширение Адал Guard во время теста': ('Тест кезінде Адал Guard кеңейтімін өшірді', 'Turned off the Adal Guard extension during the test'),
@@ -963,7 +973,9 @@ TRANSLATIONS = {
     'Отметьте хотя бы один верный ответ': ('Кемінде бір дұрыс жауапты белгілеңіз', 'Mark at least one correct answer'),
     'Оценки всех студентов, которые отвечали на этот вопрос, пересчитаются сразу.': ('Осы сұраққа жауап берген барлық студенттің бағасы бірден қайта есептеледі.', 'Grades of every student who answered this question are recalculated at once.'),
     'Ошибок по прошедшим тестам нет. Можно потренироваться по любой дисциплине справа.': ('Өткен тестілерде қате жоқ. Оң жақтағы кез келген пән бойынша жаттығуға болады.', 'No mistakes in past tests. You can practise any subject on the right.'),
-    'Пары студентов, которые ошиблись одинаково в одних и тех же вопросах. Совпадение верных ответов не учитывается: правильно отвечают все, кто знает. Это повод присмотреться, а не доказательство списывания.': ('Бір сұрақтарда бірдей қателескен студент жұптары. Дұрыс жауаптардың сәйкестігі есептелмейді: білетіндердің бәрі дұрыс жауап береді. Бұл көшіруге дәлел емес, назар аударуға себеп.', 'Pairs of students who made the same mistakes on the same questions. Matching correct answers are ignored: everyone who knows answers correctly. This is a reason to take a closer look, not proof of copying.'),
+    "Пары студентов, которые ошиблись одинаково в одних и тех же вопросах. Совпадение верных ответов не учитывается: правильно отвечают все, кто знает. Само по себе совпадение списывание не доказывает.": (
+        "Бір сұрақтарда бірдей қателескен студенттер жұбы. Дұрыс жауаптардың сәйкестігі есепке алынбайды: білетіндердің бәрі дұрыс жауап береді. Сәйкестіктің өзі көшіргенді дәлелдемейді.",
+        "Pairs of students who made the same mistakes on the same questions. Matching correct answers are ignored: everyone who knows answers correctly. A match alone does not prove cheating."),
     'Первая работа': ('Бірінші жұмыс', 'First paper'),
     'Подтвердить': ('Растау', 'Confirm'),
     'Подтверждено': ('Расталды', 'Confirmed'),
@@ -1393,7 +1405,9 @@ TRANSLATIONS = {
     'Введите ответ': ('Жауапты енгізіңіз', 'Type your answer'),
     'Введите число': ('Санды енгізіңіз', 'Enter a number'),
     'Верно': ('Дұрыс', 'Correct'),
-    'Верные ответы сразу после ухода со страницы или серия быстрых верных ответов после долгой паузы. Так бывает, когда подсказывает телефон. Это повод присмотреться, а не доказательство.': ('Беттен кеткеннен кейін бірден берілген дұрыс жауаптар немесе ұзақ үзілістен кейінгі жылдам дұрыс жауаптар сериясы. Телефон көмектескенде осылай болады. Бұл дәлел емес, назар аударуға себеп.', 'Correct answers right after leaving the page, or a quick run of correct answers after a long pause. That is what happens when a phone helps. It is a reason to look closer, not proof.'),
+    "Верные ответы сразу после ухода со страницы или серия быстрых верных ответов после долгой паузы. Так бывает, когда подсказывает телефон. Проверьте сами, прежде чем делать выводы.": (
+        "Беттен кеткеннен кейін бірден берілген дұрыс жауаптар немесе ұзақ үзілістен кейінгі жылдам дұрыс жауаптар тізбегі. Телефон сыбырлағанда осылай болады. Қорытынды жасамас бұрын өзіңіз тексеріңіз.",
+        "Correct answers right after leaving the page, or a run of fast correct answers after a long pause. This is what a phone prompting the answers looks like. Check for yourself before drawing conclusions."),
     'Верный ответ (число)': ('Дұрыс жауап (сан)', 'Correct answer (number)'),
     'Верный порядок': ('Дұрыс рет', 'Correct order'),
     'Верных ответов сразу после ухода со страницы: %(n)s': ('Беттен кеткеннен кейін бірден берілген дұрыс жауаптар: %(n)s', 'Correct answers right after leaving the page: %(n)s'),
@@ -1453,7 +1467,9 @@ TRANSLATIONS = {
     'Отклонить': ('Қабылдамау', 'Reject'),
     'Отправить апелляцию': ('Апелляция жіберу', 'Send appeal'),
     'Пара для варианта %(n)s': ('%(n)s нұсқаға жұп', 'Pair for option %(n)s'),
-    'Пауза безопаснее по закону о персональных данных: автоматическое решение, которое влечёт последствия, принимает человек': ('Дербес деректер туралы заң бойынша кідіріс қауіпсізірек: салдарға әкелетін шешімді адам қабылдайды', 'Pausing is safer under the personal data law: a person makes the decision that has consequences'),
+    "При паузе решение принимает преподаватель. Этого требует закон о персональных данных, когда решение влечёт последствия для студента": (
+        "Үзіліс кезінде шешімді оқытушы қабылдайды. Шешім студент үшін салдарға әкелсе, дербес деректер туралы заң осыны талап етеді",
+        "With a pause, the teacher makes the call. The personal data law requires this when a decision has consequences for the student"),
     'Перейти к содержанию': ('Мазмұнға өту', 'Skip to content'),
     'Подозрительный ритм ответов': ('Жауаптардың күдікті ырғағы', 'Suspicious answer rhythm'),
     'Попытка не на паузе': ('Әрекет кідірісте емес', 'The attempt is not paused'),
@@ -1493,7 +1509,9 @@ TRANSLATIONS = {
     'Укажите хотя бы один верный ответ': ('Кемінде бір дұрыс жауапты көрсетіңіз', 'Enter at least one correct answer'),
     'Файл .docx, .txt или Moodle XML': ('Файл .docx, .txt немесе Moodle XML', 'File: .docx, .txt or Moodle XML'),
     'Числовой ответ': ('Сандық жауап', 'Numeric answer'),
-    'Это повод присмотреться, а не доказательство.': ('Бұл дәлел емес, назар аударуға себеп.', 'It is a reason to look closer, not proof.'),
+    "Проверьте сами, прежде чем делать выводы.": (
+        "Қорытынды жасамас бұрын өзіңіз тексеріңіз.",
+        "Check for yourself before drawing conclusions."),
     'Этот тест открывается только в Safe Exam Browser на компьютере класса. Откройте его через ярлык или файл настроек, который выдал преподаватель.': ('Бұл тест тек сынып компьютеріндегі Safe Exam Browser-де ашылады. Оны оқытушы берген белгіше немесе баптаулар файлы арқылы ашыңыз.', 'This test opens only in Safe Exam Browser on a lab computer. Open it with the shortcut or settings file your teacher gave you.'),
     'апелляции': ('апелляциялар', 'appeals'),
     'апелляция': ('апелляция', 'appeal'),
