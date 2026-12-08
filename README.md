@@ -7,6 +7,8 @@
   &nbsp;·&nbsp;
   <a href="https://youtu.be/JhA1drR9xKM">Ролик за 90 секунд</a>
   &nbsp;·&nbsp;
+  <a href="https://youtu.be/A5uwrHiNLf0">Что нового за минуту</a>
+  &nbsp;·&nbsp;
   <a href="#попробовать">Логины для входа</a>
   &nbsp;·&nbsp;
   <a href="#куда-растёт-адал">План развития</a>
